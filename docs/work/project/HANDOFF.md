@@ -70,6 +70,12 @@ Zakres zatwierdzony 2026-10-20 (pamięć `vibration-108-scope`) jest zrobiony: 1
    Znaleziony ukryty błąd: `InteractiveProcess::Terminate()` robi `join` przed zamknięciem joba (etap P0).
 6. Ryciny/TSV (osobny tor, nic nie zaczęte): plan `2026-10-20-figures-tsv-origin.md`, pytania w §5.
 
+**2026-12-07:** pierwsza próba GUI - aplikacja padła (asercja ImGui przy „+” na pasku zakładek renderera,
+poprawka b0a6189, zbudowany tylko Release) i okno Fonony okazało się niezrozumiałe. Wybrany nowy układ: lista
+defektów z lewej + zakładki Dane / Widmo / Wyniki / Eksperyment; „przypadek” → „defekt”, „zestaw” → „wynik”.
+Plan: `tasks/114-phonon-window-layout.md` (sekcja „Implementation plan”), szkic listy w `tasks/114-draft/`.
+Robić **bez codex**, ręcznie, dopiero na sygnał użytkownika.
+
 ## Do kliknięcia (GUI)
 
 Fonony: podświetlenie wiersza, 3 okna, przełączanie przypadków, `Policz zaznaczone`, `Porównanie`, `Eksport…`,
