@@ -164,6 +164,10 @@ namespace DefectStudio
 		ImGuiDockNode *centralNode = ImGui::DockBuilderGetCentralNode(ImGui::GetMainViewport()->ID);
 		if (centralNode == nullptr || !CentralNodeHasRendererWindow(*centralNode))
 			return;
+		// BeginTabBarEx returns false for a skipped host window (minimised app, collapsed dock host) and
+		// DockNodeBeginAmendTabBar asserts on that instead of returning false.
+		if (centralNode->HostWindow == nullptr || centralNode->HostWindow->SkipItems)
+			return;
 
 		if (!ImGui::DockNodeBeginAmendTabBar(centralNode))
 			return;
