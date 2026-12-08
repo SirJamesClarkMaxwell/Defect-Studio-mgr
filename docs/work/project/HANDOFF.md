@@ -14,6 +14,11 @@ Wszystko pisane ręcznie (bez Codexa). Build Debug + testy zielone; Release i GU
 | 216973c | 120 panel `Dyfuzja (NEB)`: profil + bariery + TSV + odtwarzanie obrazów; generowanie obrazów liniowo / wzdłuż krzywych sceny z niejednorodnym próbkowaniem, IDPP, zapis 00..NN |
 | 8cf5dbd | 119 panel `ShakeNBreak` (ΔE vs zniekształcenie, najniższa → nowy folder) + `snb_generate.py` (shakenbreak niezainstalowany - nietestowane na prawdziwym pakiecie) |
 | ca1bd86 | 121 builder w `Skrypty` → zakładka `Builder`: łańcuch skryptów biblioteki → wygenerowany skrypt Pythona |
+| 90b233b | fonony FD domyślnie przez STARY dephonopy (stary puntukas z `DS_OLD_PUNTUKAS` / `Vendor/puntukas_tools` - jeszcze go nie ma), checkbox `Nowa wersja` = phonopy na puntukas_tools2; shakenbreak 3.4.4 zainstalowany i `snb_generate.py` przetestowany; panel SnB czyta foldery `Dimer` |
+| 61f9fc6 | awaria przy starcie bez monitora (ImGuiNotify `Monitors[-1]`); geometria zminimalizowanego okna nie jest zapisywana |
+
+Pełny Debug po 61f9fc6: 1926 testów, 1921 przechodzi, 5 pominiętych. Klikanie w GUI nieudane: sesja Windows bez
+ekranu (zrzuty/wejście nie działają) - powtórzyć przy aktywnym pulpicie.
 
 Do zgłoszenia/sprawdzenia: dephonopy `generate_finite_displacements` nie działa z nowym puntukas
 (`reset_structural_relaxation`); puntukas `Wavecar` używa `os.pread` (brak na Windows). Profile serwerów kopiuje
