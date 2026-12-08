@@ -58,6 +58,7 @@
 #include "Presentation/Panels/OccupationDiagramPanel.hpp"
 #include "Presentation/Panels/DisplacementComparisonPanel.hpp"
 #include "Presentation/Panels/GroupTheoryPanel.hpp"
+#include "Presentation/Panels/DiffusionPanel.hpp"
 #include "Presentation/Panels/FnvCorrectionPanel.hpp"
 #include "Presentation/Panels/PhononModesPanel.hpp"
 #include "Presentation/Panels/DefectEnergeticsSession.hpp"
@@ -323,6 +324,9 @@ namespace DefectStudio
 				"Atoms Displacement", false);
 			registerPanel<GroupTheoryPanel>(*rendererLayer, m_DomainLayer, m_JobSystem, "Group Theory", false);
 			m_FnvCorrectionPanelId = registerPanel<FnvCorrectionPanel>(*rendererLayer, m_JobSystem, "FNV Correction", false);
+			registerPanel<DiffusionPanel>(*rendererLayer, m_JobSystem, m_ElementPropertiesTable,
+				[this]() { return m_ActiveProject.has_value() ? m_ActiveProjectDirectory : Path{}; },
+				"Dyfuzja (NEB)", false);
 			registerPhononViews();
 			registerDefectEnergeticsViews();
 			// Shared model/job-dispatch behind both panels below (band data, caches, in-flight
