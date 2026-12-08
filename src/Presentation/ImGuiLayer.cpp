@@ -414,7 +414,10 @@ namespace DefectStudio
 			m_PendingToasts.pop_front();
 		}
 
-		ImGui::RenderNotifications();
+		// ImGuiNotify indexes PlatformIO.Monitors[main viewport monitor]; with no monitor (disconnected remote
+		// session) that is Monitors[-1]. Toasts wait in the queue until a monitor shows up.
+		if (!ImGui::GetPlatformIO().Monitors.empty())
+			ImGui::RenderNotifications();
 	}
 
 	Path ImGuiLayer::resolveLayoutPath() const

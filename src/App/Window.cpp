@@ -271,6 +271,13 @@ namespace DefectStudio
 			return;
 		}
 
+		// Minimised on Windows reports (-32000, -32000) and a tiny size: keep the last real geometry.
+		if (glfwGetWindowAttrib(m_Handle, GLFW_ICONIFIED) != 0)
+		{
+			DS_LOG_INFO("Window config capture skipped: window is minimised");
+			return;
+		}
+
 		int x = config.x;
 		int y = config.y;
 		int width = config.width;
