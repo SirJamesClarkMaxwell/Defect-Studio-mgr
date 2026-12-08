@@ -12,6 +12,7 @@ namespace DefectStudio
 {
 	void DefectEnergeticsPanel::drawDefectSet()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawDefectSet");
 		if (ImGui::Button("Dodaj defekt z folderu..."))
 		{
 			const auto picked = Platform::PickFolder(m_Session->m_File->root);
@@ -56,6 +57,7 @@ namespace DefectStudio
 
 	void DefectEnergeticsPanel::drawDefectContextMenu(const std::vector<std::string> &targets)
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawDefectContextMenu");
 		if (targets.empty() || !ImGui::BeginPopupContextItem())
 			return;
 		if (targets.size() > 1)

@@ -274,6 +274,7 @@ namespace DefectStudio
 
 	StrokeGeometry BuildStroke(const EvaluatedPath &evaluated, const PathStrokeStyle &style)
 	{
+		ZoneScopedN("Renderer.Path.BuildStroke");
 		StrokeGeometry geometry;
 		if (!std::isfinite(style.width) || style.width <= 0.0f || style.radialSegments < 3u)
 		{

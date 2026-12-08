@@ -63,6 +63,7 @@ namespace DefectStudio
 
 	void GroupTheoryPanel::Render()
 	{
+		ZoneScopedN("Panel.GroupTheoryPanel.Render");
 		if (!IsVisible())
 			return;
 

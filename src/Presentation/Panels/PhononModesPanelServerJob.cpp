@@ -19,6 +19,7 @@ namespace DefectStudio
 {
 	void PhononModesPanel::drawServerJob()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawServerJob");
 		if (!ImGui::CollapsingHeader("Zadanie na serwer")) return;
 		auto &controls = m_Session->ServerJobControls();
 		const auto request = m_Session->ServerJobInputs();

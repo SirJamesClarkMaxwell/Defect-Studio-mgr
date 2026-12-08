@@ -298,6 +298,7 @@ namespace DefectStudio
 
 	void OccupationDiagramPanel::Render()
 	{
+		ZoneScopedN("Panel.OccupationDiagramPanel.Render");
 		if (!IsVisible())
 			return;
 

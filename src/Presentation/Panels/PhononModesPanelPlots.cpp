@@ -17,6 +17,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::drawPlots()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawPlots");
 		auto &settings = m_Session->Settings();
 		if (!ImGui::BeginTabBar("##phononPlots")) return;
 		for (int tab = 0; tab < 3; ++tab)

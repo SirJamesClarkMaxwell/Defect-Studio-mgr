@@ -12,6 +12,7 @@ namespace DefectStudio
 {
 	void PhononModesPanel::drawResultsTab()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawResultsTab");
 		drawServerImport();
 		std::optional<AnalysisDatasetRef> selected;
 		std::optional<Path> attach, detach;
@@ -167,6 +168,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::drawZplInputs()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawZplInputs");
 		auto &settings = m_Session->Settings();
 		const auto &formula = settings.zplFormula;
 		if (!m_ZplPresetFormula || *m_ZplPresetFormula != formula)

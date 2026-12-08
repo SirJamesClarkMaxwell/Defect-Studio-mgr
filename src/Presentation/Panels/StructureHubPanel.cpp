@@ -72,6 +72,7 @@ namespace DefectStudio
 
 	void StructureHubPanel::Render()
 	{
+		ZoneScopedN("Panel.StructureHubPanel.Render");
 		if (!IsVisible())
 			return;
 

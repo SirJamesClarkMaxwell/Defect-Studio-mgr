@@ -102,6 +102,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::drawCcdPlotTabs()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawCcdPlotTabs");
 		for (int tab = 3; tab < 5; ++tab)
 		{
 			if (!ImGui::BeginTabItem(tab == 3 ? "CCD" : "PL 1D")) continue;
@@ -122,6 +123,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::drawCcdPlot(const CcdAnalysisResult &result)
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawCcdPlot");
 		auto &s = m_Session->Settings();
 		const auto number = [](const std::optional<double> &v) { return v ? std::format("{:.4g}", *v) : "-"; };
 		ImGui::Text("ZPL %.5g eV (%s)", result.zplEv, result.zplFormulaText.empty() ? "z wyniku" : result.zplFormulaText.c_str());

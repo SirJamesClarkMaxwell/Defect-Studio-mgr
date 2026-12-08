@@ -291,6 +291,7 @@ namespace DefectStudio
 
 	void NewStructureWizardPanel::Render()
 	{
+		ZoneScopedN("Panel.NewStructureWizardPanel.Render");
 		if (!IsVisible())
 			return;
 

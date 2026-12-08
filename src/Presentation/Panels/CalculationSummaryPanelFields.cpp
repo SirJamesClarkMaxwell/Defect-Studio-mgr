@@ -60,6 +60,7 @@ namespace DefectStudio
 
 	void CalculationSummaryPanel::renderSummary(const VaspOutputData &data)
 	{
+		ZoneScopedN("Panel.CalculationSummaryPanel.renderSummary");
 		const VaspOutputSummaryData &summary = data.summary;
 
 		if (!ImGui::BeginTabBar("##RunFields"))

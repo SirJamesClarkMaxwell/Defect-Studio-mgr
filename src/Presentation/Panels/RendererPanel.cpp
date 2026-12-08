@@ -136,6 +136,7 @@ namespace DefectStudio
 
 	void RendererPanel::Render()
 	{
+		ZoneScopedN("Panel.RendererPanel.Render");
 		if (!IsVisible())
 			return;
 

@@ -208,6 +208,7 @@ namespace DefectStudio
 
 	void EditorLayer::OnImGuiRender()
 	{
+		ZoneScopedN("Panel.EditorLayer.OnImGuiRender");
 		initializePanelsIfNeeded();
 		pollPendingWindowRestores();
 		renderMainMenuBar();

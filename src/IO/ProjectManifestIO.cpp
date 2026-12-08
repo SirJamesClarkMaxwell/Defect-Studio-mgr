@@ -148,6 +148,7 @@ namespace DefectStudio
 
 	bool ProjectManifestIO::Load(const Path &projectDirectory, ProjectManifest &outManifest, std::string &outError)
 	{
+		ZoneScopedN("IO.ProjectManifest.Load");
 		std::string text;
 		if (!TextFileIO::Load(ManifestPath(projectDirectory), text, outError))
 			return false;
@@ -156,6 +157,7 @@ namespace DefectStudio
 
 	bool ProjectManifestIO::Save(const Path &projectDirectory, ProjectManifest &manifest, std::string &outError)
 	{
+		ZoneScopedN("IO.ProjectManifest.Save");
 		manifest.lastModified = NowEpochSeconds();
 		std::string text;
 		if (!SerializeYaml(manifest, text, outError))

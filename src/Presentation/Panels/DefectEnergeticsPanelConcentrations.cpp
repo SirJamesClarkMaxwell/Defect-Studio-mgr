@@ -32,6 +32,7 @@ namespace DefectStudio
 
 	void DefectEnergeticsPanel::drawConcentrations()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawConcentrations");
 		const float width = std::min(0.5f * ImGui::GetContentRegionAvail().x,
 			std::clamp(0.35f * ImGui::GetContentRegionAvail().x, 180.0f, 380.0f));
 		if (ImGui::BeginChild("##ConcentrationInputs", ImVec2(width, 0.0f), ImGuiChildFlags_Borders,
@@ -60,6 +61,7 @@ namespace DefectStudio
 	// along the Delta mu line also c(lambda) + E_F(lambda) at one T and a T x lambda map.
 	void DefectEnergeticsPanel::drawConcentrationInputs()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawConcentrationInputs");
 		drawMuCombo();
 		ConcentrationSettings &settings = m_Session->m_File->concentrations;
 		bool edited = false;
@@ -194,6 +196,7 @@ namespace DefectStudio
 
 	void DefectEnergeticsPanel::drawConcentrationResults(int mode)
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawConcentrationResults");
 		if (!m_Session->ConcentrationsCurrent() && !m_Session->m_Concentrations.solutions.empty())
 			ImGui::TextColored(kWarningColor, "Wyniki nieaktualne — policz ponownie po zmianie wejść.");
 		const EnergeticsConcentrations &result = m_Session->m_Concentrations;

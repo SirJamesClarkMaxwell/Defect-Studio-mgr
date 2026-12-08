@@ -104,6 +104,7 @@ namespace DefectStudio
 
 	void LoggingPanel::Render()
 	{
+		ZoneScopedN("Panel.LoggingPanel.Render");
 		if (!IsVisible())
 			return;
 

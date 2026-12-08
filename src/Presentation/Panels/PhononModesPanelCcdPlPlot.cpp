@@ -12,6 +12,7 @@ namespace DefectStudio
 {
 	void PhononModesPanel::drawCcdPlPlot(const CcdAnalysisResult &result)
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawCcdPlPlot");
 		auto &s = m_Session->Settings();
 		ImGui::Text("ZPL %.5g eV (%s)", result.zplEv, result.zplFormulaText.empty() ? "z wyniku" : result.zplFormulaText.c_str());
 		if (ImGui::Checkbox("porównaj z PL fononów", &s.ccdComparePhononPl)) { m_Session->InvalidatePlots(); persist(); }

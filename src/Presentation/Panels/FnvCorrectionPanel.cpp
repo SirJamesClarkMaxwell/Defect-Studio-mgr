@@ -481,6 +481,7 @@ namespace DefectStudio
 
 	void FnvCorrectionPanel::Render()
 	{
+		ZoneScopedN("Panel.FnvCorrectionPanel.Render");
 		pollJob();
 		if (!IsVisible())
 		{

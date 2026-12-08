@@ -60,6 +60,7 @@ namespace DefectStudio
 
 	void SceneOutlinerPanel::Render()
 	{
+		ZoneScopedN("Panel.SceneOutlinerPanel.Render");
 		if (!IsVisible())
 		{
 			// Hiding the panel while it held focus would otherwise leave nav switched on for good,

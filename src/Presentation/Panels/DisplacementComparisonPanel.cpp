@@ -195,6 +195,7 @@ namespace DefectStudio
 
 	void DisplacementComparisonPanel::Render()
 	{
+		ZoneScopedN("Panel.DisplacementComparisonPanel.Render");
 		if (!IsVisible())
 			return;
 

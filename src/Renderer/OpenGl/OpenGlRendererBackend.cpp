@@ -651,6 +651,7 @@ namespace DefectStudio
 		const std::vector<std::size_t> &selectedSceneHideVolumes,
 		const std::optional<ModeArrowsState> &modeArrows)
 	{
+		ZoneScopedN("Renderer.RenderWindow");
 		if (!m_Initialized)
 			return 0;
 

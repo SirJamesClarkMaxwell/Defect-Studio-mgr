@@ -256,6 +256,7 @@ namespace DefectStudio
 
 	void ElementCatalogPanel::Render()
 	{
+		ZoneScopedN("Panel.ElementCatalogPanel.Render");
 		if (!IsVisible())
 			return;
 

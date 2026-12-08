@@ -36,6 +36,7 @@ namespace DefectStudio
 
 	void PythonScriptJob::Execute(JobContext &context)
 	{
+		ZoneScopedN("Python.ScriptJob.Execute");
 		context.SetStage("python-script");
 		context.SetMessage("Running Python script job");
 		context.SetProgress(0.0f, 1.0f);

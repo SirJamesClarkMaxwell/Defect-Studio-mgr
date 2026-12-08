@@ -83,6 +83,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::drawFigure(const PlotData &plot, const std::string &label)
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawFigure");
 		const auto &project = m_Session->m_ProjectDirectory;
 		if (m_FigureProject != project)
 		{

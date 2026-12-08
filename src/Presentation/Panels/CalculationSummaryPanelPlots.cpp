@@ -20,6 +20,7 @@ namespace DefectStudio
 {
 	void CalculationSummaryPanel::renderBoundaries()
 	{
+		ZoneScopedN("Panel.CalculationSummaryPanel.renderBoundaries");
 		double offset = 0.0;
 		const auto limits = ImPlot::GetPlotLimits();
 		for (const auto &run : m_Session->m_Chain)
@@ -42,6 +43,7 @@ namespace DefectStudio
 
 	void CalculationSummaryPanel::renderPlots(bool convergence)
 	{
+		ZoneScopedN("Panel.CalculationSummaryPanel.renderPlots");
 		const double missing = std::numeric_limits<double>::quiet_NaN();
 		std::vector<double> steps, energies, forces, withoutEntropy, sigmaZero;
 		std::set<int> kpoints;

@@ -10,6 +10,7 @@ namespace DefectStudio
 {
 	void DefectEnergeticsPanel::drawMuCombo()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawMuCombo");
 		const auto &sets = m_Session->m_Model.muSets;
 		if (sets.empty())
 			return;
@@ -29,6 +30,7 @@ namespace DefectStudio
 
 	void DefectEnergeticsPanel::drawContinuations()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawContinuations");
 		if (ImGui::Button("Kontynuacje"))
 			ImGui::OpenPopup("##Continuations");
 		if (!ImGui::BeginPopup("##Continuations"))

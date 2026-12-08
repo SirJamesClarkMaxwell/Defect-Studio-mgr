@@ -160,6 +160,7 @@ namespace DefectStudio
 
 	void SettingsPanel::Render()
 	{
+		ZoneScopedN("Panel.SettingsPanel.Render");
 		ensureDraftInitialized();
 		if (!IsVisible())
 			return;

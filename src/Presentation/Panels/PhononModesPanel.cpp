@@ -42,6 +42,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::Render()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.Render");
 		if (!IsVisible()) return;
 		ImGui::SetNextWindowSize(ImVec2(950.0f, 760.0f), ImGuiCond_FirstUseEver);
 		bool open = true;

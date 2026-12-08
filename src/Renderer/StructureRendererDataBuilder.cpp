@@ -76,6 +76,7 @@ namespace DefectStudio
 		const AtomStyleTable &atomStyleTable,
 		std::string domainStructureId)
 	{
+		ZoneScopedN("Renderer.BuildStructureData");
 		RendererStructureData data;
 		data.domainStructureId = std::move(domainStructureId);
 		data.name = !name.empty() ? std::move(name) : structure.name;

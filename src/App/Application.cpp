@@ -275,18 +275,28 @@ namespace DefectStudio
 		onUpdate(deltaTime);
 
 		beginFrame();
-		for (const auto &layer : m_LayerStack)
-			layer->OnImGuiRender();
+		{
+			ZoneScopedN("Frame.LayersImGuiRender");
+			for (const auto &layer : m_LayerStack)
+				layer->OnImGuiRender();
+		}
 		onRender(clearColor, io.Framerate);
 	}
 
 
 	void Application::onUpdate(float deltaTime)
 	{
-		for (const auto &layer : m_LayerStack)
-			layer->OnUpdate(deltaTime);
+		ZoneScopedN("Frame.Update");
+		{
+			ZoneScopedN("Frame.LayersUpdate");
+			for (const auto &layer : m_LayerStack)
+				layer->OnUpdate(deltaTime);
+		}
 
-		m_Graphics.window->PollEvents();
+		{
+			ZoneScopedN("Frame.PollEvents");
+			m_Graphics.window->PollEvents();
+		}
 		processPendingEvents();
 	}
 
@@ -299,6 +309,7 @@ namespace DefectStudio
 
 	void Application::processPendingEvents()
 	{
+		ZoneScopedN("Frame.ProcessEvents");
 		std::vector<EventVariant> events = m_EventQueue.Drain();
 		if (events.empty())
 			return;
@@ -330,6 +341,7 @@ namespace DefectStudio
 
 	void Application::beginFrame()
 	{
+		ZoneScopedN("Frame.ImGuiBegin");
 		auto imGuiLayer = m_LayerStack.FindLayerAs<ImGuiLayer>(LayerId::ImGui).lock();
 		DS_ASSERT(imGuiLayer != nullptr, "ImGuiLayer not initialized");
 		imGuiLayer->BeginFrame();
@@ -349,12 +361,16 @@ namespace DefectStudio
 		glClear(GL_COLOR_BUFFER_BIT);
 		if (auto imGuiLayer = m_LayerStack.FindLayerAs<ImGuiLayer>(LayerId::ImGui).lock())
 		{
+			ZoneScopedN("Frame.ImGuiEndAndRender");
 			imGuiLayer->EndFrame();
 			imGuiLayer->Render();
 		}
 		TracyPlot("FPS", frameRate);
 
-		m_Graphics.window->SwapBuffers();
+		{
+			ZoneScopedN("Frame.SwapBuffers");
+			m_Graphics.window->SwapBuffers();
+		}
 		FrameMark;
 	}
 

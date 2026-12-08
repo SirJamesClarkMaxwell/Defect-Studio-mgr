@@ -42,6 +42,7 @@ namespace DefectStudio
 
 	void SupercellBuilderPanel::Render()
 	{
+		ZoneScopedN("Panel.SupercellBuilderPanel.Render");
 		if (!IsVisible())
 			return;
 

@@ -60,6 +60,7 @@ namespace DefectStudio
 
 	void BondSettingsPanel::Render()
 	{
+		ZoneScopedN("Panel.BondSettingsPanel.Render");
 		if (!IsVisible())
 			return;
 

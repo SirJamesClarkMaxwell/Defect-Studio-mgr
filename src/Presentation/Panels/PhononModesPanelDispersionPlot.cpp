@@ -13,6 +13,7 @@ namespace DefectStudio
 {
 	void PhononModesPanel::drawDispersionPlot()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawDispersionPlot");
 		if (!m_Session->m_Dispersion)
 		{
 			ImGui::TextDisabled("Wczytaj lub policz dyspersję w oknie Fonony.");

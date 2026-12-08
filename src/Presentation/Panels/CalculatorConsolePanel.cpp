@@ -361,6 +361,7 @@ namespace DefectStudio
 
 	void CalculatorConsolePanel::Render()
 	{
+		ZoneScopedN("Panel.CalculatorConsolePanel.Render");
 		if (!IsVisible())
 			return;
 

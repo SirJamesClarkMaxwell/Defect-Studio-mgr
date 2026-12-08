@@ -43,6 +43,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::drawDataTab()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawDataTab");
 		auto &settings = m_Session->Settings();
 		ImGui::TextDisabled("Katalogi obliczeń VASP tego defektu. Można je też ustawić przez PPM → Fonony w Project Tree.");
 		ImGui::BeginDisabled(m_Session->IsBusy() && !m_Session->IsBatchRunning());
@@ -81,6 +82,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::drawSpectrumTab()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawSpectrumTab");
 		auto &settings = m_Session->Settings();
 		ImGui::TextDisabled("Ustawienia widma dla wyników lokalnych i z serwera tego defektu.");
 		ImGui::BeginDisabled(m_Session->IsBusy() && !m_Session->IsBatchRunning());
@@ -187,6 +189,7 @@ namespace DefectStudio
 	// Above the tabs, always visible: the running job and the last error.
 	void PhononModesPanel::drawStatusFooter()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawStatusFooter");
 		if (m_Session->m_PendingJob)
 		{
 			const auto jobs = m_Session->m_JobSystem.lock();
@@ -212,6 +215,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::drawEmbedding()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawEmbedding");
 		auto &settings = m_Session->Settings();
 		const auto storeMult = [&] {
 			for (auto &value : m_Session->m_EmbeddingMult) value = std::max(1, value);

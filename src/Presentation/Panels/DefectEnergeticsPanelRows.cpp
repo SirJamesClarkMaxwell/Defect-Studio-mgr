@@ -37,6 +37,7 @@ namespace DefectStudio
 
 	void DefectEnergeticsPanel::drawCalculations()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawCalculations");
 		drawExport();
 		if (!m_Session->m_Message.empty())
 			ImGui::TextWrapped("%s", m_Session->m_Message.c_str());
@@ -48,6 +49,7 @@ namespace DefectStudio
 	// proposal), the LOCPOT that goes to FNV, E_corr and E_f(0) under the chosen mu set.
 	void DefectEnergeticsPanel::drawRows()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawRows");
 		if (m_Session->m_Model.rows.empty())
 		{
 			ImGui::TextDisabled(m_Session->m_File->runs.empty() ? "Wskaż folder i kliknij Skanuj."
@@ -199,6 +201,7 @@ namespace DefectStudio
 	// FNV, E_corr, E_f(0) and the problems.
 	void DefectEnergeticsPanel::drawStateRow(const std::size_t r, const SpeciesEnergies &mu)
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawStateRow");
 		const EnergeticsRow &row = m_Session->m_Model.rows[r];
 		ImGui::PushID(static_cast<int>(r));
 		ImGui::TableNextRow();

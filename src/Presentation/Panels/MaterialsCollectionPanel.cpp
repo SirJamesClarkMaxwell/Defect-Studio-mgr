@@ -87,6 +87,7 @@ namespace DefectStudio
 
 	void MaterialsCollectionPanel::Render()
 	{
+		ZoneScopedN("Panel.MaterialsCollectionPanel.Render");
 		if (!IsVisible())
 			return;
 

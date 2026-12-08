@@ -107,6 +107,7 @@ namespace DefectStudio
 
 	void TaskMonitorWindow::Render()
 	{
+		ZoneScopedN("Panel.TaskMonitorWindow.Render");
 		auto jobSystem = m_JobSystem.lock();
 
 		if (!IsVisible())

@@ -54,6 +54,7 @@ namespace DefectStudio
 
 	void DefectEnergeticsPanel::drawSource()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawSource");
 		const float labelWidth = PropertyGridLabelWidth({"Folder obliczeń", "Bulk", "VBM / CBM", "Przerwa E_g", "Źródło ε"});
 		PropertyGrid grid("##EnergeticsSource", labelWidth);
 		if (!grid)
@@ -185,6 +186,7 @@ namespace DefectStudio
 
 	void DefectEnergeticsPanel::drawExport()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawExport");
 		if (ImGui::Button("Eksport TSV..."))
 		{
 			const auto folder = Platform::PickFolder();
@@ -208,12 +210,14 @@ namespace DefectStudio
 
 	void DefectEnergeticsPanel::Render()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.Render");
 		if (IsVisible())
 			renderWindow();
 	}
 
 	void DefectEnergeticsPanel::renderWindow()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.renderWindow");
 		ImGui::SetNextWindowSize(ImVec2(900.0f, 650.0f), ImGuiCond_FirstUseEver);
 		bool stillOpen = true;
 		const bool draw = ImGui::Begin(GetTitle().c_str(), &stillOpen);

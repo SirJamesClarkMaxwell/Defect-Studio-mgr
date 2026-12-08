@@ -149,6 +149,7 @@ namespace DefectStudio
 
 	void CellPanel::Render()
 	{
+		ZoneScopedN("Panel.CellPanel.Render");
 		if (!IsVisible())
 			return;
 		bool open = true;

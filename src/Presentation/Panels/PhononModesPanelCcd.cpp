@@ -15,6 +15,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::drawCcd()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawCcd");
 		if (!ImGui::CollapsingHeader("CCD / PL 1D")) return;
 		auto &s = m_Session->Settings();
 		const bool busy = m_Session->IsBusy();

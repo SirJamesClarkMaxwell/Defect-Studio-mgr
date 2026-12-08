@@ -47,6 +47,7 @@ namespace DefectStudio
 
 	void DefectEnergeticsPanel::drawChemicalPotentials()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawChemicalPotentials");
 		if (ImGui::SmallButton("Pokaż wszystkie okna energetyki"))
 			m_Session->ShowViews();
 		ImGui::SetItemTooltip("Energie tworzenia, Poziomy przejść, Koncentracje i FNV Correction.\nZamknięcie tego okna zamyka pozostałe okna energetyki.");
@@ -84,6 +85,7 @@ namespace DefectStudio
 
 	void DefectEnergeticsPanel::drawMuReferences()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawMuReferences");
 		const ChemicalPotentialSystem &system = m_Session->m_Model.chemicalPotentials;
 		// mu_ref per element: which run it comes from.
 		ImGui::SeparatorText("Referencje μ_ref (eV/atom)");
@@ -147,6 +149,7 @@ namespace DefectStudio
 
 	void DefectEnergeticsPanel::drawMuPhases()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawMuPhases");
 		const ChemicalPotentialSystem &system = m_Session->m_Model.chemicalPotentials;
 		// Competing phases: each one an inequality on the Delta mu of its elements.
 		ImGui::SeparatorText("Fazy konkurencyjne");
@@ -210,6 +213,7 @@ namespace DefectStudio
 
 	void DefectEnergeticsPanel::drawMuSets()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawMuSets");
 		const ChemicalPotentialSystem &system = m_Session->m_Model.chemicalPotentials;
 		// The sets: corners of the allowed region (computed) and the user's own.
 		ImGui::SeparatorText("Zestawy μ (Δμ w eV/atom)");

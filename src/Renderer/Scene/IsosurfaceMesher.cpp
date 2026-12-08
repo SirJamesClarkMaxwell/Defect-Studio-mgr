@@ -229,6 +229,7 @@ namespace DefectStudio
 	IndexedIsosurfaceMesh GenerateIndexedIsosurfaceMesh(
 		const OrbitalGridData &grid, float isoValue, const IsosurfaceMeshOptions &options)
 	{
+		ZoneScopedN("Renderer.Isosurface.GenerateIndexed");
 		IndexedIsosurfaceMesh vertices;
 		if (grid.dimensions.x < 2 || grid.dimensions.y < 2 || grid.dimensions.z < 2 ||
 			!std::isfinite(isoValue) || isoValue <= 0.0f ||
@@ -244,6 +245,7 @@ namespace DefectStudio
 	std::vector<IsosurfaceVertex> GenerateIsosurfaceMesh(
 		const OrbitalGridData &grid, float isoValue, const IsosurfaceMeshOptions &options)
 	{
+		ZoneScopedN("Renderer.Isosurface.Generate");
 		const auto mesh = GenerateIndexedIsosurfaceMesh(grid, isoValue, options);
 		std::vector<IsosurfaceVertex> triangles;
 		triangles.reserve(mesh.indices.size());

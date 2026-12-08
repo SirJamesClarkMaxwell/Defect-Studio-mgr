@@ -27,6 +27,10 @@ namespace DefectStudio
 
 	Result<ScriptRunResult> ScriptRunner::RunFile(const ScriptRunOptions &options) const
 	{
+		ZoneScopedN("Python.ScriptRunner.RunFile");
+		const std::string zoneScriptName = options.scriptPath.filename().string();
+		ZoneText(zoneScriptName.data(), zoneScriptName.size());
+		(void)zoneScriptName;
 		if (options.scriptPath.Empty())
 		{
 			return MakePythonExecutionError(

@@ -431,6 +431,7 @@ namespace DefectStudio
 
 	void ElectronicStructurePanel::Render()
 	{
+		ZoneScopedN("Panel.ElectronicStructurePanel.Render");
 		if (!IsVisible())
 			return;
 

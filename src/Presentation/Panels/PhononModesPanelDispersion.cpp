@@ -15,6 +15,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::drawDispersion()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawDispersion");
 		if (!ImGui::CollapsingHeader("Dyspersja bulku")) return;
 		auto &settings = m_Session->Settings();
 		ImGui::BeginDisabled(m_Session->m_PendingJob != nullptr || m_Session->m_PendingCcdJob != nullptr || m_Session->m_PendingDispersionJob != nullptr || m_Session->m_PendingCcdAnalysisJob != nullptr);

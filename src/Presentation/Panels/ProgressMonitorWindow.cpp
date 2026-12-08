@@ -237,6 +237,7 @@ namespace DefectStudio
 
 	void ProgressMonitorWindow::Render()
 	{
+		ZoneScopedN("Panel.ProgressMonitorWindow.Render");
 		auto progressTracker = m_ProgressTracker.lock();
 
 		if (!IsVisible())

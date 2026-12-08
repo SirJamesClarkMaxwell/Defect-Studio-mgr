@@ -309,6 +309,7 @@ namespace DefectStudio
 
 	void ImGuiLayer::Render()
 	{
+		ZoneScopedN("Panel.ImGuiLayer.Render");
 		if (!m_Initialized)
 			return;
 
@@ -380,6 +381,7 @@ namespace DefectStudio
 
 	void ImGuiLayer::OnImGuiRender()
 	{
+		ZoneScopedN("Panel.ImGuiLayer.OnImGuiRender");
 		if (m_PendingBlockingError.has_value())
 			ImGui::OpenPopup("Fatal Error##blocking");
 

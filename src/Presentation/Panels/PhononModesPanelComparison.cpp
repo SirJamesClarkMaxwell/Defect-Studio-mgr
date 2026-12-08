@@ -24,6 +24,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::drawComparison()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawComparison");
 		if (ImGui::Button("Porównaj wszystkie widoczne")) m_Session->CompareAllVisibleCases();
 		ImGui::SetItemTooltip("Dodaj bieżący wynik fononowy każdego widocznego defektu do wspólnych wykresów.");
 		ImGui::SameLine();

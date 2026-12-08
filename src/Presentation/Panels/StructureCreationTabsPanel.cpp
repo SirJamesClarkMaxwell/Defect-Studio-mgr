@@ -120,6 +120,7 @@ namespace DefectStudio
 
 	void StructureCreationTabsPanel::Render()
 	{
+		ZoneScopedN("Panel.StructureCreationTabsPanel.Render");
 		if (m_SessionRegistry == nullptr)
 			return;
 

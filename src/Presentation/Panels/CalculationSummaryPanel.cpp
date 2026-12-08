@@ -58,6 +58,7 @@ namespace DefectStudio
 
 	void CalculationSummaryPanel::renderChain()
 	{
+		ZoneScopedN("Panel.CalculationSummaryPanel.renderChain");
 		const bool loading = m_Session->isLoading();
 		ImGui::BeginDisabled(loading);
 		if (ImGui::Button("Reload"))
@@ -148,6 +149,7 @@ namespace DefectStudio
 
 	void CalculationSummaryPanel::Render()
 	{
+		ZoneScopedN("Panel.CalculationSummaryPanel.Render");
 		if (!IsVisible())
 			return;
 		ImGui::SetNextWindowSize(ImVec2(1100.0f, 850.0f), ImGuiCond_FirstUseEver);

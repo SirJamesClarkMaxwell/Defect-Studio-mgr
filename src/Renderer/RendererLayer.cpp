@@ -1029,6 +1029,7 @@ namespace DefectStudio
 
 	void RendererLayer::OnUpdate(float deltaTime)
 	{
+		ZoneScopedN("Renderer.Layer.OnUpdate");
 		m_LastDeltaTime = deltaTime;
 		if (m_RendererBackend != nullptr)
 			m_RendererBackend->ReloadShadersIfNeeded();

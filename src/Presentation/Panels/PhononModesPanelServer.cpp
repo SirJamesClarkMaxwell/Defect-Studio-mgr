@@ -21,6 +21,7 @@ namespace DefectStudio
 	// Toolbar of the Wyniki tab: server import, local result folder, rescan, then import progress.
 	void PhononModesPanel::drawServerImport()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawServerImport");
 		auto &session = *m_Session;
 		const std::string blocker = serverImportBlocker();
 		ImGui::BeginDisabled(!blocker.empty() || session.IsScanningDatasets());
@@ -89,6 +90,7 @@ namespace DefectStudio
 	// Once per frame outside the tabs: the scan finishes while any tab may be shown.
 	void PhononModesPanel::drawServerImportPopup()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawServerImportPopup");
 		auto &session = *m_Session;
 		const std::string blocker = serverImportBlocker();
 		if (std::exchange(session.m_ServerPopupRequested, false)) ImGui::OpenPopup("Wyniki HR z serwera");

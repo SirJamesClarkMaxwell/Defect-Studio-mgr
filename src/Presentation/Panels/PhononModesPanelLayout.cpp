@@ -14,6 +14,7 @@ namespace DefectStudio
 	// Main view: defect list left, the active defect's steps right (Dane / Widmo / Wyniki / Eksperyment).
 	void PhononModesPanel::drawMain()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawMain");
 		auto &session = *m_Session;
 		if (session.Cases().empty())
 		{

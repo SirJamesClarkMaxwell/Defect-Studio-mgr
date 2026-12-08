@@ -334,6 +334,7 @@ namespace DefectStudio
 
 	void TerminalPanel::Render()
 	{
+		ZoneScopedN("Panel.TerminalPanel.Render");
 		if (!IsVisible())
 			return;
 

@@ -12,6 +12,7 @@ namespace DefectStudio
 {
 	void PhononModesPanel::drawConvergence()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawConvergence");
 		const auto &project = m_Session->m_ProjectDirectory;
 		auto &settings = m_Session->Settings();
 		std::string error;

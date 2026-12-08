@@ -49,6 +49,7 @@ namespace DefectStudio
 
 	void ObjectPropertiesPanel::Render()
 	{
+		ZoneScopedN("Panel.ObjectPropertiesPanel.Render");
 		if (!IsVisible())
 			return;
 

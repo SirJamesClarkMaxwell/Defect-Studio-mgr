@@ -52,6 +52,9 @@
 #ifndef ZoneScopedN
 #define ZoneScopedN(name) ((void)0)
 #endif
+#ifndef ZoneText
+#define ZoneText(text, size) ((void)0)
+#endif
 #ifndef TracyMessageL
 #define TracyMessageL(message) ((void)0)
 #endif

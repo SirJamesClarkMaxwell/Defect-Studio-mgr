@@ -31,6 +31,7 @@ namespace DefectStudio
 	// own plot and table (they do not depend on mu).
 	void DefectEnergeticsPanel::drawFormation()
 	{
+		ZoneScopedN("Panel.DefectEnergeticsPanel.drawFormation");
 		if (m_Session->m_Model.muSets.empty() || m_Session->m_Model.reference.gap <= 0.0)
 		{
 			ImGui::TextDisabled("Potrzebne: bulk z przerwą i potencjały chemiczne.");

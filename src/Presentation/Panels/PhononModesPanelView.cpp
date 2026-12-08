@@ -18,6 +18,7 @@ namespace DefectStudio
 {
 	void PhononModesPanel::drawSummary()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawSummary");
 		const auto &result = *m_Session->Result();
 		ImGui::SeparatorText("Podsumowanie");
 		ImGui::Text("S_total = %.4f   Debye–Waller = %.4f   N = %zu", result.sTotal, result.debyeWaller, result.AtomCount());
@@ -42,6 +43,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::drawModesTable()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawModesTable");
 		auto &settings = m_Session->Settings();
 		ImGui::TextUnformatted("Irrep"); ImGui::SameLine();
 		ImGui::SetNextItemWidth(110.0f);
@@ -154,6 +156,7 @@ namespace DefectStudio
 
 	void PhononModesPanel::drawVisualisation()
 	{
+		ZoneScopedN("Panel.PhononModesPanel.drawVisualisation");
 		auto &settings = m_Session->Settings();
 		const auto ccdBlocker = m_Session->CcdDirectionBlocker();
 		ImGui::SeparatorText("Animacja drgań");

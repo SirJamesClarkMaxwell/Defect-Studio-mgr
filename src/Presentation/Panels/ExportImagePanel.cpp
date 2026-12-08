@@ -328,6 +328,7 @@ namespace DefectStudio
 
 	void ExportImagePanel::Render()
 	{
+		ZoneScopedN("Panel.ExportImagePanel.Render");
 		RenderExportDialogState &dialog = m_Layer.GetExportDialogState();
 		SetVisible(dialog.open);
 		if (!IsVisible())
