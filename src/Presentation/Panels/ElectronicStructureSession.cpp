@@ -425,6 +425,7 @@ namespace DefectStudio
 
 	void ElectronicStructureSession::pollGridJobs(WindowState &state, RendererWindowState &windowState)
 	{
+		pollBatchJob(state, windowState);
 		if (state.pendingGridJobs.empty())
 			return;
 
@@ -436,6 +437,11 @@ namespace DefectStudio
 		{
 			const std::uint64_t key = it->first;
 			const Ref<VaspOrbitalGridJob> &job = it->second;
+			if (job == nullptr) // owned by pendingBatchJob
+			{
+				++it;
+				continue;
+			}
 			const auto idIt = state.pendingGridJobIds.find(key);
 			const JobId jobId = idIt != state.pendingGridJobIds.end() ? idIt->second : 0;
 			const std::optional<JobSnapshot> snapshot = jobSystem->GetJob(jobId);
@@ -445,42 +451,18 @@ namespace DefectStudio
 				continue;
 			}
 
-			int matchingSlot = -1;
-			for (int slot = 0; slot < 2; ++slot)
-			{
-				if (state.activeGridKeys[slot].has_value() && *state.activeGridKeys[slot] == key)
-					matchingSlot = slot;
-			}
-
 			if (snapshot->status == JobStatus::Completed)
 			{
 				const std::optional<VaspOrbitalGridData> &result = job->GetResult();
-				if (result.has_value())
-				{
-					OrbitalGridData grid = ConvertVaspOrbitalGridDataToDomain(*result);
-					state.gridCache[key] = grid;
-					state.gridFetchErrors.erase(key);
-					if (matchingSlot >= 0)
-					{
-						m_Layer.RegenerateOrbitalIsosurface(
-							windowState.windowId, grid, ResolveIsoValue(state, key), matchingSlot);
-						state.gridError.clear();
-					}
-				}
-				else
-				{
-					state.gridFetchErrors[key] = "Wavefunction load completed with no result";
-					if (matchingSlot >= 0)
-						state.gridError = state.gridFetchErrors[key];
-				}
+				applyGridResult(state, windowState, key, result.has_value() ? &*result : nullptr,
+					"Wavefunction load completed with no result");
 			}
 			else
 			{
-				state.gridFetchErrors[key] =
+				const std::string error =
 					snapshot->errorMessage.empty() ? "Wavefunction load failed" : snapshot->errorMessage;
-				DS_LOG_ERROR("ElectronicStructureSession: VaspOrbitalGridJob failed: {}", state.gridFetchErrors[key]);
-				if (matchingSlot >= 0)
-					state.gridError = state.gridFetchErrors[key];
+				DS_LOG_ERROR("ElectronicStructureSession: VaspOrbitalGridJob failed: {}", error);
+				applyGridResult(state, windowState, key, nullptr, error);
 			}
 
 			state.pendingGridJobIds.erase(key);
@@ -686,18 +668,5 @@ namespace DefectStudio
 		}
 		state.csvExportMessage = "Exported: " + resolvedOutputPath.String();
 		DS_LOG_INFO("ElectronicStructureSession: exported occupation diagram image to {}", resolvedOutputPath.String());
-	}
-
-	void ElectronicStructureSession::PrefetchAllOrbitals(WindowState &state, const std::vector<OrbitalRecord> &orbitals)
-	{
-		for (const OrbitalRecord &record : orbitals)
-		{
-			for (int spinChannel = 0; spinChannel < 2; ++spinChannel)
-			{
-				const std::uint64_t key = PackGridKey(spinChannel, record.band);
-				if (!state.gridCache.contains(key))
-					dispatchGridJob(state, key, spinChannel, record.band);
-			}
-		}
 	}
 } // namespace DefectStudio

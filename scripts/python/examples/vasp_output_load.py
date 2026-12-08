@@ -6,6 +6,8 @@ import math
 import re
 import sys
 
+import pread_compat  # noqa: F401  (WAVECAR reads on Windows)
+
 
 def _band_gap_payload(output) -> dict | None:
     import numpy as np

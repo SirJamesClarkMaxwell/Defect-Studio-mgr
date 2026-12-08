@@ -19,6 +19,8 @@ namespace DefectStudio
 	class JobSystem;
 	class VaspOutputJob;
 	class VaspOrbitalGridJob;
+	class VaspOrbitalGridBatchJob;
+	struct VaspOrbitalGridData;
 
 	// Shared model/controller behind ElectronicStructurePanel (controls) and
 	// OccupationDiagramPanel (the plot, in its own window so it can fill it entirely) - both are
@@ -92,8 +94,12 @@ namespace DefectStudio
 			// job completes, the GPU mesh for that slot is regenerated. A pending key that isn't
 			// either slot's active key is a silent background prefetch.
 			std::array<std::optional<std::uint64_t>, 2> activeGridKeys;
+			// Keys loaded by pendingBatchJob sit here with a null job (no entry in pendingGridJobIds),
+			// so "pending" checks and counts treat them like single loads; pollBatchJob removes them.
 			std::unordered_map<std::uint64_t, Ref<VaspOrbitalGridJob>> pendingGridJobs;
 			std::unordered_map<std::uint64_t, JobId> pendingGridJobIds;
+			Ref<VaspOrbitalGridBatchJob> pendingBatchJob;
+			JobId pendingBatchJobId = 0;
 
 			Ref<VaspOutputJob> pendingOutputJob;
 			JobId pendingOutputJobId = 0;
@@ -205,6 +211,11 @@ namespace DefectStudio
 		void pollOutputJob(WindowState &state);
 		void pollBulkJob();
 		void pollGridJobs(WindowState &state, RendererWindowState &windowState);
+		void pollBatchJob(WindowState &state, RendererWindowState &windowState);
+		// Stores one finished load (grid, or error when grid is null) and re-meshes the GPU slot showing key.
+		void applyGridResult(
+			WindowState &state, RendererWindowState &windowState, std::uint64_t key,
+			const VaspOrbitalGridData *grid, const std::string &error);
 		void dispatchGridJob(WindowState &state, std::uint64_t key, int spinChannel, int band);
 		// Minimal stand-in for real T07.5.1 persistence (see ProjectTreePanel's equivalent) - one
 		// plain-text file with the last-used defaults, independent of the main (documented-unsafe-

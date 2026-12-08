@@ -58,6 +58,7 @@ namespace DefectStudio
 		}
 
 		Path gridPath;
+		bool keepGrid = false;
 		try
 		{
 			const nlohmann::json payload = nlohmann::json::parse(jsonLine);
@@ -82,10 +83,13 @@ namespace DefectStudio
 			density.statistics.atomCount = payload.at("atomCount").get<int>();
 
 			gridPath = Path(payload.at("gridPath").get<std::string>());
+			// A cached grid (keepGrid) belongs to the volumetric cache - never delete it.
+			keepGrid = payload.value("keepGrid", false);
 			const std::size_t expectedCount = static_cast<std::size_t>(grid.dimensions.x) *
 				static_cast<std::size_t>(grid.dimensions.y) * static_cast<std::size_t>(grid.dimensions.z);
 			Result<std::vector<float>> values = ReadFloat32GridFile(gridPath, expectedCount);
-			FileSystem::Remove(gridPath);
+			if (!keepGrid)
+				FileSystem::Remove(gridPath);
 			if (!values)
 				return values.Error();
 			grid.values = std::move(values).Value();
@@ -94,7 +98,7 @@ namespace DefectStudio
 		}
 		catch (const std::exception &exception)
 		{
-			if (!gridPath.Empty())
+			if (!gridPath.Empty() && !keepGrid)
 				FileSystem::Remove(gridPath);
 			return MakePythonExecutionError(
 				"Density loader output parsing failed.",
