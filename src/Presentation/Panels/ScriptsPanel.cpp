@@ -146,22 +146,32 @@ namespace DefectStudio
 			return;
 		}
 
-		ImGui::SetNextWindowSizeConstraints(ImVec2(160.0f, 0.0f), ImVec2(FLT_MAX, FLT_MAX));
-		if (ImGui::BeginChild("##scriptList", ImVec2(240.0f, 0.0f), ImGuiChildFlags_Borders | ImGuiChildFlags_ResizeX))
-			drawList();
-		ImGui::EndChild();
-		ImGui::SameLine();
-		if (ImGui::BeginChild("##scriptDetails"))
+		if (ImGui::BeginTabBar("##scriptsTabs"))
 		{
-			const auto it = std::find_if(m_Scripts.begin(), m_Scripts.end(),
-				[this](const ScriptManifest &script) { return script.path.String() == m_SelectedPath; });
-			if (it != m_Scripts.end())
-				drawDetails(*it);
-			else
-				ImGui::TextWrapped("Wybierz skrypt z listy. Skrypt biblioteki to plik .py z blokiem YAML (---) na początku docstringu.");
-			drawLastRun();
+			if (ImGui::BeginTabItem("Biblioteka"))
+			{
+				if (ImGui::BeginChild("##scriptList", ImVec2(240.0f, 0.0f), ImGuiChildFlags_Borders | ImGuiChildFlags_ResizeX))
+					drawList();
+				ImGui::EndChild();
+				ImGui::SameLine();
+				if (ImGui::BeginChild("##scriptDetails"))
+				{
+					if (const ScriptManifest *script = findScript(m_SelectedPath))
+						drawDetails(*script);
+					else
+						ImGui::TextWrapped("Wybierz skrypt z listy. Skrypt biblioteki to plik .py z blokiem YAML (---) na początku docstringu.");
+					drawLastRun();
+				}
+				ImGui::EndChild();
+				ImGui::EndTabItem();
+			}
+			if (ImGui::BeginTabItem("Builder"))
+			{
+				drawBuilder();
+				ImGui::EndTabItem();
+			}
+			ImGui::EndTabBar();
 		}
-		ImGui::EndChild();
 
 		ImGui::End();
 		SetVisible(open);
@@ -225,12 +235,8 @@ namespace DefectStudio
 	{
 		ImGui::TextUnformatted(script.name.c_str());
 		ImGui::SameLine();
-		if (ImGui::SmallButton("Edytuj") && m_EventBus != nullptr)
-		{
-			ProjectEvents::TextFileOpenRequested request;
-			request.path = script.path;
-			m_EventBus->Queue(request);
-		}
+		if (ImGui::SmallButton("Edytuj"))
+			openInEditor(script.path);
 		ImGui::SetItemTooltip("Otwórz skrypt w edytorze (F5 w edytorze wraca tutaj).");
 		if (!script.description.empty())
 			ImGui::TextWrapped("%s", script.description.c_str());
@@ -484,11 +490,22 @@ namespace DefectStudio
 		}
 		rescan();
 		m_SelectedPath = target.String();
-		if (m_EventBus != nullptr)
-		{
-			ProjectEvents::TextFileOpenRequested request;
-			request.path = target;
-			m_EventBus->Queue(request);
-		}
+		openInEditor(target);
+	}
+
+	const ScriptManifest *ScriptsPanel::findScript(const std::string &path) const
+	{
+		const auto it = std::find_if(m_Scripts.begin(), m_Scripts.end(),
+			[&path](const ScriptManifest &script) { return script.path.String() == path; });
+		return it != m_Scripts.end() ? &*it : nullptr;
+	}
+
+	void ScriptsPanel::openInEditor(const Path &path)
+	{
+		if (m_EventBus == nullptr)
+			return;
+		ProjectEvents::TextFileOpenRequested request;
+		request.path = path;
+		m_EventBus->Queue(request);
 	}
 } // namespace DefectStudio

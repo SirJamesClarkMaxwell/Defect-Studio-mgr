@@ -56,6 +56,21 @@ namespace DefectStudio
 		void createScript();
 		[[nodiscard]] std::string runBlocker(const ScriptManifest &script) const;
 		[[nodiscard]] Path outputRoot() const;
+		[[nodiscard]] const ScriptManifest *findScript(const std::string &path) const;
+		void openInEditor(const Path &path);
+
+		// ScriptsPanelBuilder.cpp (S3): a linear chain of library scripts -> a generated Python script.
+		void drawBuilder();
+		void saveChain();
+
+		struct BuilderStep
+		{
+			std::string scriptPath;
+			std::map<std::string, std::string> values;
+			bool targetFromPrevious = false;
+		};
+		std::string m_ChainName = "Mój łańcuch";
+		std::vector<BuilderStep> m_Chain;
 
 		WeakRef<JobSystem> m_JobSystem;
 		Ref<EventBus> m_EventBus;

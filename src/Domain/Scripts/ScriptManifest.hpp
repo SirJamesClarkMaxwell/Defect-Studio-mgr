@@ -43,4 +43,23 @@ namespace DefectStudio
 		const std::map<std::string, std::string> &values,
 		const Path &target,
 		const Path &outDir);
+
+	// The --<name> <value> part of BuildScriptArguments only.
+	[[nodiscard]] std::vector<std::string> BuildParamArguments(
+		const ScriptManifest &manifest, const std::map<std::string, std::string> &values);
+
+	// Builder (S3): one step = one library script with its parameter values. Step k runs on the chain's
+	// --target, or on step k-1's output folder when `targetFromPrevious`.
+	struct ScriptChainStep
+	{
+		ScriptManifest manifest;
+		std::map<std::string, std::string> values;
+		bool targetFromPrevious = false;
+	};
+
+	// A plain Python library script (with its own manifest, category "Łańcuchy") that runs the steps in order,
+	// each into <out>/<NN>_<stem>/, stopping at the first non-zero exit. The builder generates code; it is not
+	// an interpreter - the result opens in the editor like any other script.
+	[[nodiscard]] std::string GenerateChainScript(
+		const std::string &name, const std::string &description, const std::vector<ScriptChainStep> &steps);
 } // namespace DefectStudio

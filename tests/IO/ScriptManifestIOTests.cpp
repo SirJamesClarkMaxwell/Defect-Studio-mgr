@@ -119,6 +119,28 @@ import argparse
 		EXPECT_TRUE(hasServerParam);
 	}
 
+	TEST(ScriptManifestTests, GeneratedChainIsALibraryScript)
+	{
+		const auto parsed = ScriptManifestIO::Parse(FullManifest, Path::FromUtf8("C:/lib/collect.py"));
+		ASSERT_TRUE(parsed && parsed->has_value());
+		ScriptChainStep first{**parsed, {{"depth", "2"}}, false};
+		ScriptChainStep second{**parsed, {{"pattern", "path with \"quote\" \\ backslash"}}, true};
+		const std::string code = GenerateChainScript("Mój łańcuch", "", {first, second});
+
+		const auto chain = ScriptManifestIO::Parse(code, Path::FromUtf8("C:/lib/chain.py"));
+		ASSERT_TRUE(chain) << chain.Error().technicalDetails;
+		ASSERT_TRUE(chain->has_value());
+		EXPECT_EQ((*chain)->name, "Mój łańcuch");
+		EXPECT_EQ((*chain)->category, "Łańcuchy");
+		EXPECT_EQ((*chain)->target, "folder");
+		EXPECT_TRUE((*chain)->params.empty());
+		EXPECT_NE((*chain)->description.find("Zbierz energie -> Zbierz energie"), std::string::npos);
+		EXPECT_NE(code.find("\"target\": \"previous\""), std::string::npos);
+		EXPECT_NE(code.find("\"--depth\", \"2\""), std::string::npos);
+		EXPECT_NE(code.find("path with \\\"quote\\\" \\\\ backslash"), std::string::npos);
+		std::ofstream(std::filesystem::temp_directory_path() / "ds_chain_test.py", std::ios::binary) << code;
+	}
+
 	TEST(ScriptManifestTests, BuildsArgumentsFromValuesAndDefaults)
 	{
 		const auto parsed = ScriptManifestIO::Parse(FullManifest, Path::FromUtf8("C:/lib/collect.py"));

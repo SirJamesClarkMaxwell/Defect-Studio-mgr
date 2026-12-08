@@ -1,5 +1,24 @@
 # Handoff - stan pracy (aktualizowany przy każdym pushu)
 
+## 2026-12-08 - seria 114-121 (najnowsze)
+
+Branch `task/115-volumetric-cache-and-profiling` (od `task/109-phonon-workspace`, 114 = 10fbf3a). Plan:
+`docs/work/project/plans/2026-12-08-scripts-cache-snb-neb.md`, zadania `tasks/115..120`, raporty `reports/task-11x-*.md`.
+Wszystko pisane ręcznie (bez Codexa). Build Debug + testy zielone; Release i GUI NIESPRAWDZONE; nic nie zmergowane.
+
+| Commit | Co |
+|---|---|
+| 8bfb856 | 115 cache na dysku siatek WAVECAR/CHGCAR (`%LOCALAPPDATA%/DefectStudio/cache/volumetric`), batch orbitali w jednym procesie; poprawka `os.pread` puntukas na Windows (`pread_compat.py`) |
+| dd009cc | 116 strefy Tracy (pętla klatki, panele, renderer, mosty Pythona); pomiar w Release czeka na uruchomienie aplikacji |
+| be2d71e | 117 panel `Skrypty` (manifest YAML, formularz, uruchomienie na folderze, wyniki w `<projekt>/scripts_output`), F5 w edytorze, PPM `Uruchom skrypt…`; 118 profile serwerów + typ `server`, skrypty zadań relax/SCF/kontynuacja/fonony FD/NEB (nic nie wysyłają) |
+| 216973c | 120 panel `Dyfuzja (NEB)`: profil + bariery + TSV + odtwarzanie obrazów; generowanie obrazów liniowo / wzdłuż krzywych sceny z niejednorodnym próbkowaniem, IDPP, zapis 00..NN |
+| 8cf5dbd | 119 panel `ShakeNBreak` (ΔE vs zniekształcenie, najniższa → nowy folder) + `snb_generate.py` (shakenbreak niezainstalowany - nietestowane na prawdziwym pakiecie) |
+| (następny) | 121 builder w `Skrypty` → zakładka `Builder`: łańcuch skryptów biblioteki → wygenerowany skrypt Pythona |
+
+Do zgłoszenia/sprawdzenia: dephonopy `generate_finite_displacements` nie działa z nowym puntukas
+(`reset_structural_relaxation`); puntukas `Wavecar` używa `os.pread` (brak na Windows). Profile serwerów kopiuje
+użytkownik do `install/users/default/scripts/servers/` (gitignored).
+
 Ostatnia aktualizacja: 2026-10-20 (seria 108b-e zrobiona; Debug + Release zielone: 1826 testów, 1821 przechodzi, 5 pominiętych). Branch: `task/109-phonon-workspace` (od `task/105-ccd-analysis`, ten od
 `dev` 3739e5b). Nic nie jest zmergowane do `dev`/`main`; merge dopiero po sprawdzeniu GUI przez użytkownika i
 pełnym buildzie Debug + Release (skill `full-build-verify`).
