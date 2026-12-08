@@ -13,7 +13,7 @@ Wszystko pisane ręcznie (bez Codexa). Build Debug + testy zielone; Release i GU
 | be2d71e | 117 panel `Skrypty` (manifest YAML, formularz, uruchomienie na folderze, wyniki w `<projekt>/scripts_output`), F5 w edytorze, PPM `Uruchom skrypt…`; 118 profile serwerów + typ `server`, skrypty zadań relax/SCF/kontynuacja/fonony FD/NEB (nic nie wysyłają) |
 | 216973c | 120 panel `Dyfuzja (NEB)`: profil + bariery + TSV + odtwarzanie obrazów; generowanie obrazów liniowo / wzdłuż krzywych sceny z niejednorodnym próbkowaniem, IDPP, zapis 00..NN |
 | 8cf5dbd | 119 panel `ShakeNBreak` (ΔE vs zniekształcenie, najniższa → nowy folder) + `snb_generate.py` (shakenbreak niezainstalowany - nietestowane na prawdziwym pakiecie) |
-| (następny) | 121 builder w `Skrypty` → zakładka `Builder`: łańcuch skryptów biblioteki → wygenerowany skrypt Pythona |
+| ca1bd86 | 121 builder w `Skrypty` → zakładka `Builder`: łańcuch skryptów biblioteki → wygenerowany skrypt Pythona |
 
 Do zgłoszenia/sprawdzenia: dephonopy `generate_finite_displacements` nie działa z nowym puntukas
 (`reset_structural_relaxation`); puntukas `Wavecar` używa `os.pread` (brak na Windows). Profile serwerów kopiuje
