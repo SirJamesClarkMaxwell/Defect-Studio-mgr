@@ -72,6 +72,7 @@
 #include "Presentation/Panels/StructureCreationTabsPanel.hpp"
 #include "Presentation/Panels/StructureHubPanel.hpp"
 #include "Presentation/Panels/ScriptsPanel.hpp"
+#include "Presentation/Panels/ShakeNBreakPanel.hpp"
 #include "Presentation/Panels/TerminalPanel.hpp"
 #include "Presentation/Panels/TextEditorPanel.hpp"
 #include "Renderer/RendererLayer.hpp"
@@ -327,6 +328,9 @@ namespace DefectStudio
 			registerPanel<DiffusionPanel>(*rendererLayer, m_JobSystem, m_ElementPropertiesTable,
 				[this]() { return m_ActiveProject.has_value() ? m_ActiveProjectDirectory : Path{}; },
 				"Dyfuzja (NEB)", false);
+			registerPanel<ShakeNBreakPanel>(m_JobSystem, m_EventBus,
+				[this]() { return m_ActiveProject.has_value() ? m_ActiveProjectDirectory : Path{}; },
+				"ShakeNBreak", false);
 			registerPhononViews();
 			registerDefectEnergeticsViews();
 			// Shared model/job-dispatch behind both panels below (band data, caches, in-flight
