@@ -111,8 +111,13 @@ Etapy:
 - D1b **ścieżka migracji z krzywej** (po to powstał system ścieżek; odłożone w
   `visualization-and-group-theory/11-deferred.md`: atom, ścieżka, liczba kroków, wrap/unwrap): użytkownik rysuje
   `ScenePath` (Line/Cubic/Arc, węzły przypięte do atomu startowego i miejsca końcowego, snapping istnieje) →
-  N obrazów = próbki w równych odstępach długości łuku (`CumulativeLengths` + `SegmentParamAtLength` w
-  `Renderer/Path/PathEvaluator`, już są) → atom migrujący na próbce, pozostałe atomy liniowo między końcami (opcja:
+  N obrazów = próbki wzdłuż krzywej, **próbkowanie nie musi być równomierne** (użytkownik 2026-12-08). Tryby:
+  (a) równe odstępy długości łuku (`CumulativeLengths` + `SegmentParamAtLength` w `Renderer/Path/PathEvaluator`,
+  już są); (b) zagęszczenie wokół wskazanego punktu (np. spodziewane siodło) z suwakiem siły zagęszczenia;
+  (c) obraz w każdym węźle krzywej (węzły = obrazy); (d) ręcznie: znaczniki obrazów przeciągane po krzywej, lista
+  parametrów zapisana w projekcie. Uwaga [K, sprawdzić]: NEB ze stałą sprężyną dąży do równych odstępów, więc
+  nierówny rozkład startowy się rozjedzie - przy (b)/(d) pokazać ostrzeżenie albo zaproponować sprężyny zależne od
+  energii (ASE ma listę `k`; czy VTST ma odpowiednik - sprawdzić). → atom migrujący na próbce, pozostałe atomy liniowo między końcami (opcja:
   IDPP dla reszty przy zamrożonym atomie migrującym). Kilka krzywych = ruch skoordynowany (wymiana, split
   interstitial). Pozycje nieowinięte wzdłuż krzywej (ciągły podgląd), owinięte w POSCAR. Podgląd obrazów jako
   „duchy” wzdłuż krzywej + ostrzeżenie, gdy obraz zbliża się do innego atomu (< ~0.7 sumy promieni kowalencyjnych).
