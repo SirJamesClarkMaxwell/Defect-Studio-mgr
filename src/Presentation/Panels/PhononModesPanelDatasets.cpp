@@ -10,18 +10,9 @@
 
 namespace DefectStudio
 {
-	void DrawPhononCases(PhononPanelSession &session);
-
-	void PhononModesPanel::drawDatasets()
+	void PhononModesPanel::drawResultsTab()
 	{
-		DrawPhononCases(*m_Session);
-		if (!ImGui::CollapsingHeader("Zestawy", ImGuiTreeNodeFlags_DefaultOpen)) return;
-		if (ImGui::Button("Skanuj ponownie")) m_Session->scanDatasets();
-		if (m_Session->IsScanningDatasets()) { ImGui::SameLine(); ImGui::TextDisabled("Skanowanie..."); }
-		else if (!m_Session->DatasetScanMessage().empty())
-		{
-			ImGui::SameLine(); ImGui::TextUnformatted(m_Session->DatasetScanMessage().c_str());
-		}
+		drawServerImport();
 		std::optional<AnalysisDatasetRef> selected;
 		std::optional<Path> attach, detach;
 		const auto proposed = m_Session->ProposedDatasets(m_Session->ActiveCaseId());
@@ -66,10 +57,10 @@ namespace DefectStudio
 					ImGui::TableSetColumnIndex(2);
 					if (group == 2)
 					{
-						showOther = ImGui::CollapsingHeader("Inne");
-						ImGui::SetItemTooltip("Zestawy nieprzypięte lub należące do innych przypadków.");
+						showOther = ImGui::CollapsingHeader("Inne defekty i nieprzypisane");
+						ImGui::SetItemTooltip("Wyniki nieprzypięte lub należące do innych defektów.");
 					}
-					else ImGui::TextUnformatted(group == 0 ? "Przypięte" : group == 1 ? "Proponowane" : "Bulk (współdzielone zestawy)");
+					else ImGui::TextUnformatted(group == 0 ? "Tego defektu" : group == 1 ? "Proponowane" : "Bulk (współdzielone wyniki)");
 				}
 				if (group == 2 && !showOther) continue;
 				ImGui::PushID(dataset.directory.Utf8().c_str());
@@ -90,9 +81,9 @@ namespace DefectStudio
 				ImGui::BeginDisabled(dataset.kind == AnalysisDatasetKind::Dispersion || dataset.kind == AnalysisDatasetKind::BulkMode || dataset.schema.empty());
 				if (ImGui::Checkbox("##compare", &compared)) { m_Session->SetCompared(dataset.directory, compared); persist(); }
 				ImGui::EndDisabled();
-				ImGui::SetItemTooltip("%s", dataset.schema.empty() ? "Brak widma: wygenerowane punkty CCD lub niedostępny wynik. Przeskanuj zestawy po obliczeniach." :
+				ImGui::SetItemTooltip("%s", dataset.schema.empty() ? "Brak widma: wygenerowane punkty CCD lub niedostępny wynik. Przeskanuj wyniki po obliczeniach." :
 					(dataset.kind == AnalysisDatasetKind::Dispersion || dataset.kind == AnalysisDatasetKind::BulkMode) ?
-					"Porównaj widma fononowe lub PL 1D zestawów CCD." : "Dodaj / usuń zestaw w globalnym porównaniu.");
+					"Porównaj widma fononowe lub PL 1D wyników CCD." : "Dodaj / usuń wynik w globalnym porównaniu.");
 				ImGui::TableSetColumnIndex(1);
 				// Not `selected`: the accent row background marks it over the full row height (checkbox
 				// rows are taller than a Selectable), the frame-high Selectable only adds hover.
@@ -103,7 +94,7 @@ namespace DefectStudio
 				ImGui::PopStyleVar();
 				ImGui::EndDisabled();
 				if (dataset.schema.empty()) ImGui::SetItemTooltip("Brak podsumowania wyniku; punkty CCD trzeba najpierw obliczyć i przeanalizować.");
-				if (active) ImGui::SetItemTooltip("Wczytany: panel używa tego zestawu (jeden na rodzaj: fonony, dyspersja, mod bulku, CCD).");
+				if (active) ImGui::SetItemTooltip("Wczytany: panel używa tego wyniku (jeden na rodzaj: fonony, dyspersja, mod bulku, CCD).");
 				ImGui::TableSetColumnIndex(2);
 				ImGui::AlignTextToFramePadding();
 				ImGui::TextUnformatted(dataset.label.c_str());
@@ -129,7 +120,7 @@ namespace DefectStudio
 						else attach = dataset.directory;
 					}
 					ImGui::SetItemTooltip("%s", group == 0 ? "Usuń przypięcie; pliki zostają." :
-						"Przypnij do aktywnego przypadku; usuwa przypięcie z innego przypadku.");
+						"Przypnij do tego defektu; usuwa przypięcie z innego defektu.");
 				}
 				ImGui::TableSetColumnIndex(3);
 				ImGui::AlignTextToFramePadding();
@@ -172,7 +163,6 @@ namespace DefectStudio
 			else (void)m_Session->loadDispersion(selected->directory);
 			persist();
 		}
-		if (!m_Session->m_CcdAnalysisError.empty()) ImGui::TextColored(ImVec4(1, 0.35f, 0.35f, 1), "%s", m_Session->m_CcdAnalysisError.c_str());
 	}
 
 	void PhononModesPanel::drawZplInputs()
@@ -207,14 +197,5 @@ namespace DefectStudio
 			}
 		}
 		m_ZplPresetFormula = settings.zplFormula;
-		if (ImGui::CollapsingHeader("Dodatkowe energie"))
-		{
-			PropertyGrid grid("##extraEnergies", PropertyGridLabelWidth({"E_es@gs", "E_gs@es"}));
-			if (grid)
-			{
-				grid.Row("E_es@gs"); if (DrawFolder("esAtGs", settings.excitedAtGroundDirectory, m_Session->m_Error)) persist();
-				grid.Row("E_gs@es"); if (DrawFolder("gsAtEs", settings.groundAtExcitedDirectory, m_Session->m_Error)) persist();
-			}
-		}
 	}
 }

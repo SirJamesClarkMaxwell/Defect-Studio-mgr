@@ -97,7 +97,7 @@ namespace DefectStudio
 				}
 			if (!settings.groundStateDirectory.Empty())
 				return settings.groundStateDirectory.parent_path().filename().Utf8() + "/" + settings.groundStateDirectory.filename().Utf8();
-			return "Przypadek 1";
+			return "Defekt 1";
 		}
 
 		void Migrate(PhononPanelSettings &settings, const Path &projectDirectory)

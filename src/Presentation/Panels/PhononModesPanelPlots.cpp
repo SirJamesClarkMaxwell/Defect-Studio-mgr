@@ -35,7 +35,7 @@ namespace DefectStudio
 					}
 			if (!active && !compared && tab != 2)
 			{
-				ImGui::TextDisabled("Wczytaj wynik fononowy lub zaznacz zestaw fononów do porównania.");
+				ImGui::TextDisabled("Wczytaj wynik fononowy lub zaznacz wynik fononów do porównania.");
 				ImGui::EndTabItem();
 				continue;
 			}

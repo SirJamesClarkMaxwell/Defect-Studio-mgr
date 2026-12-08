@@ -29,7 +29,7 @@ namespace DefectStudio
 
 	std::string PhononPanelSession::BulkModeBlocker() const
 	{
-		if (m_Settings.bulkForceConstantDirectory.Empty()) return "Ustaw katalog FC bulku w przypadku.";
+		if (m_Settings.bulkForceConstantDirectory.Empty()) return "Ustaw katalog FC bulku w defekcie.";
 		if (!ValidBulkSupercell(m_Settings.bulkSupercell)) return "Superkomórka: wpisz auto lub NxMxK (dodatnie liczby całkowite).";
 		if (m_Settings.bulkBand < 0 || (m_Dispersion && m_Settings.bulkBand >= m_Dispersion->bandCount)) return "Nieprawidłowa gałąź.";
 		if (!std::isfinite(m_Settings.bulkQ.x) || !std::isfinite(m_Settings.bulkQ.y) || !std::isfinite(m_Settings.bulkQ.z)) return "q musi być skończone.";
@@ -279,7 +279,7 @@ namespace DefectStudio
 		error.clear();
 		if (!m_BulkMode) error = "Policz lub wczytaj mod bulku.";
 		else if (!SameFilePath(window.structure.sourcePath, m_Settings.selectedBulkModeDirectory / "POSCAR", m_ProjectDirectory))
-			error = "Otwórz superkomórkę bulku dla wybranego zestawu.";
+			error = "Otwórz superkomórkę bulku dla wybranego wyniku.";
 		else if (window.structure.atoms.size() != m_BulkMode->symbols.size()) error = "Liczba atomów okna różni się od modu bulku.";
 		else
 			for (std::size_t atom = 0; atom < m_BulkMode->symbols.size(); ++atom)

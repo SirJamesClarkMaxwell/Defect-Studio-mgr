@@ -420,9 +420,9 @@ namespace DefectStudio
 
 	std::string PhononPanelSession::CcdDirectionBlocker() const
 	{
-		if (!m_CcdResult) return "Brak wybranego zestawu CCD.";
-		if (!m_CcdResult->displacement) return "Zestaw CCD bez ΔR — uruchom ponownie „Policz CCD”.";
-		if (m_Settings.animationSource == "ccd_direction" && Field().real.empty()) return "Nieprawidłowy wektor ΔR w zestawie CCD.";
+		if (!m_CcdResult) return "Brak wybranego wyniku CCD.";
+		if (!m_CcdResult->displacement) return "Wynik CCD bez ΔR — uruchom ponownie „Policz CCD”.";
+		if (m_Settings.animationSource == "ccd_direction" && Field().real.empty()) return "Nieprawidłowy wektor ΔR w wyniku CCD.";
 		return {};
 	}
 

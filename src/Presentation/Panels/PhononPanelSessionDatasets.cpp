@@ -17,12 +17,12 @@ namespace DefectStudio
 		explicit AnalysisDatasetScanJob(std::vector<Path> roots, bool server = false, std::vector<Path> folders = {},
 			std::vector<PhononCase> cases = {}, Path project = {}) : m_Server(server), m_Roots(std::move(roots)),
 			m_FolderRoots(std::move(folders)), m_Cases(std::move(cases)), m_Project(std::move(project)) {}
-		std::string GetName() const override { return "Skan zestawów analiz"; }
+		std::string GetName() const override { return "Skan wyników analiz"; }
 		std::string GetType() const override { return "phonon.datasets.scan"; }
 		void Execute(JobContext &context) override
 		{
 			std::vector<AnalysisDatasetRef> found;
-			context.SetStage("Szukanie zestawów");
+			context.SetStage("Szukanie wyników");
 			for (std::size_t i = 0; i < m_Roots.size(); ++i)
 			{
 				context.ThrowIfCancellationRequested();

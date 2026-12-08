@@ -102,7 +102,7 @@ namespace DefectStudio
 		try
 		{
 			const auto columns = PhononSeriesColumns(series, preferredZpl);
-			if (columns.front().values.empty()) { outError = "Pierwszy zestaw nie ma siatki PL z dostępnym ZPL."; return false; }
+			if (columns.front().values.empty()) { outError = "Pierwszy wynik nie ma siatki PL z dostępnym ZPL."; return false; }
 			const auto directory = project.Join("exports");
 			std::error_code error;
 			FileSystem::CreateDirectories(directory.Native(), error);

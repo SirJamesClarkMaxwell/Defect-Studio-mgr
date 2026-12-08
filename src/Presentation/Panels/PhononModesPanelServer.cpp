@@ -9,13 +9,20 @@
 
 namespace DefectStudio
 {
+	std::string PhononModesPanel::serverImportBlocker() const
+	{
+		const auto &session = *m_Session;
+		return session.IsBusy() ? "Poczekaj na zakończenie bieżącego zadania." :
+			session.m_ProjectDirectory.Empty() ? "Otwórz projekt; wyniki będą zapisane w jego katalogu." :
+			session.ActiveCaseId().empty() ? "Wybierz defekt na liście." :
+			session.m_JobSystem.expired() ? "JobSystem niedostępny." : std::string{};
+	}
+
+	// Toolbar of the Wyniki tab: server import, local result folder, rescan, then import progress.
 	void PhononModesPanel::drawServerImport()
 	{
 		auto &session = *m_Session;
-		const std::string blocker = session.IsBusy() ? "Poczekaj na zakończenie bieżącego zadania." :
-			session.m_ProjectDirectory.Empty() ? "Otwórz projekt; wyniki będą zapisane w jego katalogu." :
-			session.ActiveCaseId().empty() ? "Wybierz aktywny przypadek." :
-			session.m_JobSystem.expired() ? "JobSystem niedostępny." : std::string{};
+		const std::string blocker = serverImportBlocker();
 		ImGui::BeginDisabled(!blocker.empty() || session.IsScanningDatasets());
 		if (ImGui::Button("Wczytaj wyniki z serwera…"))
 		{
@@ -26,6 +33,25 @@ namespace DefectStudio
 		ImGui::EndDisabled();
 		ImGui::SetItemTooltip("%s", !blocker.empty() ? blocker.c_str() : session.IsScanningDatasets() ?
 			"Poczekaj na skan lub go anuluj." : "Wybierz katalog na zamontowanym serwerze. Skan nie zapisuje tam plików; import trafia do projektu.");
+		ImGui::SameLine();
+		ImGui::BeginDisabled(session.IsBusy());
+		if (ImGui::Button("Wczytaj wynik z folderu…"))
+		{
+			const auto picked = Platform::PickFolder(session.Settings().resultDirectory);
+			if (!picked) session.m_Error = picked.Error().userMessage;
+			else if (picked->has_value()) SetDirectory("result", **picked);
+		}
+		ImGui::EndDisabled();
+		ImGui::SetItemTooltip("%s", session.IsBusy() ? "Poczekaj na zakończenie bieżącego zadania." :
+			"Wczytaj wynik fononów policzony lokalnie (folder z podsumowaniem).");
+		ImGui::SameLine();
+		if (ImGui::Button("Skanuj ponownie")) session.scanDatasets();
+		ImGui::SetItemTooltip("Odśwież listę wyników w projekcie.");
+		if (session.IsScanningDatasets() && !session.m_ScanningServer) { ImGui::SameLine(); ImGui::TextDisabled("Skanowanie..."); }
+		else if (!session.m_ScanningServer && !session.DatasetScanMessage().empty())
+		{
+			ImGui::SameLine(); ImGui::TextUnformatted(session.DatasetScanMessage().c_str());
+		}
 		if (session.m_ScanningServer)
 		{
 			ImGui::SameLine();
@@ -58,6 +84,13 @@ namespace DefectStudio
 				ImGui::SetItemTooltip("Anuluj bieżący import i pozostałe wpisy w kolejce.");
 			}
 		}
+	}
+
+	// Once per frame outside the tabs: the scan finishes while any tab may be shown.
+	void PhononModesPanel::drawServerImportPopup()
+	{
+		auto &session = *m_Session;
+		const std::string blocker = serverImportBlocker();
 		if (std::exchange(session.m_ServerPopupRequested, false)) ImGui::OpenPopup("Wyniki HR z serwera");
 		ImGui::SetNextWindowSize(ImVec2(900.0f, 500.0f), ImGuiCond_FirstUseEver);
 		if (!ImGui::BeginPopupModal("Wyniki HR z serwera", nullptr, ImGuiWindowFlags_None)) return;
@@ -79,7 +112,7 @@ namespace DefectStudio
 				ImGui::TableSetColumnIndex(0);
 				bool checked = session.m_ServerChecked[i];
 				if (ImGui::Checkbox("##import", &checked)) session.m_ServerChecked[i] = checked;
-				ImGui::SetItemTooltip("Dodaj ten wynik do aktywnego przypadku.");
+				ImGui::SetItemTooltip("Dodaj ten wynik do bieżącego defektu.");
 				ImGui::TableSetColumnIndex(1);
 				auto label = PhononPanelSession::DirectoryLabel(hit.systemDirectory, session.m_ProjectDirectory, session.m_ProjectRoots);
 				if (label == hit.systemDirectory.Utf8())
@@ -110,7 +143,7 @@ namespace DefectStudio
 		}
 		ImGui::EndDisabled();
 		ImGui::SetItemTooltip("%s", !blocker.empty() ? blocker.c_str() : count == 0 ? "Zaznacz wyniki do importu." :
-			"Wczytaj kolejno z ustawieniami σ / γ / ZPL aktywnego przypadku. Ponowny import zastępuje jego poprzedni wynik w projekcie.");
+			"Wczytaj kolejno z ustawieniami σ / γ / ZPL bieżącego defektu. Ponowny import zastępuje jego poprzedni wynik w projekcie.");
 		ImGui::SameLine();
 		if (ImGui::Button("Zamknij")) ImGui::CloseCurrentPopup();
 		ImGui::SetItemTooltip("Zamknij listę bez importu.");

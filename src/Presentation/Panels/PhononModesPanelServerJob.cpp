@@ -19,10 +19,10 @@ namespace DefectStudio
 {
 	void PhononModesPanel::drawServerJob()
 	{
-		if (!ImGui::CollapsingHeader("Serwer")) return;
+		if (!ImGui::CollapsingHeader("Zadanie na serwer")) return;
 		auto &controls = m_Session->ServerJobControls();
 		const auto request = m_Session->ServerJobInputs();
-		ImGui::TextDisabled("Przygotuj zadanie na serwer. Metoda HR, cutoff i widmo: sekcja Wejścia.");
+		ImGui::TextDisabled("Przygotuj zadanie na serwer. Metoda HR, cutoff i widmo: ustawienia powyżej.");
 		ImGui::SetItemTooltip("Zmierzony szczyt RAM: 10.6 GB dla n=10, 30 GB dla n=50, 36 rang MPI. Bez modelu predykcji.");
 		ImGui::BeginDisabled(m_Session->IsBusy());
 		{

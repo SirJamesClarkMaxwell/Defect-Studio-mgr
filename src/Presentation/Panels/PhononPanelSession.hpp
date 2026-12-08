@@ -322,8 +322,10 @@ namespace DefectStudio
 		JobId m_ServerJobId = 0;
 		std::string m_ServerJobCase;
 		std::map<std::string, PhononServerJobControls> m_ServerJobControls;
-		friend void DrawPhononCases(PhononPanelSession &session);
-		friend void DrawPhononDefectFolders(PhononPanelSession &session);
+		friend void DrawPhononCaseList(PhononPanelSession &session, const std::vector<PhononCase> &cases);
+		friend void DrawPhononBatch(PhononPanelSession &session);
+		friend void DrawPhononDefectFolderButton(PhononPanelSession &session);
+		friend void DrawPhononDefectFolderRoots(PhononPanelSession &session);
 		friend class AnalysisDatasetScanJob;
 		friend struct Tests::PhononBatchTestAccess;
 		friend struct Tests::PhononServerTestAccess;

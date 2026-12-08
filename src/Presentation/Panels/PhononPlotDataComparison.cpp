@@ -33,13 +33,13 @@ namespace DefectStudio
 		{
 			if (item.settings.selectedCcdDirectory.Empty())
 			{
-				reason = "Brak zestawu CCD z ΔR w przypadku.";
+				reason = "Brak wyniku CCD z ΔR w defekcie.";
 				return std::nullopt;
 			}
 			std::string error;
 			const auto result = session.Ccd(item.settings.selectedCcdDirectory, error);
 			if (result && result->get().displacement) return std::cref(*result->get().displacement);
-			reason = "Zestaw CCD bez ΔR - przelicz CCD.";
+			reason = "Wynik CCD bez ΔR - przelicz CCD.";
 			if (!error.empty()) reason += " " + error;
 			return std::nullopt;
 		}
@@ -69,7 +69,7 @@ namespace DefectStudio
 
 		void FillDisplacement(PhononComparisonRow &row, PhononPanelSession &session)
 		{
-			std::string reason = "Brak zestawu CCD z ΔR w przypadku.";
+			std::string reason = "Brak wyniku CCD z ΔR w defekcie.";
 			const auto &cases = session.Cases();
 			const auto found = std::find_if(cases.begin(), cases.end(), [&](const auto &item) { return item.id == row.caseId; });
 			const auto displacement = found == cases.end() ? std::nullopt : CaseDisplacement(session, *found, reason);
@@ -176,7 +176,7 @@ namespace DefectStudio
 			row.active = !caseId.empty() && caseId == session.ActiveCaseId() && session.Result() &&
 				PhononPanelSession::SameFilePath(directory, session.Settings().resultDirectory, project);
 			row.reasons.fill("Brak wartości w podsumowaniu.");
-			row.provenanceReasons.fill("Starszy zestaw nie zapisał tej informacji o obliczeniu.");
+			row.provenanceReasons.fill("Starszy wynik nie zapisał tej informacji o obliczeniu.");
 			row.franckCondonReason = "Brak tabeli modów z energiami i S_k.";
 			std::string error;
 			std::optional<std::reference_wrapper<const PhononAnalysisResult>> result;
@@ -188,7 +188,7 @@ namespace DefectStudio
 			{
 				std::string summaryError;
 				result = session.Spectra(directory, summaryError);
-				if (!result) row.reasons.fill(summaryError.empty() ? "Brak podsumowania zestawu." : summaryError);
+				if (!result) row.reasons.fill(summaryError.empty() ? "Brak podsumowania wyniku." : summaryError);
 			}
 			if (result) FillComparison(row, result->get(), preferred, hasModes, error);
 			FillDisplacement(row, session);
@@ -232,8 +232,8 @@ namespace DefectStudio
 	std::vector<DataTableColumn> PhononComparisonColumns(std::span<const PhononComparisonRow> rows)
 	{
 		if (rows.empty()) return {};
-		std::vector<DataTableColumn> columns = {{"porównaj", "", "", {}, {}}, {"Przypadek", "", "", {}, {}},
-			{"Zestaw", "", "", {}, {}}, {"ZPL", "eV", "", {}, {}}, {"ΔQ", "amu^½ Å", "", {}, {}},
+		std::vector<DataTableColumn> columns = {{"porównaj", "", "", {}, {}}, {"Defekt", "", "", {}, {}},
+			{"Wynik", "", "", {}, {}}, {"ZPL", "eV", "", {}, {}}, {"ΔQ", "amu^½ Å", "", {}, {}},
 			{"S", "", "", {}, {}}, {"DW", "%", "", {}, {}}, {"ℏω_eff", "meV", "", {}, {}},
 			{"Najsilniejszy mod", "meV", "", {}, {}}, {"S_k", "", "", {}, {}}, {"n_eff", "", "", {}, {}},
 			{"Mody urojone", "", "", {}, {}}};
@@ -262,7 +262,7 @@ namespace DefectStudio
 		for (const std::string_view name : {"źródło", "komórka", "metoda HR", "cutoff"})
 			columns.push_back({std::string(name), name == "cutoff" ? "Å" : "", "", {}, {}});
 		columns.push_back({"E_FC = Σ S_k ℏω_k", "meV", "", {}, {}});
-		columns.push_back({"ZPL eksp.", "eV", "Pierwsze widoczne widmo eksperymentalne przypadku.", {}, {}});
+		columns.push_back({"ZPL eksp.", "eV", "Pierwsze widoczne widmo eksperymentalne defektu.", {}, {}});
 		for (const auto &row : rows)
 		{
 			for (std::size_t i = 0; i < row.provenance.size(); ++i) columns[17 + i].text.push_back(row.provenance[i].empty() ? "—" : row.provenance[i]);
@@ -302,7 +302,7 @@ namespace DefectStudio
 	{
 		const auto cases = ComparedDisplacements(session);
 		if (cases.empty()) return {};
-		std::vector<DataTableColumn> columns = {{"Przypadek", "", "Ta sama kolejność atomów; bez dopasowania i obrotu.", {}, {}}};
+		std::vector<DataTableColumn> columns = {{"Defekt", "", "Ta sama kolejność atomów; bez dopasowania i obrotu.", {}, {}}};
 		for (const auto &item : cases) columns[0].text.push_back(item.name);
 		for (const auto &column : cases)
 		{

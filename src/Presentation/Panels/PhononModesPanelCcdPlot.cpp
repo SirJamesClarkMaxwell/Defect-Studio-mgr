@@ -114,7 +114,7 @@ namespace DefectStudio
 				if (tab == 3) drawCcdPlot(result->get());
 				else drawCcdPlPlot(result->get());
 			}
-			else ImGui::TextDisabled("Wybierz zestaw CCD w Zestawach lub wczytaj / policz CCD w sekcji CCD / PL 1D.");
+			else ImGui::TextDisabled("Wybierz wynik CCD w zakładce Wyniki lub wczytaj / policz CCD w sekcji CCD / PL 1D.");
 			ImGui::PopID();
 			ImGui::EndTabItem();
 		}
@@ -144,7 +144,7 @@ namespace DefectStudio
 			float scale = static_cast<float>(s.ccdWavefunctionScale);
 			if (ImGui::DragFloat("##waveScale", &scale, 0.001f, 0, 1, "%.3g", ImGuiSliderFlags_AlwaysClamp))
 			{ s.ccdWavefunctionScale = scale; persist(); }
-			if (result.wavefunctions.q.empty()) ImGui::TextDisabled("Brak wavefunctions.tsv w tym zestawie.");
+			if (result.wavefunctions.q.empty()) ImGui::TextDisabled("Brak wavefunctions.tsv w tym wyniku.");
 		}
 		auto plot = BuildCcdPlotData(result, s, s.selectedCcdDirectory, CurrentPlotColors());
 		PlotExportPopup(plot, m_Session->m_ProjectDirectory, PhononExportLabel(*m_Session, result.label), m_PlotExports[plot.id]);
@@ -228,6 +228,6 @@ namespace DefectStudio
 		ImPlot::EndPlot();
 		DrawTexAxisLabels(frame, rect, "Q [amu^{1/2} Å]", "E [eV]");
 		m_LastPlotRevision = m_Session->PlotRevision(); m_PlotTab = 3;
-		if (result.curves.q.empty()) ImGui::TextDisabled("Brak ccd_curves.tsv w tym zestawie.");
+		if (result.curves.q.empty()) ImGui::TextDisabled("Brak ccd_curves.tsv w tym wyniku.");
 	}
 }

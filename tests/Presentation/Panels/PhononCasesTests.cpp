@@ -478,6 +478,6 @@ namespace DefectStudio::Tests
 		ASSERT_TRUE(PhononPanelSettingsIO::Parse(text, root, loaded, warnings, error));
 		EXPECT_EQ(loaded.cases.front().name, root.filename().Utf8() + "/gs");
 		ASSERT_TRUE(PhononPanelSettingsIO::Parse("formatVersion: 1\ninputs: {outputDir: output}\n", root, loaded, warnings, error));
-		EXPECT_EQ(loaded.cases.front().name, "Przypadek 1");
+		EXPECT_EQ(loaded.cases.front().name, "Defekt 1");
 	}
 }

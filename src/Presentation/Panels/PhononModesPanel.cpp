@@ -59,14 +59,7 @@ namespace DefectStudio
 			const auto navHoverFlags = std::exchange(style.HoverFlagsForTooltipNav,
 				style.HoverFlagsForTooltipNav | ImGuiHoveredFlags_AllowWhenDisabled);
 			ImGui::PushID(m_Session->m_ProjectDirectory.Utf8().c_str());
-			if (m_View == View::Main)
-			{
-				if (ImGui::SmallButton("Pokaż okna fononów")) m_Session->ShowViews(true);
-				drawDatasets();
-				drawInputs();
-				drawCcd();
-				drawDispersion();
-			}
+			if (m_View == View::Main) drawMain();
 			else if (m_View == View::Modes)
 			{
 				if (m_Session->Result())

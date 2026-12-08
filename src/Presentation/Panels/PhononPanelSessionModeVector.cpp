@@ -142,7 +142,7 @@ namespace DefectStudio
 			if (PhononModeVectorIO::Load(*m_ModeVectorJob->GetResult(), vector, m_ModeVectorError))
 			{
 				loaded = vector.modeIndex == m_ModeVectorIndex && cacheModeVector(m_ModeVectorDataset, CreateRef<PhononModeVector>(std::move(vector)));
-				m_ModeVectorError = loaded ? "" : "Wektor modu nie pasuje do wybranego zestawu (indeks, liczba atomów lub częstotliwość).";
+				m_ModeVectorError = loaded ? "" : "Wektor modu nie pasuje do wybranego wyniku (indeks, liczba atomów lub częstotliwość).";
 			}
 		}
 		else if (current)

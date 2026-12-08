@@ -76,6 +76,15 @@ defektów z lewej + zakładki Dane / Widmo / Wyniki / Eksperyment; „przypadek�
 Plan: `tasks/114-phonon-window-layout.md` (sekcja „Implementation plan”), szkic listy w `tasks/114-draft/`.
 Robić **bez codex**, ręcznie, dopiero na sygnał użytkownika.
 
+**2026-12-08:** task 114 zrobiony ręcznie (raport `reports/task-114-phonon-window-layout.md`): lista defektów +
+zakładki, „defekt”/„wynik” we wszystkich panelach fononów i komunikatach sesji (także nagłówek eksportu porównania
+`Defekt`/`Wynik`, domyślna nazwa `Defekt 1`). Debug: build + testy (wynik w commicie). **GUI niesprawdzone** -
+ścieżka kliknięć na końcu raportu.
+Następne wg użytkownika: plan `plans/2026-12-08-scripts-cache-snb-neb.md` - cache wycinków WAVECAR/CHGCAR/CHG
+(puntukas czyta wybrane pasma, brak zapisu), profilowanie (Tracy jest, zero stref w panelach), biblioteka i
+kompozytor/builder skryptów + mały edytor + biblioteka `job`/`run_computations` per serwer, ShakeNBreak, NEB/dyfuzja.
+Znalezione: tooltip w `PhononModesPanelConvergence.cpp` ma „Udział ??? przekracza…” (znak utracony wcześniej).
+
 ## Do kliknięcia (GUI)
 
 Fonony: podświetlenie wiersza, 3 okna, przełączanie przypadków, `Policz zaznaczone`, `Porównanie`, `Eksport…`,

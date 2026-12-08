@@ -23,11 +23,11 @@ namespace DefectStudio
 		(void)Cases();
 		if (m_Settings.nextCaseNumber < 1 || m_Settings.nextCaseNumber == std::numeric_limits<int>::max())
 		{
-			m_Error = "Nie można dodać przypadku: brak kolejnych numerów.";
+			m_Error = "Nie można dodać defektu: brak kolejnych numerów.";
 			return {};
 		}
 		const auto id = "case-" + std::to_string(m_Settings.nextCaseNumber++);
-		if (name.empty()) name = "Przypadek " + id.substr(5);
+		if (name.empty()) name = "Defekt " + id.substr(5);
 		m_Settings.cases.push_back({id, std::move(name), {}, {}});
 		if (activate) (void)ActivateCase(id);
 		++m_PlotRevision;

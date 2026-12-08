@@ -18,8 +18,8 @@ namespace DefectStudio
 		const auto series = BuildPhononSeries(*m_Session, project, error);
 		if (series.empty())
 		{
-			ImGui::TextDisabled("Brak zestawów fononowych w aktywnym, widocznym przypadku.");
-			ImGui::SetItemTooltip("Dodaj lub zaimportuj zestawy o różnych rozmiarach superkomórki do tego samego przypadku.");
+			ImGui::TextDisabled("Brak wyników fononowych w bieżącym, widocznym defekcie.");
+			ImGui::SetItemTooltip("Dodaj lub zaimportuj wyniki o różnych rozmiarach superkomórki do tego samego defektu.");
 			if (!error.empty()) ImGui::TextWrapped("%s", error.c_str());
 			return;
 		}
@@ -31,7 +31,7 @@ namespace DefectStudio
 		if (ImGui::BeginCombo("##convergenceSeries", selected->label.c_str()))
 		{
 			for (const auto &item : series)
-				if (ImGui::Selectable((item.label + std::format(" — {} zestawów###", item.members.size()) + item.id).c_str(), item.id == selected->id))
+				if (ImGui::Selectable((item.label + std::format(" — {} wyników###", item.members.size()) + item.id).c_str(), item.id == selected->id))
 					m_ConvergenceSeries = item.id;
 			ImGui::EndCombo();
 		}
@@ -46,7 +46,7 @@ namespace DefectStudio
 		if (std::any_of(group.members.begin(), group.members.end(), [](const auto &item) { return item.uncertainIrreps; }))
 		{
 			ImGui::TextWrapped("Klasyfikacja irrepów niepewna dla dużych komórek (tolerancja projekcji).");
-			ImGui::SetItemTooltip("Udział ??? przekracza 10%% całkowitego S w co najmniej jednym zestawie.");
+			ImGui::SetItemTooltip("Udział ??? przekracza 10%% całkowitego S w co najmniej jednym wyniku.");
 		}
 		if (!error.empty()) ImGui::TextWrapped("%s", error.c_str());
 		ImGui::TextUnformatted("Skalar"); ImGui::SameLine(); ImGui::SetNextItemWidth(150.0f);
@@ -91,11 +91,11 @@ namespace DefectStudio
 		ImGui::EndDisabled();
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 			ImGui::SetTooltip("%s", project.Empty() ? "Otwórz projekt, aby zapisać do exports/." : noGrid ?
-				"Pierwszy zestaw musi mieć siatkę PL i ZPL." : "Jeden plik Origin, trzy wiersze nagłówka, wszystkie rozmiary; istniejące pliki dostają kolejne sufiksy.");
+				"Pierwszy wynik musi mieć siatkę PL i ZPL." : "Jeden plik Origin, trzy wiersze nagłówka, wszystkie rozmiary; istniejące pliki dostają kolejne sufiksy.");
 		if (ImGui::BeginPopup("##seriesOrigin"))
 		{
 			ImGui::TextWrapped("exports/%s", PhononSeriesFileName(group).c_str());
-			ImGui::TextWrapped("Siatka E−E_ZPL pierwszego zestawu; interpolacja na ZPL każdego zestawu. Surowe L i S(hw).");
+			ImGui::TextWrapped("Siatka E−E_ZPL pierwszego wyniku; interpolacja na ZPL każdego wyniku. Surowe L i S(hw).");
 			if (ImGui::Button("Zapisz w exports/"))
 			{
 				if (SavePhononSeriesOrigin(group, settings.plZpl, project, exportState.file, exportState.message))
@@ -118,7 +118,7 @@ namespace DefectStudio
 				{start.x + width * (i + 1) / 32.0f, start.y + height}, ca, cb, cb, ca);
 		}
 		ImGui::Dummy({width, height});
-		ImGui::SetItemTooltip("Kolor rośnie z n: pierwszy → środkowy → ostatni zestaw. Prawy klik legendy zmienia styl i widoczność.");
+		ImGui::SetItemTooltip("Kolor rośnie z n: pierwszy → środkowy → ostatni wynik. Prawy klik legendy zmienia styl i widoczność.");
 		ImGui::Text("%s  →  %s  →  %s", group.members.front().label.c_str(),
 			group.members[group.members.size() / 2].label.c_str(), group.members.back().label.c_str());
 

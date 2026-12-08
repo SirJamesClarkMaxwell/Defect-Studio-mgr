@@ -1415,7 +1415,7 @@ namespace DefectStudio
 				request.directories.push_back(directory);
 			m_EventBus->Queue(request);
 		}
-		ImGui::SetItemTooltip("Znajdź pary GS + ES, zestawy i wyniki serwera we wszystkich zaznaczonych folderach.");
+		ImGui::SetItemTooltip("Znajdź pary GS + ES i wyniki serwera we wszystkich zaznaczonych folderach.");
 		if (ImGui::MenuItem("Set as Displacement Comparison", nullptr, false, hasDefectFile) && m_EventBus != nullptr)
 		{
 			ProjectEvents::DisplacementComparisonFileRequested request;

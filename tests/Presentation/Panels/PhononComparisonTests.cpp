@@ -223,13 +223,13 @@ namespace DefectStudio::Tests
 		auto rows = BuildPhononComparisonRows(session, workspace.root);
 		for (std::size_t i = 9; i < 12; ++i)
 		{
-			EXPECT_FALSE(rows[0].values[i]); EXPECT_EQ(rows[0].reasons[i], "Brak zestawu CCD z ΔR w przypadku.");
+			EXPECT_FALSE(rows[0].values[i]); EXPECT_EQ(rows[0].reasons[i], "Brak wyniku CCD z ΔR w defekcie.");
 		}
 		const auto legacy = workspace.Ccd("legacy");
 		std::filesystem::remove((legacy / "ccd_displacement.json").Native());
 		session.Settings().selectedCcdDirectory = legacy;
 		rows = BuildPhononComparisonRows(session, workspace.root);
-		EXPECT_EQ(rows[0].reasons[9], "Zestaw CCD bez ΔR - przelicz CCD.");
+		EXPECT_EQ(rows[0].reasons[9], "Wynik CCD bez ΔR - przelicz CCD.");
 		session.Settings().selectedCcdDirectory = workspace.Ccd("ccd");
 		session.Settings().carriedFraction = 0.8;
 		rows = BuildPhononComparisonRows(session, workspace.root);

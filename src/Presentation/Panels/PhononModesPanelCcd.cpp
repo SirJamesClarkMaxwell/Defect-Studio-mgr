@@ -18,7 +18,7 @@ namespace DefectStudio
 		if (!ImGui::CollapsingHeader("CCD / PL 1D")) return;
 		auto &s = m_Session->Settings();
 		const bool busy = m_Session->IsBusy();
-		ImGui::TextDisabled("GS, ES, tryplet, dodatkowe energie i ZPL: sekcja Wejścia.");
+		ImGui::TextDisabled("GS, ES, tryplet i energie E_es@gs / E_gs@es: zakładka Dane; ZPL: powyżej.");
 		ImGui::BeginDisabled(busy);
 		{
 			PropertyGrid grid("##ccdAnalysisInputs", PropertyGridLabelWidth({"Ścieżka CCD (opcjonalna)", "Wyniki CCD", "sigma [meV]", "T [K]"}));
@@ -26,7 +26,7 @@ namespace DefectStudio
 			{
 				grid.Row("Ścieżka CCD (opcjonalna)");
 				if (DrawFolder("ccdPath", s.ccdDirectory, m_Session->m_CcdAnalysisError)) persist();
-				ImGui::SetItemTooltip("Katalog obliczonych punktów gs/es. Pusty = pojedyncze punkty GS/ES z Wejścia.");
+				ImGui::SetItemTooltip("Katalog obliczonych punktów gs/es. Pusty = pojedyncze punkty GS/ES z zakładki Dane.");
 				grid.Row("Wyniki CCD");
 				if (DrawFolder("ccdAnalysisOutput", s.ccdAnalysisOutputDirectory, m_Session->m_CcdAnalysisError, true, m_Session->ccdAnalysisOutputPath())) persist();
 				grid.Row("sigma [meV]"); ImGui::InputDouble("##ccdSigma", &s.sigmaMeV, 0, 0, "%.4g");
@@ -36,7 +36,7 @@ namespace DefectStudio
 			}
 		}
 		if (ImGui::Checkbox("krzywizna z fononów", &s.ccdPhononCurvature)) persist();
-		ImGui::SetItemTooltip("Aktywny zestaw fononów → mod efektywny 1D. Krzywizna z dodatkowych energii ma pierwszeństwo.");
+		ImGui::SetItemTooltip("Wczytany wynik fononów → mod efektywny 1D. Krzywizna z dodatkowych energii ma pierwszeństwo.");
 		const auto blocker = m_Session->ccdAnalysisBlocker();
 		ImGui::BeginDisabled(!blocker.empty());
 		if (ImGui::Button("Policz CCD / PL 1D")) m_Session->SubmitCcdAnalysis();
@@ -79,7 +79,7 @@ namespace DefectStudio
 					if (ImGui::IsItemDeactivatedAfterEdit()) { if (!std::isfinite(s.ccdStep) || s.ccdStep <= 0) s.ccdStep = 0.25; persist(); }
 				}
 			}
-			const std::string reason = s.groundStateDirectory.Empty() || s.excitedStateDirectory.Empty() ? "Ustaw GS i ES w sekcji Wejścia." :
+			const std::string reason = s.groundStateDirectory.Empty() || s.excitedStateDirectory.Empty() ? "Ustaw GS i ES w zakładce Dane." :
 				m_Session->ccdOutputPath().Empty() ? "Ustaw katalog punktów CCD lub katalog projektu." : "";
 			ImGui::BeginDisabled(!reason.empty());
 			if (ImGui::Button("Generuj punkty CCD")) m_Session->SubmitCcdInputs();

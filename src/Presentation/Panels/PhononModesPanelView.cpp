@@ -171,7 +171,7 @@ namespace DefectStudio
 			ImGui::BeginDisabled(settings.bulkForceConstantDirectory.Empty());
 			if (ImGui::Selectable("mod bulku w q", settings.animationSource == "bulk_q")) m_Session->SetAnimationSource("bulk_q");
 			if (settings.bulkForceConstantDirectory.Empty() && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-				ImGui::SetTooltip("Ustaw katalog FC bulku w przypadku.");
+				ImGui::SetTooltip("Ustaw katalog FC bulku w defekcie.");
 			ImGui::EndDisabled();
 			ImGui::EndCombo();
 		}

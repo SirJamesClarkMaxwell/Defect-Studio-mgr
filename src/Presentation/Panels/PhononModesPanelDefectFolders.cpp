@@ -35,10 +35,10 @@ namespace DefectStudio
 		}
 	}
 
-	void DrawPhononDefectFolders(PhononPanelSession &session)
+	void DrawPhononDefectFolderButton(PhononPanelSession &session)
 	{
 		ImGui::BeginDisabled(session.IsScanningDatasets());
-		if (ImGui::Button("Dodaj defekt z folderu…"))
+		if (ImGui::Button("+ Z folderu…"))
 		{
 			const auto picked = Platform::PickFolder(session.m_ProjectDirectory);
 			if (!picked) session.m_Error = picked.Error().userMessage;
@@ -47,36 +47,42 @@ namespace DefectStudio
 		ImGui::EndDisabled();
 		ImGui::SetItemTooltip("%s", session.IsScanningDatasets() ? "Poczekaj na skan lub go anuluj." :
 			"Wybierz folder defektu lub wielu defektów, także na P:. Zaproponuj pary GS + ES i wczytaj gotowe wyniki.");
-		for (std::size_t i = 0; i < session.Settings().defectRoots.size(); ++i)
+	}
+
+	// Remembered roots, rescan, scan status and the proposal popup; drawn every frame the list is.
+	void DrawPhononDefectFolderRoots(PhononPanelSession &session)
+	{
+		const auto &roots = session.Settings().defectRoots;
+		if (!roots.empty() && ImGui::TreeNode("##roots", "Zapamiętane foldery (%zu)", roots.size()))
 		{
-			const Path root = session.Settings().defectRoots[i];
-			ImGui::PushID(static_cast<int>(i));
-			const bool remove = ImGui::SmallButton("x");
-			ImGui::SetItemTooltip("Usuń zapamiętany folder; przypadki i pliki zostają.");
-			ImGui::SameLine();
-			const auto label = PhononPanelSession::DirectoryLabel(root, session.m_ProjectDirectory, session.m_ProjectRoots);
-			ImGui::TextUnformatted(label.c_str());
-			ImGui::SetItemTooltip("%s", root.Utf8().c_str());
-			ImGui::PopID();
-			if (remove) { session.RemoveDefectRoot(root); break; }
-		}
-		if (!session.Settings().defectRoots.empty())
-		{
+			for (std::size_t i = 0; i < roots.size(); ++i)
+			{
+				const Path root = roots[i];
+				ImGui::PushID(static_cast<int>(i));
+				const bool remove = ImGui::SmallButton("x");
+				ImGui::SetItemTooltip("Usuń zapamiętany folder; defekty i pliki zostają.");
+				ImGui::SameLine();
+				const auto label = PhononPanelSession::DirectoryLabel(root, session.m_ProjectDirectory, session.m_ProjectRoots);
+				ImGui::TextUnformatted(label.c_str());
+				ImGui::SetItemTooltip("%s", root.Utf8().c_str());
+				ImGui::PopID();
+				if (remove) { session.RemoveDefectRoot(root); break; }
+			}
 			ImGui::BeginDisabled(session.IsScanningDatasets());
 			if (ImGui::SmallButton("Sprawdź nowe wyniki")) session.RescanDefectFolders();
 			ImGui::EndDisabled();
 			ImGui::SetItemTooltip("%s", session.IsScanningDatasets() ? "Skan już trwa." : "Przeskanuj zapamiętane foldery i sprawdź daty wyników HR.");
+			ImGui::TreePop();
 		}
 		if (session.IsScanningDatasets())
 		{
-			ImGui::SameLine();
 			if (ImGui::SmallButton("Anuluj skan folderów")) session.CancelDatasetScan();
-			ImGui::SetItemTooltip("Przerwij bieżący skan; istniejące przypadki zostają.");
+			ImGui::SetItemTooltip("Przerwij bieżący skan; istniejące defekty zostają.");
 		}
 		if (!session.DatasetScanMessage().empty()) ImGui::TextWrapped("%s", session.DatasetScanMessage().c_str());
-		if (std::exchange(session.m_DefectFolderPopupRequested, false)) ImGui::OpenPopup("Nowe przypadki z folderu");
+		if (std::exchange(session.m_DefectFolderPopupRequested, false)) ImGui::OpenPopup("Nowe defekty z folderu");
 		ImGui::SetNextWindowSize(ImVec2(900.0f, 650.0f), ImGuiCond_FirstUseEver);
-		if (!ImGui::BeginPopupModal("Nowe przypadki z folderu", nullptr, ImGuiWindowFlags_None)) return;
+		if (!ImGui::BeginPopupModal("Nowe defekty z folderu", nullptr, ImGuiWindowFlags_None)) return;
 		if (ImGui::BeginChild("##proposals", ImVec2(0.0f, -2.0f * ImGui::GetFrameHeightWithSpacing())))
 			for (std::size_t index = 0; index < session.m_DefectFolderSelections.size(); ++index)
 			{
@@ -84,15 +90,15 @@ namespace DefectStudio
 				auto &proposal = selection.proposal;
 				ImGui::PushID(static_cast<int>(index));
 				ImGui::Separator();
-				ImGui::Checkbox("Utwórz przypadek", &selection.selected);
-				ImGui::SetItemTooltip("Dodaj przypadek z wybranymi katalogami i wynikami.");
+				ImGui::Checkbox("Utwórz defekt", &selection.selected);
+				ImGui::SetItemTooltip("Dodaj defekt z wybranymi katalogami i wynikami.");
 				ImGui::TextUnformatted("Nazwa");
 				std::vector<char> name(proposal.name.begin(), proposal.name.end());
 				name.resize(name.size() + 1024, '\0');
 				ImGui::SetNextItemWidth(-1.0f);
 				if (ImGui::InputText("##name", name.data(), name.size())) proposal.name = name.data();
-				ImGui::SetItemTooltip("Nazwa przypadku w tabeli i porównaniu.");
-				if (!selection.existingCase.empty()) ImGui::TextDisabled("już w przypadku %s", selection.existingCase.c_str());
+				ImGui::SetItemTooltip("Nazwa defektu na liście i porównaniu.");
+				if (!selection.existingCase.empty()) ImGui::TextDisabled("już w defekcie %s", selection.existingCase.c_str());
 				const auto path = PhononPanelSession::DirectoryLabel(proposal.systemDirectory, session.m_ProjectDirectory, session.m_ProjectRoots);
 				ImGui::TextWrapped("%s", path.c_str());
 				ImGui::SetItemTooltip("%s", proposal.systemDirectory.Utf8().c_str());
@@ -110,7 +116,7 @@ namespace DefectStudio
 					if (ImGui::Checkbox(label.c_str(), &checked)) selection.serverChecked[i] = checked;
 					ImGui::SetItemTooltip("%s", hit.hrDirectory.Utf8().c_str());
 				}
-				ImGui::Text("Zestawy aplikacji (%zu)", proposal.datasets.size());
+				ImGui::Text("Wyniki aplikacji (%zu)", proposal.datasets.size());
 				for (std::size_t i = 0; i < proposal.datasets.size(); ++i)
 				{
 					const auto &dataset = proposal.datasets[i];
@@ -131,8 +137,8 @@ namespace DefectStudio
 				missingPair = missingPair || selection.proposal.groundStateDirectory.Empty() || selection.proposal.excitedStateDirectory.Empty();
 				needsProject = needsProject || std::ranges::any_of(selection.serverChecked, [](bool value) { return value; });
 			}
-		const std::string blocker = session.IsBusy() ? "Poczekaj na zakończenie bieżącego zadania." : count == 0 ? "Zaznacz przypadki." :
-			missingPair ? "Wybierz GS i ES dla każdego zaznaczonego przypadku." :
+		const std::string blocker = session.IsBusy() ? "Poczekaj na zakończenie bieżącego zadania." : count == 0 ? "Zaznacz defekty." :
+			missingPair ? "Wybierz GS i ES dla każdego zaznaczonego defektu." :
 			needsProject && session.m_JobSystem.expired() ? "JobSystem niedostępny." :
 			needsProject && session.m_ProjectDirectory.Empty() ? "Otwórz projekt przed importem wyników serwera." : "";
 		ImGui::BeginDisabled(!blocker.empty());
@@ -142,10 +148,10 @@ namespace DefectStudio
 			ImGui::CloseCurrentPopup();
 		}
 		ImGui::EndDisabled();
-		ImGui::SetItemTooltip("%s", blocker.empty() ? "Utwórz przypadki, przypnij zestawy i dodaj wyniki serwera do kolejki importu." : blocker.c_str());
+		ImGui::SetItemTooltip("%s", blocker.empty() ? "Utwórz defekty, przypnij wyniki i dodaj wyniki serwera do kolejki importu." : blocker.c_str());
 		ImGui::SameLine();
 		if (ImGui::Button("Anuluj")) ImGui::CloseCurrentPopup();
-		ImGui::SetItemTooltip("Zamknij bez tworzenia przypadków; folder zostaje zapamiętany.");
+		ImGui::SetItemTooltip("Zamknij bez tworzenia defektów; folder zostaje zapamiętany.");
 		ImGui::EndPopup();
 	}
 }

@@ -125,7 +125,7 @@ namespace DefectStudio
 		const bool hasPhonons = plannedPhonons || (s.ccdPhononCurvature && !s.resultDirectory.Empty() &&
 			(caseId == ActiveCaseId() ? Result() != nullptr : PhononAnalysisIO::LoadSpectra(s.resultDirectory, spectra, phononError)));
 		if (s.ccdPhononCurvature && !plannedPhonons && !hasPhonons)
-			return "Wczytaj aktywny zestaw fononów dla krzywizny.";
+			return "Wczytaj bieżący wynik fononów dla krzywizny.";
 		std::vector<Path> inputs;
 		const bool points = !s.groundStateDirectory.Empty() || !s.excitedStateDirectory.Empty();
 		if ((!s.ccdDirectory.Empty() || !points) &&
@@ -134,7 +134,7 @@ namespace DefectStudio
 		if (!s.ccdDirectory.Empty()) inputs.push_back(s.ccdDirectory);
 		else if (points)
 		{
-			if (s.groundStateDirectory.Empty() || s.excitedStateDirectory.Empty()) return "Ustaw GS i ES w sekcji Wejścia lub katalog ścieżki CCD.";
+			if (s.groundStateDirectory.Empty() || s.excitedStateDirectory.Empty()) return "Ustaw GS i ES w zakładce Dane lub katalog ścieżki CCD.";
 			if (s.groundAtExcitedDirectory.Empty() && s.excitedAtGroundDirectory.Empty() && !s.ccdPhononCurvature)
 				return "Brak krzywizny: ustaw E_gs@es / E_es@gs lub włącz krzywiznę z fononów.";
 			inputs = {s.groundStateDirectory, s.excitedStateDirectory, s.tripletDirectory,

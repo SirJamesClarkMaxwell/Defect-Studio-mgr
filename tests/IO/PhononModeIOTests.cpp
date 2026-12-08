@@ -175,7 +175,7 @@ namespace DefectStudio::Tests
 		Dataset(root / "mode", true);
 		PhononPanelSession session;
 		session.SetPersistedState({}, root); (void)session.AddCase("A");
-		EXPECT_EQ(session.BulkModeBlocker(), "Ustaw katalog FC bulku w przypadku.");
+		EXPECT_EQ(session.BulkModeBlocker(), "Ustaw katalog FC bulku w defekcie.");
 		EXPECT_TRUE(PhononPanelSession::ValidBulkSupercell("auto"));
 		EXPECT_TRUE(PhononPanelSession::ValidBulkSupercell("3x3x1"));
 		EXPECT_FALSE(PhononPanelSession::ValidBulkSupercell("0x3x1"));

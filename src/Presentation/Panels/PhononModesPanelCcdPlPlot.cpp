@@ -17,7 +17,7 @@ namespace DefectStudio
 		if (ImGui::Checkbox("porównaj z PL fononów", &s.ccdComparePhononPl)) { m_Session->InvalidatePlots(); persist(); }
 		if (s.ccdComparePhononPl)
 		{
-			if (!m_Session->Result()) ImGui::TextDisabled("Wczytaj aktywny zestaw fononów do porównania.");
+			if (!m_Session->Result()) ImGui::TextDisabled("Wczytaj bieżący wynik fononów do porównania.");
 			else ImGui::TextDisabled("PL fononów: ZPL %s", PhononPanelSession::PlCurveChoice(*m_Session->Result(), s.plZpl).c_str());
 		}
 		auto plot = BuildCcdPlPlotData(*m_Session, result, m_Session->m_ProjectDirectory, m_Session->m_ProjectRoots, CurrentPlotColors());
@@ -51,7 +51,7 @@ namespace DefectStudio
 		DrawTexAxisLabels(frame, rect, "E [eV]", "PL 1D [j.u.]");
 		m_LastPlotRevision = m_Session->PlotRevision(); m_PlotTab = 4;
 		if (result.pl1d.numerov.empty() && result.pl1d.harmonic.empty() && result.pl1d.phonon1d.empty())
-			ImGui::TextDisabled("Brak widma pl_1d.tsv w tym zestawie.");
+			ImGui::TextDisabled("Brak widma pl_1d.tsv w tym wyniku.");
 		for (const auto &error : errors) ImGui::TextColored(ImVec4(1, 0.35f, 0.35f, 1), "%s", error.c_str());
 	}
 }

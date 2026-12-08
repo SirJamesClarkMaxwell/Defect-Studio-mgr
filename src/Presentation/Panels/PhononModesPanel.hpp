@@ -52,11 +52,17 @@ namespace DefectStudio
 
 		void selectMode(int index);
 
-		void drawInputs();
+		// Main view: defect list left, step tabs right (PhononModesPanelLayout.cpp).
+		void drawMain();
+		void drawDataTab();
+		void drawSpectrumTab();
+		void drawResultsTab();
+		void drawStatusFooter();
 		void drawServerImport();
+		void drawServerImportPopup();
+		[[nodiscard]] std::string serverImportBlocker() const;
 		void drawServerJob();
 		bool DrawFolder(const char *id, Path &path, std::string &error, bool editable = true, const Path &hint = {});
-		void drawDatasets();
 
 		void drawZplInputs();
 
@@ -91,6 +97,8 @@ namespace DefectStudio
 		Ref<PhononPanelSession> m_Session;
 		View m_View;
 		std::unordered_map<std::string, std::pair<std::vector<char>, bool>> m_FolderEdits;
+		int m_MainTabRequest = -1; // 0 Dane, 2 Wyniki: selected once when another defect becomes active
+		std::string m_LastMainCase;
 		int m_ZplPreset = 3;
 		std::optional<std::string> m_ZplPresetFormula;
 		std::uint64_t m_LastPlotRevision = 0;

@@ -122,7 +122,7 @@ namespace DefectStudio
 	{
 		const auto found = std::ranges::find(m_Settings.cases, caseId, &PhononCase::id);
 		// Legacy callers can compute without a case; a removed case must never affect another one.
-		if (found == m_Settings.cases.end() && !caseId.empty()) return "Przypadek został usunięty.";
+		if (found == m_Settings.cases.end() && !caseId.empty()) return "Defekt został usunięty.";
 		AttachDataset(caseId, output);
 		if (auto dataset = ReadDatasetRef(output)) AddDataset(std::move(*dataset));
 		std::string error;

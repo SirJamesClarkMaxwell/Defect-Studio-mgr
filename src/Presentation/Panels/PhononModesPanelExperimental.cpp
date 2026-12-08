@@ -42,8 +42,6 @@ namespace DefectStudio
 		std::unordered_map<std::string, std::pair<std::vector<char>, bool>> &edits)
 	{
 		const auto changed = [&] { session.InvalidatePlots(); session.Changed(); };
-		const bool expanded = ImGui::CollapsingHeader("PL eksperymentalne");
-		if (expanded)
 		{
 			if (ImGui::Button("Wczytaj widmo…"))
 			{
@@ -83,7 +81,7 @@ namespace DefectStudio
 								grid.Row("ZPL [eV]");
 								bool hasZpl = source.zplEv.has_value();
 								if (ImGui::Checkbox("##hasZpl", &hasZpl)) { source.zplEv = hasZpl ? std::optional<double>(2.0) : std::nullopt; changed(); }
-								ImGui::SetItemTooltip("Wyłączone = brak ZPL widma; wyrównanie używa ZPL bieżącej krzywej obliczonej przypadku.");
+								ImGui::SetItemTooltip("Wyłączone = brak ZPL widma; wyrównanie używa ZPL bieżącej krzywej obliczonej defektu.");
 								ImGui::SameLine();
 								if (source.zplEv)
 								{
@@ -117,7 +115,7 @@ namespace DefectStudio
 						if (data.loading) ImGui::TextDisabled("Wczytywanie…");
 						else if (!data.error.empty()) ImGui::TextWrapped("%s", data.error.c_str());
 						const bool remove = ImGui::SmallButton("x");
-						ImGui::SetItemTooltip("Usuń widmo z przypadku; plik źródłowy pozostaje na dysku.");
+						ImGui::SetItemTooltip("Usuń widmo z defektu; plik źródłowy pozostaje na dysku.");
 						if (remove)
 						{
 							item.experimentalSpectra.erase(item.experimentalSpectra.begin() + index);
@@ -175,13 +173,13 @@ namespace DefectStudio
 			}
 		}
 		const auto &current = session.Experimental(source);
-		const auto reason = session.ActiveCaseId() != session.m_ExperimentalImportCase ? "Zmieniono aktywny przypadek; otwórz import ponownie." :
+		const auto reason = session.ActiveCaseId() != session.m_ExperimentalImportCase ? "Zmieniono aktywny defekt; otwórz import ponownie." :
 			current.loading ? "Wczytywanie…" : !current.error.empty() ? current.error : !current.spectrum ? "Brak poprawnego widma." : "";
 		if (!reason.empty()) ImGui::TextWrapped("%s", reason.c_str());
 		ImGui::BeginDisabled(!reason.empty());
 		if (ImGui::Button("Dodaj") && session.AddExperimentalSpectrum(source)) ImGui::CloseCurrentPopup();
 		ImGui::EndDisabled();
-		ImGui::SetItemTooltip("%s", reason.empty() ? "Dodaj widmo do aktywnego przypadku." : reason.c_str());
+		ImGui::SetItemTooltip("%s", reason.empty() ? "Dodaj widmo do tego defektu." : reason.c_str());
 		ImGui::SameLine();
 		if (ImGui::Button("Anuluj")) ImGui::CloseCurrentPopup();
 		ImGui::SetItemTooltip("Zamknij bez dodawania widma.");

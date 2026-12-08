@@ -15,7 +15,7 @@ namespace DefectStudio
 
 	namespace
 	{
-		constexpr std::array<std::string_view, 23> Columns = {"porównaj", "Przypadek", "Zestaw", "ZPL [eV]",
+		constexpr std::array<std::string_view, 23> Columns = {"porównaj", "Defekt", "Wynik", "ZPL [eV]",
 			"ΔQ [amu^½ Å]", "S", "DW [%]", "ℏω_eff [meV]", "Najsilniejszy mod [meV]", "S_k", "n_eff", "Mody urojone",
 			"ΔQ (CCD) [amu^½ Å]", "max |ΔR| [Å]", "atomy ΔQ²", "pokrycie ΔQ² modami [%]", "największy udział modu [%]",
 			"źródło", "komórka", "metoda HR", "cutoff [Å]", "E_FC = Σ S_k ℏω_k [meV]", "ZPL eksp. [eV]"};
@@ -25,10 +25,10 @@ namespace DefectStudio
 	void PhononModesPanel::drawComparison()
 	{
 		if (ImGui::Button("Porównaj wszystkie widoczne")) m_Session->CompareAllVisibleCases();
-		ImGui::SetItemTooltip("Dodaj bieżący zestaw fononowy każdego widocznego przypadku do wspólnych wykresów.");
+		ImGui::SetItemTooltip("Dodaj bieżący wynik fononowy każdego widocznego defektu do wspólnych wykresów.");
 		ImGui::SameLine();
 		if (ImGui::Button("Wyczyść")) m_Session->ClearCompared();
-		ImGui::SetItemTooltip("Wyczyść zestawy zaznaczone do porównania.");
+		ImGui::SetItemTooltip("Wyczyść wyniki zaznaczone do porównania.");
 		const auto rows = BuildPhononComparisonRows(*m_Session, m_Session->m_ProjectDirectory);
 		const auto columns = PhononComparisonColumns(rows, m_Session->Settings().carriedFraction);
 		ImGui::PushID("comparison");
@@ -41,7 +41,7 @@ namespace DefectStudio
 			ImGui::SetClipboardText(FormatDataTable(columns, format).c_str());
 		}
 		ImGui::EndDisabled();
-		ImGui::SetItemTooltip("%s", rows.empty() ? "Brak zestawów fononowych do porównania." : "Kopiuj tabelę TSV z bieżącym ustawieniem nagłówka Origin.");
+		ImGui::SetItemTooltip("%s", rows.empty() ? "Brak wyników fononowych do porównania." : "Kopiuj tabelę TSV z bieżącym ustawieniem nagłówka Origin.");
 		std::optional<std::size_t> selected;
 		const auto carriedHeader = std::format("atomy {:g} % ΔQ²", 100.0 * m_Session->Settings().carriedFraction);
 		if (ImGui::BeginTable("##comparison", static_cast<int>(Columns.size()), ImGuiTableFlags_ScrollX |
@@ -60,7 +60,7 @@ namespace DefectStudio
 				{
 					group = row.caseId;
 					ImGui::TableNextRow(); ImGui::TableSetColumnIndex(1);
-					ImGui::TextUnformatted(row.caseId.empty() ? "Bez przypadku" : row.caseName.c_str());
+					ImGui::TextUnformatted(row.caseId.empty() ? "Bez defektu" : row.caseName.c_str());
 				}
 				ImGui::PushID((row.caseId + "/" + row.directory.Utf8()).c_str());
 				ImGui::TableNextRow();
@@ -78,7 +78,7 @@ namespace DefectStudio
 				ImGui::BeginDisabled(!known);
 				if (ImGui::Checkbox("##compared", &compared)) m_Session->SetCompared(row.directory, compared);
 				ImGui::EndDisabled();
-				ImGui::SetItemTooltip("%s", known ? "Uwzględnij zestaw we wspólnym porównaniu wykresów." : "Brak rozpoznanego zestawu; wczytaj podsumowanie lub przeskanuj ponownie.");
+				ImGui::SetItemTooltip("%s", known ? "Uwzględnij wynik we wspólnym porównaniu wykresów." : "Brak rozpoznanego wyniku; wczytaj podsumowanie lub przeskanuj ponownie.");
 				ImGui::TableSetColumnIndex(1); ImGui::TextUnformatted(row.caseName.c_str());
 				ImGui::TableSetColumnIndex(2);
 				ImGui::BeginDisabled(row.directory.Empty());
@@ -86,8 +86,8 @@ namespace DefectStudio
 					ImGuiSelectableFlags_AllowOverlap)) selected = index;
 				ImGui::EndDisabled();
 				const auto path = PhononPanelSession::DirectoryLabel(row.directory, m_Session->m_ProjectDirectory, m_Session->m_ProjectRoots);
-				ImGui::SetItemTooltip("%s", row.directory.Empty() ? "Brak zestawu w tym przypadku; wczytaj lub oblicz wynik." :
-					(path + "\nKliknij, aby aktywować przypadek i wczytać zestaw.").c_str());
+				ImGui::SetItemTooltip("%s", row.directory.Empty() ? "Brak wyniku w tym defekcie; wczytaj lub oblicz wynik." :
+					(path + "\nKliknij, aby aktywować defekt i wczytać wynik.").c_str());
 				for (const auto &dataset : m_Session->Datasets())
 					if (PhononPanelSession::SameFilePath(dataset.directory, row.directory, m_Session->m_ProjectDirectory))
 						if (const auto source = dataset.inputs.find("hr_dir"); source != dataset.inputs.end())
@@ -120,7 +120,7 @@ namespace DefectStudio
 			}
 			ImGui::EndTable();
 		}
-		if (rows.empty()) ImGui::TextDisabled("Przypnij zestawy fononów do przypadków lub zaznacz je do porównania.");
+		if (rows.empty()) ImGui::TextDisabled("Przypnij wyniki fononów do defektów lub zaznacz je do porównania.");
 		ImGui::TextUnformatted("PL — porównanie");
 		ImGui::SetItemTooltip("Oś, normalizację i wybór ZPL ustaw w zakładce PL. Linie przerywane: widma eksperymentalne.");
 		auto pl = BuildPlPlotData(*m_Session, m_Session->m_ProjectDirectory, m_Session->m_ProjectRoots, CurrentPlotColors());
@@ -187,7 +187,7 @@ namespace DefectStudio
 		PlotExportPopup(plot, m_Session->m_ProjectDirectory, label, m_PlotExports[plot.id]);
 		drawFigure(plot, label);
 		const bool reset = m_LastPlotRevision != m_Session->PlotRevision() || m_PlotTab != 6;
-		if (plot.series.empty()) ImGui::TextDisabled("Brak zestawu CCD z ΔR w aktywnym lub porównywanych przypadkach.");
+		if (plot.series.empty()) ImGui::TextDisabled("Brak wyniku CCD z ΔR w bieżącym lub porównywanych defektach.");
 		else if (ImPlot::BeginPlot("##localisation", ImVec2(-1.0f, std::max(160.0f, ImGui::GetContentRegionAvail().y))))
 		{
 			ImPlot::SetupAxes(" ", " ");
