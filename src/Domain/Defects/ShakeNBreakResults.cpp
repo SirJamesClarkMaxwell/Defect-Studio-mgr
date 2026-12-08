@@ -26,6 +26,8 @@ namespace DefectStudio::ShakeNBreak
 			return RunName{RunKind::Unperturbed, 0.0, {}};
 		if (folderName == "Rattled")
 			return RunName{RunKind::Rattled, 0.0, {}};
+		if (folderName == "Dimer")
+			return RunName{RunKind::Dimer, 0.0, {}};
 		constexpr std::string_view prefix = "Bond_Distortion_";
 		if (!folderName.starts_with(prefix))
 			return std::nullopt;
@@ -62,6 +64,8 @@ namespace DefectStudio::ShakeNBreak
 			return "Unperturbed";
 		case RunKind::Rattled:
 			return "Rattled";
+		case RunKind::Dimer:
+			return "Dimer";
 		case RunKind::Distortion:
 			break;
 		}

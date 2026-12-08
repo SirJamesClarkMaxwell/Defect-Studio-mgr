@@ -35,6 +35,7 @@ scientific-extended = [
     "phono3py>=3.0",
     "sumo>=2.3",
     "doped>=3.0",
+    "shakenbreak>=3.4",  # scripts/library/snb_generate.py
     "mp-api>=0.45",
     "h5py>=3.11",
     "networkx>=3.3",

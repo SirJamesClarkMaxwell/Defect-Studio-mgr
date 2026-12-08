@@ -30,11 +30,32 @@ class SnbGenerateTests(unittest.TestCase):
             self.assertEqual(list(Path(out).iterdir()), [], "nothing may be written")
 
     @unittest.skipUnless(HAS_SNB, "shakenbreak not installed")
-    def test_generates_unperturbed_and_distortions(self):
+    def test_bulk_as_defect_is_a_clear_error(self):
         with tempfile.TemporaryDirectory() as out:
             done = run("--target", CALC, "--out", out, "--server", PROFILE, "--bulk", CALC)
+            self.assertEqual(done.returncode, 2)
+            self.assertIn("nie rozpoznał defektu", done.stderr)
+
+    @unittest.skipUnless(HAS_SNB, "shakenbreak not installed")
+    def test_generates_unperturbed_and_distortions(self):
+        from pymatgen.core import Structure
+
+        with tempfile.TemporaryDirectory() as tmp:
+            defect = Path(tmp) / "vacancy"
+            defect.mkdir()
+            for name in ("INCAR", "KPOINTS"):
+                (defect / name).write_bytes((CALC / name).read_bytes())
+            structure = Structure.from_file(str(CALC / "POSCAR"))
+            structure.remove_sites([0])
+            structure.to(filename=str(defect / "POSCAR"), fmt="poscar")
+            out = Path(tmp) / "out"
+            done = run("--target", defect, "--out", out, "--server", PROFILE, "--bulk", CALC, "--charges", "0")
             self.assertEqual(done.returncode, 0, done.stderr)
-            self.assertTrue(list(Path(out).glob("snb/*/Unperturbed/POSCAR")))
+            runs = list(out.glob("snb/*/*/POSCAR"))
+            self.assertTrue(any(p.parent.name == "Unperturbed" for p in runs), runs)
+            # neutral Ge vacancy: 0 extra electrons -> SnB gives Rattled + Dimer, no Bond_Distortion_x%
+            self.assertTrue({"Rattled", "Dimer"} <= {p.parent.name for p in runs}, runs)
+            self.assertTrue(all((p.parent / "run.job").is_file() for p in runs))
 
 
 if __name__ == "__main__":

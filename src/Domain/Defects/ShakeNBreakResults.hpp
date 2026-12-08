@@ -12,6 +12,7 @@ namespace DefectStudio::ShakeNBreak
 	{
 		Unperturbed,
 		Rattled,
+		Dimer, // SnB's vacancy dimer distortion, folder "Dimer"
 		Distortion,
 	};
 
@@ -22,7 +23,7 @@ namespace DefectStudio::ShakeNBreak
 		std::string suffix;             // e.g. "_from_-1" or "_Dimer"; empty for the plain names
 	};
 
-	// "Unperturbed", "Rattled", "Bond_Distortion_-30.0%[suffix]"; anything else -> nullopt.
+	// "Unperturbed", "Rattled", "Dimer", "Bond_Distortion_-30.0%[suffix]"; anything else -> nullopt.
 	[[nodiscard]] std::optional<RunName> ParseRunName(std::string_view folderName);
 	// "<defect>_<charge>" with charge like 0, +1, -2 -> {defect, charge}.
 	[[nodiscard]] std::optional<std::pair<std::string, int>> ParseChargeStateFolder(std::string_view folderName);

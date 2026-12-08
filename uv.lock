@@ -485,6 +485,7 @@ scientific-extended = [
     { name = "networkx" },
     { name = "phono3py" },
     { name = "phonopy" },
+    { name = "shakenbreak" },
     { name = "sumo" },
 ]
 
@@ -525,6 +526,7 @@ scientific-extended = [
     { name = "networkx", specifier = ">=3.3" },
     { name = "phono3py", specifier = ">=3.0" },
     { name = "phonopy", specifier = ">=2.0" },
+    { name = "shakenbreak", specifier = ">=3.4" },
     { name = "sumo", specifier = ">=2.3" },
 ]
 

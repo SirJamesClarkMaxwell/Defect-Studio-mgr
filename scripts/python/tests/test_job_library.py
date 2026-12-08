@@ -105,7 +105,7 @@ class JobScriptsTests(unittest.TestCase):
 
     def test_phonon_fd_writes_displacements_and_one_run_job(self):
         with tempfile.TemporaryDirectory() as out:
-            done = run("job_phonon_fd.py", "--target", CALC, "--out", out, "--server", PROFILE)
+            done = run("job_phonon_fd.py", "--target", CALC, "--out", out, "--server", PROFILE, "--new_dephonopy")
             self.assertEqual(done.returncode, 0, done.stderr)
             job = Path(out) / "phonons"
             displaced = list(job.glob("disp-*/POSCAR"))
@@ -114,6 +114,17 @@ class JobScriptsTests(unittest.TestCase):
             self.assertEqual(int(incar(job / "disp-001" / "INCAR")["NSW"]), 0)
             text = (job / "run.job").read_text(encoding="utf-8")
             self.assertEqual(text.count("srun vasp_std"), len(displaced))
+
+    def test_phonon_fd_old_dephonopy_needs_old_puntukas(self):
+        import os
+
+        if os.environ.get("DS_OLD_PUNTUKAS") or (ROOT / "Vendor" / "puntukas_tools").is_dir():
+            self.skipTest("old puntukas present - the missing-package path is not reachable")
+        with tempfile.TemporaryDirectory() as out:
+            done = run("job_phonon_fd.py", "--target", CALC, "--out", out, "--server", PROFILE)
+            self.assertEqual(done.returncode, 3)
+            self.assertIn("puntukas_tools", done.stderr)
+            self.assertEqual(list(Path(out).iterdir()), [], "nothing may be written")
 
 
 if __name__ == "__main__":

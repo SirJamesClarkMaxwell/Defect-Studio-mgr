@@ -24,6 +24,7 @@ namespace DefectStudio::Tests
 	{
 		EXPECT_EQ(ParseRunName("Unperturbed")->kind, RunKind::Unperturbed);
 		EXPECT_EQ(ParseRunName("Rattled")->kind, RunKind::Rattled);
+		EXPECT_EQ(ParseRunName("Dimer")->kind, RunKind::Dimer);
 		const auto negative = ParseRunName("Bond_Distortion_-30.0%");
 		ASSERT_TRUE(negative);
 		EXPECT_DOUBLE_EQ(negative->distortionPercent, -30.0);

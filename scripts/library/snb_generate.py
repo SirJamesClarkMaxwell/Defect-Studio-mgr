@@ -79,9 +79,19 @@ def main() -> int:
         options["bond_distortions"] = [float(value) for value in args.distortions.split()]
     if args.stdev > 0:
         options["stdev"] = args.stdev
-    distorted, metadata = Distortions.from_structures(defect, bulk=bulk, **options).apply_distortions()
+    try:
+        distorted, metadata = Distortions.from_structures(defect, bulk=bulk, **options).apply_distortions()
+    except ValueError as error:
+        print(f"ShakeNBreak nie rozpoznał defektu (struktura obliczenia vs bulk): {error}", file=sys.stderr)
+        return 2
 
     wanted = {int(value) for value in args.charges.split()} if args.charges.strip() else None
+    has_potcar = (args.target / "POTCAR").is_file()
+    charged = {int(c) for entry in distorted.values() for c in entry["charges"] if wanted is None or int(c) in wanted}
+    if not has_potcar and charged - {0}:
+        print(f"Brak POTCAR w {args.target}: NELECT dla ładunków {sorted(charged - {0})} nie da się policzyć. "
+              "Dodaj POTCAR albo ogranicz ładunki do 0.", file=sys.stderr)
+        return 2
     source_species = list(dict.fromkeys(Atoms.from_file(structure_file(args.target)).symbols))
     job = new_job_dir(args.out, args.name or "snb")
     written, missing = 0, set(wanted or ())
@@ -95,11 +105,12 @@ def main() -> int:
                 run_dir = job / f"{defect_name}_{charge:+d}".replace("+0", "0") / run_name
                 calc = VaspInput.from_directory(str(args.target), strict=False)
                 calc.atoms = to_atoms(structure, source_species)
-                calc.set_tot_charge(charge)
+                if has_potcar:
+                    calc.set_tot_charge(charge)
                 for tag, value in {"IBRION": 2, "NSW": 300, "ISIF": 2, "EDIFFG": -0.01}.items():
                     set_incar_tag(calc.incar, tag, value)
                 calc.write_input(str(run_dir), potcar=False, comments=False)
-                if (args.target / "POTCAR").is_file():
+                if has_potcar:
                     shutil.copy2(args.target / "POTCAR", run_dir / "POTCAR")
                 write_run_job(run_dir, profile, f"{defect_name}_{charge}_{run_name}"[:60],
                               nodes=args.nodes or None, walltime=args.walltime or None)

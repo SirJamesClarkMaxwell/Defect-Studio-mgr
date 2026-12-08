@@ -170,14 +170,14 @@ namespace DefectStudio
 			const ShakeNBreak::Analysis analysis = ShakeNBreak::Analyze(state, m_ThresholdMeV);
 			std::vector<double> xs;
 			std::vector<double> ys;
-			std::optional<double> rattled;
+			std::vector<std::pair<std::string, double>> markers; // Rattled / Dimer: no distortion %, drawn at x = 0
 			for (std::size_t i = 0; i < state.runs.size(); ++i)
 			{
 				if (!analysis.deltaMeV[i])
 					continue;
 				const ShakeNBreak::Run &run = state.runs[i];
-				if (run.name.kind == ShakeNBreak::RunKind::Rattled)
-					rattled = analysis.deltaMeV[i];
+				if (run.name.kind == ShakeNBreak::RunKind::Rattled || run.name.kind == ShakeNBreak::RunKind::Dimer)
+					markers.emplace_back(ShakeNBreak::RunLabel(run.name), *analysis.deltaMeV[i]);
 				else if (run.name.suffix.empty())
 				{
 					xs.push_back(run.name.distortionPercent);
@@ -200,15 +200,15 @@ namespace DefectStudio
 			ImPlotSpec line;
 			line.Marker = ImPlotMarker_Circle;
 			ImPlot::PlotLine(label.c_str(), sortedX.data(), sortedY.data(), static_cast<int>(sortedX.size()), line);
-			if (rattled)
+			for (const auto &[name, value] : markers)
 			{
 				ImPlotSpec mark;
 				mark.Marker = ImPlotMarker_Cross;
 				mark.MarkerSize = 6.0f;
 				mark.Flags = ImPlotItemFlags_NoLegend;
 				const double x = 0.0;
-				ImPlot::PlotScatter((label + " Rattled").c_str(), &x, &*rattled, 1, mark);
-				ImPlot::PlotText("Rattled", 0.0, *rattled, ImVec2(28.0f, 0.0f));
+				ImPlot::PlotScatter((label + " " + name).c_str(), &x, &value, 1, mark);
+				ImPlot::PlotText(name.c_str(), 0.0, value, ImVec2(28.0f, 0.0f));
 			}
 		}
 		ImPlot::EndPlot();
