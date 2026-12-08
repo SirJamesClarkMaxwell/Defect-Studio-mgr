@@ -74,6 +74,15 @@ namespace DefectStudio::ProjectEvents
 		Path path;
 	};
 
+	// Queued from ProjectTreePanel's RMB "Uruchom skrypt…" (target = the folder) and from the text
+	// editor's F5 (script = the open file). EditorLayer shows the Scripts panel with them filled in;
+	// an empty field keeps the panel's current value.
+	struct ScriptRunRequested final : public BusEvent
+	{
+		Path target;
+		Path script;
+	};
+
 	// Queued from ProjectTreePanel's per-node RMB "Show Calculation Summary" (same context menu as
 	// "Set as Bulk Reference"/"Open Defect"). EditorLayer opens a new CalculationSummarySession
 	// chain and shows its summary, convergence and KS views together.

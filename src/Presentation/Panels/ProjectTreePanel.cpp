@@ -188,6 +188,7 @@ namespace DefectStudio
 
 	void ProjectTreePanel::Render()
 	{
+		ZoneScopedN("Panel.ProjectTreePanel.Render");
 		if (!IsVisible())
 			return;
 
@@ -1416,6 +1417,13 @@ namespace DefectStudio
 			m_EventBus->Queue(request);
 		}
 		ImGui::SetItemTooltip("Znajdź pary GS + ES i wyniki serwera we wszystkich zaznaczonych folderach.");
+		if (ImGui::MenuItem("Uruchom skrypt…") && m_EventBus != nullptr)
+		{
+			ProjectEvents::ScriptRunRequested request;
+			request.target = directory;
+			m_EventBus->Queue(request);
+		}
+		ImGui::SetItemTooltip("Otwórz panel Skrypty z tym folderem jako celem.");
 		if (ImGui::MenuItem("Set as Displacement Comparison", nullptr, false, hasDefectFile) && m_EventBus != nullptr)
 		{
 			ProjectEvents::DisplacementComparisonFileRequested request;

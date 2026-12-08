@@ -70,6 +70,7 @@
 #include "Presentation/Panels/MaterialsCollectionPanel.hpp"
 #include "Presentation/Panels/StructureCreationTabsPanel.hpp"
 #include "Presentation/Panels/StructureHubPanel.hpp"
+#include "Presentation/Panels/ScriptsPanel.hpp"
 #include "Presentation/Panels/TerminalPanel.hpp"
 #include "Presentation/Panels/TextEditorPanel.hpp"
 #include "Renderer/RendererLayer.hpp"
@@ -205,7 +206,11 @@ namespace DefectStudio
 			if (!result)
 				DS_LOG_WARN("Focus Project Tree command registration failed: {}", result.Error().technicalDetails);
 		}
-		m_TextEditorPanelId = registerPanel<TextEditorPanel>("Text Editor", false);
+		m_TextEditorPanelId = registerPanel<TextEditorPanel>("Text Editor", false, m_EventBus);
+		m_ScriptsPanelId = registerPanel<ScriptsPanel>(
+			m_JobSystem, m_EventBus,
+			[this]() { return m_ActiveProject.has_value() ? m_ActiveProjectDirectory : Path{}; },
+			"Skrypty", false);
 		m_TerminalPanelId = registerPanel<TerminalPanel>("Terminal", false);
 		m_CalculatorConsolePanelId = registerPanel<CalculatorConsolePanel>("Integrated Python Console", false);
 		registerCalculationSummaryViews();

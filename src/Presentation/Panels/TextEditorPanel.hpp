@@ -14,27 +14,34 @@ namespace DefectStudio
 	// one panel instance, no tabs: opening a new file replaces the current one. POSCAR/CONTCAR keep
 	// their existing structure-viewer path (ProjectTreePanel's RMB "Open Defect"); this is for
 	// everything else, opened by double-clicking any leaf in the project tree.
+	class EventBus;
+
 	class TextEditorPanel final : public IPanel
 	{
 	public:
-		explicit TextEditorPanel(std::string title = "Text Editor", bool visibleByDefault = false);
+		explicit TextEditorPanel(std::string title = "Text Editor", bool visibleByDefault = false, Ref<EventBus> eventBus = nullptr);
 		TextEditorPanel(const TextEditorPanel &other) = default;
 
 		void Render() override;
 		[[nodiscard]] PanelCategory GetCategory() const override { return PanelCategory::Project; }
 		[[nodiscard]] Ref<IPanel> Clone() const override;
 
-		// Loads path's contents into the editor, replacing whatever was open (no unsaved-changes
-		// prompt - MVP scope, see docs/work/project/TODO.md). Makes the panel visible.
+		// Loads path's contents into the editor, replacing whatever was open. With unsaved changes it
+		// first asks Zapisz / Odrzuć / Anuluj. .py files get Python highlighting. Makes the panel visible.
 		void OpenFile(const Path &path);
 
 	private:
+		void load(const Path &path);
 		void save();
+		void drawUnsavedPopup();
 
 		TextEditor m_Editor;
+		Ref<EventBus> m_EventBus;
 		Path m_FilePath;
+		Path m_PendingOpenPath; // waiting for the unsaved-changes answer
 		std::string m_DisplayName;
 		std::string m_LoadError;
 		bool m_Dirty = false;
+		bool m_OpenUnsavedPopup = false;
 	};
 } // namespace DefectStudio

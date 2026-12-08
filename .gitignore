@@ -58,3 +58,6 @@ Vendor/dephonopy/
 
 # User assets: cluster job templates (task 113d) - never commit
 install/users/*/scripts/server_templates/
+# User assets: own library scripts (task 117) and server profiles (task 118) - never commit
+install/users/*/scripts/library/
+install/users/*/scripts/servers/

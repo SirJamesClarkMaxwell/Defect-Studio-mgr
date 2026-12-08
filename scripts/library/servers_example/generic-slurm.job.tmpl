@@ -1,0 +1,12 @@
+#!/bin/bash
+#SBATCH --job-name={{job_name}}
+#SBATCH --partition={{partition}}
+#SBATCH --account={{account}}
+#SBATCH --nodes={{nodes}}
+#SBATCH --ntasks={{cores}}
+#SBATCH --time={{walltime}}
+
+{{modules_block}}
+
+cd "$SLURM_SUBMIT_DIR"
+{{run_lines}}

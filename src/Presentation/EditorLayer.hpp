@@ -116,6 +116,7 @@ namespace DefectStudio
 		struct RootPathChangedRequested;
 		struct BulkDirectoryChangeRequested;
 		struct TextFileOpenRequested;
+		struct ScriptRunRequested;
 		struct CalculationSummaryOpenRequested;
 		struct EnergeticsFoldersAddRequested;
 		struct IrrepLabelOverridesChanged;
@@ -229,6 +230,7 @@ namespace DefectStudio
 		void onWavecarDropped(const RendererEvents::Viewport::WavecarDropped &event);
 		// Text editor panel: double-click on any project-tree leaf file.
 		void onTextFileOpenRequested(const ProjectEvents::TextFileOpenRequested &event);
+		void onScriptRunRequested(const ProjectEvents::ScriptRunRequested &event);
 		// Calculation Summary panel: ProjectTreePanel's per-folder RMB "Show Calculation Summary".
 		void onCalculationSummaryOpenRequested(const ProjectEvents::CalculationSummaryOpenRequested &event);
 		void onEnergeticsFoldersAddRequested(const ProjectEvents::EnergeticsFoldersAddRequested &event);
@@ -327,6 +329,7 @@ namespace DefectStudio
 		std::unordered_set<std::string> m_AppliedSceneObjectWindows;
 		PanelId m_ProjectTreePanelId = 0;
 		PanelId m_TextEditorPanelId = 0;
+		PanelId m_ScriptsPanelId = 0;
 		PanelId m_TerminalPanelId = 0;
 		PanelId m_CalculatorConsolePanelId = 0;
 		PanelId m_CalculationSummaryPanelId = 0;

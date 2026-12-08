@@ -70,6 +70,7 @@
 #include "Presentation/Panels/StructureCreationTabsPanel.hpp"
 #include "Presentation/Panels/StructureHubPanel.hpp"
 #include "Presentation/Panels/TerminalPanel.hpp"
+#include "Presentation/Panels/ScriptsPanel.hpp"
 #include "Presentation/Panels/TextEditorPanel.hpp"
 #include "Renderer/RendererLayer.hpp"
 #include "Renderer/Commands/RendererAtomEditCommands.hpp"
@@ -142,6 +143,8 @@ namespace DefectStudio
 			*m_EventBus, *this, &EditorLayer::onWavecarDropped, EventPriority::Normal));
 		AddSubscription(subscribeEditorLayer<ProjectEvents::TextFileOpenRequested>(
 			*m_EventBus, *this, &EditorLayer::onTextFileOpenRequested, EventPriority::Normal));
+		AddSubscription(subscribeEditorLayer<ProjectEvents::ScriptRunRequested>(
+			*m_EventBus, *this, &EditorLayer::onScriptRunRequested, EventPriority::Normal));
 		AddSubscription(subscribeEditorLayer<ProjectEvents::CalculationSummaryOpenRequested>(
 			*m_EventBus, *this, &EditorLayer::onCalculationSummaryOpenRequested, EventPriority::Normal));
 		AddSubscription(subscribeEditorLayer<ProjectEvents::EnergeticsFoldersAddRequested>(
@@ -259,6 +262,22 @@ namespace DefectStudio
 		{
 			if (auto *textEditor = dynamic_cast<TextEditorPanel *>(panel.get()))
 				textEditor->OpenFile(event.path);
+		}
+	}
+
+	void EditorLayer::onScriptRunRequested(const ProjectEvents::ScriptRunRequested &event)
+	{
+		if (auto panel = findPanel(m_ScriptsPanelId).lock())
+		{
+			if (auto *scripts = dynamic_cast<ScriptsPanel *>(panel.get()))
+			{
+				if (!event.script.Empty())
+					scripts->SelectScript(event.script);
+				if (!event.target.Empty())
+					scripts->SetTarget(event.target);
+				scripts->SetVisible(true);
+				m_PendingPanelFocusTitle = scripts->GetTitle();
+			}
 		}
 	}
 

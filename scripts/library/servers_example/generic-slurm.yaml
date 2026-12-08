@@ -1,0 +1,13 @@
+# Neutral example of a server profile (task 118). Copy both files to
+# install/users/default/scripts/servers/<your-server>.yaml / .job.tmpl and edit them there (gitignored).
+name: generic-slurm
+scheduler: slurm
+partition: standard
+account: my-account
+modules:
+  - vasp/6.4
+vasp_command: srun vasp_std
+cores_per_node: 48
+default_nodes: 1
+default_walltime: "24:00:00"
+extra: {}
