@@ -72,6 +72,7 @@
 #include "Presentation/Panels/TerminalPanel.hpp"
 #include "Presentation/Panels/ScriptsPanel.hpp"
 #include "Presentation/Panels/TextEditorPanel.hpp"
+#include "Presentation/Panels/VaspInputPanel.hpp"
 #include "Renderer/RendererLayer.hpp"
 #include "Renderer/Commands/RendererAtomEditCommands.hpp"
 #include "Renderer/RendererStartupBootstrap.hpp"
@@ -258,6 +259,14 @@ namespace DefectStudio
 
 	void EditorLayer::onTextFileOpenRequested(const ProjectEvents::TextFileOpenRequested &event)
 	{
+		const std::string name = event.path.filename().Utf8();
+		if (name == "INCAR" || name == "KPOINTS")
+			if (auto panel = findPanel(m_VaspInputPanelId).lock())
+				if (auto *vaspInput = dynamic_cast<VaspInputPanel *>(panel.get()))
+				{
+					vaspInput->Open(event.path);
+					return;
+				}
 		if (auto panel = findPanel(m_TextEditorPanelId).lock())
 		{
 			if (auto *textEditor = dynamic_cast<TextEditorPanel *>(panel.get()))

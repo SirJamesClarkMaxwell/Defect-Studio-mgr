@@ -75,6 +75,7 @@
 #include "Presentation/Panels/ShakeNBreakPanel.hpp"
 #include "Presentation/Panels/TerminalPanel.hpp"
 #include "Presentation/Panels/TextEditorPanel.hpp"
+#include "Presentation/Panels/VaspInputPanel.hpp"
 #include "Renderer/RendererLayer.hpp"
 #include "Renderer/Commands/RendererAtomEditCommands.hpp"
 #include "Renderer/RendererStartupBootstrap.hpp"
@@ -209,6 +210,13 @@ namespace DefectStudio
 				DS_LOG_WARN("Focus Project Tree command registration failed: {}", result.Error().technicalDetails);
 		}
 		m_TextEditorPanelId = registerPanel<TextEditorPanel>("Text Editor", false, m_EventBus);
+		m_VaspInputPanelId = registerPanel<VaspInputPanel>(
+			[this](const Path &file) {
+				if (auto panel = findPanel(m_TextEditorPanelId).lock())
+					if (auto *textEditor = dynamic_cast<TextEditorPanel *>(panel.get()))
+						textEditor->OpenFile(file);
+			},
+			"Wejście VASP", false);
 		m_ScriptsPanelId = registerPanel<ScriptsPanel>(
 			m_JobSystem, m_EventBus,
 			[this]() { return m_ActiveProject.has_value() ? m_ActiveProjectDirectory : Path{}; },

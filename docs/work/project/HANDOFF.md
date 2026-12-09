@@ -1,5 +1,21 @@
 # Handoff - stan pracy (aktualizowany przy każdym pushu)
 
+## 2026-12-09 - seria 122-124: edytory INCAR/KPOINTS (najnowsze)
+
+Branch `task/122-vasp-input-editors` (od `task/115-...` b479384). Plan:
+`docs/work/project/plans/2026-12-09-vasp-input-and-code-editors.md`. Build Debug + testy zielone (1943, 1938
+przechodzi, 5 pominiętych); Release i GUI NIESPRAWDZONE; nic nie zmergowane.
+
+| Commit | Co |
+|---|---|
+| 0b2a6da | 122 PRIME: edytor tekstu nie zapisuje pliku w folderze z wynikami VASP, proponuje `Zapisz jako nowe obliczenie` (`<folder>-N`, wejścia + edytowany plik, CONTCAR jako POSCAR); `IncarDocument` (komentarze/kolejność zachowane); `PoscarReader` wydzielony |
+| d2fbed2 | 123 baza tagów `install/app/data/vasp/incar_tags.yaml` (~100 tagów, opisy PL; własne w `install/users/default/vasp/incar_tags.yaml`) + walidacja (typy, duplikaty, MAGMOM vs POSCAR, LDAU, NSW/IBRION, ICHARG/ISTART, ALGO hybryd, ISMEAR -5 w relaksacji) |
+| (ten) | 123/124 panel `Wejście VASP` (dwuklik INCAR/KPOINTS w drzewie): INCAR - tagi wg kategorii z typowanymi polami, presety (relaks, SCF, DOS, HSE06, LOCPOT/FNV, NEB, fonony FD), problemy, zmiany vs dysk, widok tekstowy; KPOINTS - Gamma/MP/Auto/tekst, siatka z odstępu (reguła KSPACING) z tabelą |
+
+Do kliknięcia: dwuklik INCAR w obliczeniu z OUTCAR (Zapisz wyłączony, nowe obliczenie tworzy `-2`), presety,
+dodawanie tagu z wyszukiwarki, KPOINTS `Użyj` z tabeli, przycisk `INCAR jako tekst` → edytor tekstu z blokadą PRIME.
+125 (lepszy edytor kodu) czeka na wspólne API widżetu z SemiconductorStudio (`SST/tools/agents/tasks/codeedit1.md`).
+
 ## 2026-12-08 - seria 114-121 (najnowsze)
 
 Branch `task/115-volumetric-cache-and-profiling` (od `task/109-phonon-workspace`, 114 = 10fbf3a). Plan:

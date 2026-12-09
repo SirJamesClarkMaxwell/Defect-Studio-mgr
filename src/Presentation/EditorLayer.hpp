@@ -329,6 +329,7 @@ namespace DefectStudio
 		std::unordered_set<std::string> m_AppliedSceneObjectWindows;
 		PanelId m_ProjectTreePanelId = 0;
 		PanelId m_TextEditorPanelId = 0;
+		PanelId m_VaspInputPanelId = 0;
 		PanelId m_ScriptsPanelId = 0;
 		PanelId m_TerminalPanelId = 0;
 		PanelId m_CalculatorConsolePanelId = 0;
