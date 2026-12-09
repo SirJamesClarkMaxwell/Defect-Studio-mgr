@@ -154,4 +154,31 @@ namespace DefectStudio::Tests
 
 		EXPECT_TRUE(FindCoincidentAtomIndices(expanded).empty());
 	}
+
+	TEST(LatticeBasisExpansionTests, PerRowSublatticesBuildDiamondAndMixedCells)
+	{
+		const std::vector<AtomSite> diamond = {
+			MakeBasisRow("C", {0.0f, 0.0f, 0.0f}),
+			MakeBasisRow("C", {0.25f, 0.25f, 0.25f})};
+		const std::vector<BravaisCenteringPreset> fcc(2, BravaisCenteringPreset::FaceCentered);
+		const std::vector<AtomSite> expanded = ExpandBasisPerRow(diamond, fcc);
+		ASSERT_EQ(expanded.size(), 8u);
+		EXPECT_TRUE(ContainsSite(expanded, "C", {0.75f, 0.75f, 0.25f}));
+		EXPECT_TRUE(FindCoincidentAtomIndices(expanded).empty());
+		EXPECT_EQ(expanded.back().index, 7);
+
+		// CsCl-like host with an F sublattice on one row only: 1 + 4 atoms, row order kept.
+		const std::vector<AtomSite> mixed = {
+			MakeBasisRow("Cs", {0.5f, 0.5f, 0.5f}),
+			MakeBasisRow("Cl", {0.0f, 0.0f, 0.0f})};
+		const std::vector<BravaisCenteringPreset> centerings = {
+			BravaisCenteringPreset::Primitive, BravaisCenteringPreset::FaceCentered};
+		const std::vector<AtomSite> result = ExpandBasisPerRow(mixed, centerings);
+		ASSERT_EQ(result.size(), 5u);
+		EXPECT_EQ(result[0].species, "Cs");
+		EXPECT_TRUE(ContainsSite(result, "Cl", {0.5f, 0.0f, 0.5f}));
+
+		// Missing centering entries default to Primitive.
+		EXPECT_EQ(ExpandBasisPerRow(mixed, {}).size(), 2u);
+	}
 } // namespace DefectStudio::Tests

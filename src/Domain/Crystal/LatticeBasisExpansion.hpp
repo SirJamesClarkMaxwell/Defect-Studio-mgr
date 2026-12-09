@@ -24,6 +24,14 @@ namespace DefectStudio
 		std::span<const AtomSite> basis,
 		BravaisCenteringPreset centering);
 
+	// Per-row sublattice (task 129): row i is repeated by centerings[i] instead of one centering for the
+	// whole motif - e.g. a P host lattice with one row on an F sublattice. Same basis-major order and
+	// wrapping as ExpandBasisOverLattice; `index` runs over the whole result. Rows past centerings.size()
+	// count as Primitive.
+	[[nodiscard]] std::vector<AtomSite> ExpandBasisPerRow(
+		std::span<const AtomSite> basis,
+		std::span<const BravaisCenteringPreset> centerings);
+
 	// Indices of atoms that share a site with another atom, periodic images included (a basis row
 	// at (1/2,1/2,0) under F centering lands on top of its own translated copy). Sorted, unique.
 	//

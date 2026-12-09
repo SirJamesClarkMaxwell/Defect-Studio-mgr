@@ -23,6 +23,18 @@ namespace DefectStudio
 		std::vector<std::string> wyckoffLetters; // one per atom, same order as CrystalStructure::atoms
 	};
 
+	enum class CellStandardization
+	{
+		Primitive,   // spglib find_primitive - phonons, embedding
+		Conventional // spglib standardize_cell - the textbook cell
+	};
+
+	struct StandardizedCell
+	{
+		CrystalStructure structure;
+		std::string spacegroup; // e.g. "Fd-3m (227)"
+	};
+
 	// ASE/spglib-backed suggestions - both are read-only "tell me a matrix" / "tell me the
 	// symmetry", never structure builders themselves. BuildSupercell (Domain/Crystal/Supercell.hpp)
 	// is the only code path that actually replicates atoms - keeps exactly one implementation of
@@ -37,6 +49,13 @@ namespace DefectStudio
 			int layers) const;
 		[[nodiscard]] Result<SymmetryInfo> GetSymmetryInfo(
 			const CrystalStructure &structure,
+			float symprecAngstrom) const;
+
+		// Primitive or conventional cell of `structure` through puntukas Symmetry (task 129). Returns a NEW
+		// structure (spglib reorients and reorders); the input is never touched.
+		[[nodiscard]] Result<StandardizedCell> StandardizeCell(
+			const CrystalStructure &structure,
+			CellStandardization kind,
 			float symprecAngstrom) const;
 
 	private:

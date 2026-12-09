@@ -19,9 +19,10 @@
 namespace DefectStudio
 {
 	CellPanel::CellPanel(RendererLayer &layer, WeakRef<CommandRegistry> commands, WeakRef<DomainLayer> domain,
-		ElementPropertiesTable elements, AtomStyleTable styles, std::string title, bool visibleByDefault)
+		WeakRef<JobSystem> jobSystem, ElementPropertiesTable elements, AtomStyleTable styles, std::string title,
+		bool visibleByDefault)
 		: IPanel(std::move(title), visibleByDefault), m_Layer(layer),
-		  m_Commands(std::move(commands)), m_Domain(std::move(domain)),
+		  m_Commands(std::move(commands)), m_Domain(std::move(domain)), m_JobSystem(std::move(jobSystem)),
 		  m_Elements(std::move(elements)), m_Styles(std::move(styles))
 	{
 	}
@@ -152,6 +153,7 @@ namespace DefectStudio
 		ZoneScopedN("Panel.CellPanel.Render");
 		if (!IsVisible())
 			return;
+		pollStandardize();
 		bool open = true;
 		if (ImGui::Begin(GetTitle().c_str(), &open))
 		{
@@ -199,6 +201,7 @@ namespace DefectStudio
 					drawEditor(record.structure);
 					drawSublattice(record.structure, record.revision);
 					ImGui::EndDisabled();
+					drawStandardize(record.structure);
 					ImGui::SeparatorText("Zaznaczone atomy");
 					const auto requested = DrawCellSelectionOperationButtons();
 					DrawCellSelectionOperationPopups(windowId, m_Layer, m_Commands, m_Domain, requested);

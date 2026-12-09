@@ -123,7 +123,8 @@ namespace DefectStudio
 		// `lattice (x) basis`: the rows are the motif attached to ONE lattice point, and the
 		// centering says where the others are. ExpandBasisOverLattice fills everything but the
 		// Cartesian position, which needs the lattice matrix this function just built.
-		structure.atoms = ExpandBasisOverLattice(motifAtoms(), m_Centering);
+		const std::vector<AtomSite> motif = motifAtoms();
+		structure.atoms = ExpandBasisPerRow(motif, rowCenterings());
 		// Per-site overrides typed in the Generated atoms table, applied after the convolution
 		// because that is the only place the site indices exist. They change WHAT sits on a site,
 		// never where it sits, so the cell and the coordinates stay the centering's.
@@ -135,6 +136,20 @@ namespace DefectStudio
 		for (AtomSite &atom : structure.atoms)
 			atom.position = latticeMatrix * atom.fractional;
 		return structure;
+	}
+
+	std::vector<BravaisCenteringPreset> NewStructureWizardPanel::rowCenterings() const
+	{
+		std::vector<BravaisCenteringPreset> centerings;
+		for (const BasisRow &row : m_BasisRows)
+			centerings.push_back(row.sublattice.value_or(m_Centering));
+		return centerings;
+	}
+
+	bool NewStructureWizardPanel::hasMixedSublattices() const
+	{
+		return std::any_of(m_BasisRows.begin(), m_BasisRows.end(),
+			[&](const BasisRow &row) { return row.sublattice.value_or(m_Centering) != m_Centering; });
 	}
 
 	std::vector<AtomSite> NewStructureWizardPanel::motifAtoms() const

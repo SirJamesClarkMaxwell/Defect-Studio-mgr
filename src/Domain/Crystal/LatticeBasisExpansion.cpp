@@ -62,6 +62,24 @@ namespace DefectStudio
 		return expanded;
 	}
 
+	std::vector<AtomSite> ExpandBasisPerRow(
+		std::span<const AtomSite> basis,
+		std::span<const BravaisCenteringPreset> centerings)
+	{
+		std::vector<AtomSite> expanded;
+		for (std::size_t row = 0; row < basis.size(); ++row)
+		{
+			const BravaisCenteringPreset centering =
+				row < centerings.size() ? centerings[row] : BravaisCenteringPreset::Primitive;
+			for (AtomSite &atom : ExpandBasisOverLattice(basis.subspan(row, 1), centering))
+			{
+				atom.index = static_cast<int>(expanded.size());
+				expanded.push_back(std::move(atom));
+			}
+		}
+		return expanded;
+	}
+
 	std::vector<std::size_t> FindCoincidentAtomIndices(std::span<const AtomSite> atoms, float tolerance)
 	{
 		// ponytail: O(n^2) pairwise scan. Fine at unit-cell scale (a conventional cell is tens of

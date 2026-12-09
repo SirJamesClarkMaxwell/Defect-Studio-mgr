@@ -27,7 +27,43 @@ namespace DefectStudio
 				PresetButtonSpec{BravaisCenteringPreset::BodyCentered, "Body-centered (I)"},
 				PresetButtonSpec{BravaisCenteringPreset::FaceCentered, "Face-centered (F)"},
 				PresetButtonSpec{BravaisCenteringPreset::BaseCentered, "Base-centered (C)"}};
+
+		[[nodiscard]] const char *CenteringSymbol(BravaisCenteringPreset preset)
+		{
+			switch (preset)
+			{
+				case BravaisCenteringPreset::BodyCentered: return "I";
+				case BravaisCenteringPreset::FaceCentered: return "F";
+				case BravaisCenteringPreset::BaseCentered: return "C";
+				default: return "P";
+			}
+		}
 	} // namespace
+
+	void NewStructureWizardPanel::drawSublatticeCombo(BasisRow &row)
+	{
+		const std::string preview = row.sublattice
+			? std::string(CenteringSymbol(*row.sublattice))
+			: std::string("= lattice (") + CenteringSymbol(m_Centering) + ")";
+		ImGui::SetNextItemWidth(-1.0f);
+		if (ImGui::BeginCombo("##Sublattice", preview.c_str()))
+		{
+			if (ImGui::Selectable("= lattice centering", !row.sublattice.has_value()))
+				row.sublattice.reset();
+			for (const PresetButtonSpec &spec : kPresetButtons)
+			{
+				if (!IsPresetSupportedFor(m_System, spec.preset))
+					continue;
+				if (ImGui::Selectable(spec.label, row.sublattice == spec.preset))
+					row.sublattice = spec.preset;
+			}
+			ImGui::EndCombo();
+		}
+		ImGui::SetItemTooltip("Which lattice repeats THIS atom. Diamond: both C rows F; a P host with one row on an\n"
+							  "F sublattice: that row F, the rest = lattice. Mixed rows disable the primitive-cell overlay.");
+		if (row.sublattice && !IsPresetSupportedFor(m_System, *row.sublattice))
+			row.sublattice.reset(); // a system switch can rule the choice out, like the lattice radio group
+	}
 
 	void NewStructureWizardPanel::drawCenteringPresetRow()
 	{
@@ -79,7 +115,7 @@ namespace DefectStudio
 		ImGui::TextDisabled("- the atoms on ONE lattice point, fractional 0 to 1");
 		int rowToRemove = -1;
 		if (ImGui::BeginTable(
-				"##BasisRows", 5, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp))
+				"##BasisRows", 6, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchProp))
 		{
 			// One shared width for x/y/z: stretch columns give three different widths for three
 			// fields that hold the same kind of number, which reads as if they were different fields.
@@ -88,6 +124,7 @@ namespace DefectStudio
 			ImGui::TableSetupColumn("x", ImGuiTableColumnFlags_WidthFixed, coordinateWidth);
 			ImGui::TableSetupColumn("y", ImGuiTableColumnFlags_WidthFixed, coordinateWidth);
 			ImGui::TableSetupColumn("z", ImGuiTableColumnFlags_WidthFixed, coordinateWidth);
+			ImGui::TableSetupColumn("Sublattice", ImGuiTableColumnFlags_WidthFixed, ImGui::CalcTextSize("= lattice (F)").x + 30.0f);
 			ImGui::TableSetupColumn("##Remove", ImGuiTableColumnFlags_WidthFixed, ImGui::CalcTextSize("Remove").x + 16.0f);
 			ImGui::TableHeadersRow();
 
@@ -115,6 +152,9 @@ namespace DefectStudio
 				ImGui::DragFloat("##Z", &row.fractional.z, 0.005f, -1.0f, 2.0f, "%.4f");
 
 				ImGui::TableSetColumnIndex(4);
+				drawSublatticeCombo(row);
+
+				ImGui::TableSetColumnIndex(5);
 				if (ImGui::Button("Remove"))
 					rowToRemove = static_cast<int>(i);
 

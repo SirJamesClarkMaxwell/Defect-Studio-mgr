@@ -300,12 +300,14 @@ namespace DefectStudio
 
 		// The centering is always known now, so this is greyed out only for P, where the primitive
 		// cell IS the conventional one.
-		const bool primitiveAvailable = m_Centering != BravaisCenteringPreset::Primitive;
+		const bool primitiveAvailable = m_Centering != BravaisCenteringPreset::Primitive && !hasMixedSublattices();
 		ImGui::BeginDisabled(!primitiveAvailable);
 		ImGui::Checkbox("Show primitive cell", &m_ShowPrimitiveCell);
 		ImGui::EndDisabled();
 		if (!primitiveAvailable && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGui::SetTooltip("A primitive lattice already IS its primitive cell");
+			ImGui::SetTooltip(hasMixedSublattices()
+				? "Rows sit on different sublattices - the centering's primitive cell does not describe this crystal"
+				: "A primitive lattice already IS its primitive cell");
 
 		ImGui::TextUnformatted("Supercell");
 		ImGui::SetNextItemWidth(180.0f);
@@ -315,8 +317,9 @@ namespace DefectStudio
 		const int cells = m_SupercellCounts.x * m_SupercellCounts.y * m_SupercellCounts.z;
 		if (cells > 1)
 		{
-			const int unitCellAtoms = static_cast<int>(m_BasisRows.size())
-				* static_cast<int>(GetCenteringTranslations(m_Centering).size());
+			int unitCellAtoms = 0;
+			for (const BravaisCenteringPreset centering : rowCenterings())
+				unitCellAtoms += static_cast<int>(GetCenteringTranslations(centering).size());
 			ImGui::SameLine();
 			ImGui::TextDisabled("%d atoms in the supercell view", unitCellAtoms * cells);
 		}

@@ -86,7 +86,7 @@ namespace DefectStudio
 
 		const CrystalStructure unitCell = buildStructure();
 
-		if (m_ShowPrimitiveCell && m_Centering != BravaisCenteringPreset::Primitive)
+		if (m_ShowPrimitiveCell && m_Centering != BravaisCenteringPreset::Primitive && !hasMixedSublattices())
 			session->primitiveCellOverlay = PrimitiveCellVectors(unitCell.cell.ToMatrix(), m_Centering);
 		else
 			session->primitiveCellOverlay.reset();

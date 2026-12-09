@@ -1,6 +1,18 @@
 # Handoff - stan pracy (aktualizowany przy każdym pushu)
 
-## 2026-12-09 - 128 panel Serie (najnowsze)
+## 2026-12-09 - 129 komórki z bulku + podsieci bazy (najnowsze)
+
+Branch `task/129-cells-basis` (od `task/128-series-panel`). Debug + testy zielone; Release i GUI NIESPRAWDZONE
+(GUI 128 sprawdzone przez Claude 2026-12-09: Serie na serii k Ge OK; poprawki układu w 020e145).
+
+- Panel `Komórka` → „Komórka z bulku”: Prymitywna / Konwencjonalna (puntukas `Symmetry.primitive_atoms` /
+  `standardized_atoms`, spglib, symprec do ustawienia) - wynik w nowym oknie z grupą przestrzenną w nazwie, źródło
+  bez zmian. `SupercellBridge::StandardizeCell` + `StandardizeCellJob` + `scripts/python/examples/cell_standardize.py`.
+- `New Structure` → tabela bazy ma kolumnę `Sublattice` per wiersz („= lattice” albo P/I/F/C): każdy atom bazy
+  powtarzany własną podsiecią (`ExpandBasisPerRow`). Diament = 2× C z F; mieszane podsieci wyłączają nakładkę
+  komórki prymitywnej (centrowanie sieci jej już nie opisuje).
+
+## 2026-12-09 - 128 panel Serie
 
 Branch `task/128-series-panel` (od `task/127-calculation-series`). Debug + testy zielone (1956, 1951 przechodzi,
 5 pominiętych), pytest serii zielony; Release i GUI NIESPRAWDZONE.

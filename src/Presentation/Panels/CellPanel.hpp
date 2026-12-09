@@ -3,6 +3,7 @@
 #include <array>
 #include <optional>
 
+#include "Core/JobSystem/JobSystemTypes.hpp"
 #include "Domain/Crystal/CellEditing.hpp"
 #include "Domain/Crystal/ElementProperties.hpp"
 #include "Presentation/Panels/IPanel.hpp"
@@ -12,14 +13,16 @@ namespace DefectStudio
 {
 	class CommandRegistry;
 	class DomainLayer;
+	class JobSystem;
 	class RendererLayer;
+	class StandardizeCellJob;
 
 	class CellPanel final : public IPanel
 	{
 	public:
 		// The tables open a new empty cell as a window (OpenCrystalStructureAsWindow), like SupercellBuilderPanel.
 		CellPanel(RendererLayer &layer, WeakRef<CommandRegistry> commands, WeakRef<DomainLayer> domain,
-			ElementPropertiesTable elements, AtomStyleTable styles, std::string title = "Komórka", bool visibleByDefault = false);
+			WeakRef<JobSystem> jobSystem, ElementPropertiesTable elements, AtomStyleTable styles, std::string title = "Komórka", bool visibleByDefault = false);
 
 		void Render() override;
 		[[nodiscard]] PanelCategory GetCategory() const override { return PanelCategory::Structure; }
@@ -30,10 +33,16 @@ namespace DefectStudio
 		void drawEditor(const CrystalStructure &structure);
 		void drawSublattice(const CrystalStructure &structure, int revision); // task/112d, CellPanelSublattice.cpp
 		void drawNewCell();
+		void drawStandardize(const CrystalStructure &structure); // task 129, CellPanelStandardize.cpp
+		void pollStandardize();
 
 		RendererLayer &m_Layer;
 		WeakRef<CommandRegistry> m_Commands;
 		WeakRef<DomainLayer> m_Domain;
+		WeakRef<JobSystem> m_JobSystem;
+		Ref<StandardizeCellJob> m_StandardizeJob;
+		JobId m_StandardizeJobId = 0;
+		float m_Symprec = 1e-3f;
 		std::string m_WindowId;
 		std::string m_StructureId;
 		int m_Revision = -1;

@@ -154,4 +154,72 @@ namespace DefectStudio
 		}
 		return info;
 	}
+
+	Result<StandardizedCell> SupercellBridge::StandardizeCell(
+		const CrystalStructure &structure,
+		CellStandardization kind,
+		float symprecAngstrom) const
+	{
+		const Path payloadPath = MakeTempStructurePayloadPath();
+		Result<void> writeResult = WriteStructurePayload(payloadPath, structure);
+		if (!writeResult)
+			return writeResult.Error();
+
+		ScriptRunOptions options;
+		const PythonExampleScript script = ResolvePythonExampleScript("cell_standardize.py");
+		options.scriptPath = script.scriptPath;
+		options.arguments = {payloadPath.String(), kind == CellStandardization::Primitive ? "primitive" : "conventional",
+			std::to_string(symprecAngstrom)};
+		options.workingDirectory = script.workingDirectory;
+
+		Result<ScriptRunResult> runResult = m_ScriptRunner.RunFile(options);
+		std::error_code removeError;
+		FileSystem::Remove(payloadPath.Native(), removeError);
+		if (!runResult)
+			return runResult.Error();
+
+		const std::string jsonLine = ExtractJsonLineFromOutput(runResult->standardOutput);
+		if (jsonLine.empty())
+		{
+			return MakePythonExecutionError(
+				"Wyznaczenie komórki (spglib) nie zwróciło wyniku.",
+				"Expected a JSON cell in stdout. stderr: " + runResult->standardError,
+				"Sprawdź, czy puntukas i spglib są w środowisku Pythona aplikacji.",
+				"python.spglib.standardize.empty_output");
+		}
+
+		StandardizedCell result;
+		try
+		{
+			const nlohmann::json payload = nlohmann::json::parse(jsonLine);
+			const auto &lattice = payload.at("lattice");
+			for (int row = 0; row < 3; ++row)
+				result.structure.cell.vectors[row] = glm::vec3(
+					lattice[row][0].get<float>(), lattice[row][1].get<float>(), lattice[row][2].get<float>());
+			const glm::mat3 matrix = result.structure.cell.ToMatrix();
+			int index = 0;
+			for (const auto &site : payload.at("sites"))
+			{
+				AtomSite atom;
+				atom.species = site.at("element").get<std::string>();
+				const auto &fractional = site.at("fractional");
+				atom.fractional = glm::vec3(fractional[0].get<float>(), fractional[1].get<float>(), fractional[2].get<float>());
+				atom.position = matrix * atom.fractional;
+				atom.index = index++;
+				result.structure.atoms.push_back(std::move(atom));
+			}
+			result.spacegroup = payload.at("spacegroup").get<std::string>();
+		}
+		catch (const std::exception &exception)
+		{
+			return MakePythonExecutionError(
+				"Nie udało się odczytać komórki ze spglib.",
+				std::string("JSON parse error: ") + exception.what() + "\nPayload: " + jsonLine,
+				"Skrypt cell_standardize.py ma wypisać jedną linię JSON z lattice/sites/spacegroup.",
+				"python.spglib.standardize.invalid_json");
+		}
+		result.structure.name = structure.name;
+		result.structure.bondSettings = structure.bondSettings;
+		return result;
+	}
 } // namespace DefectStudio

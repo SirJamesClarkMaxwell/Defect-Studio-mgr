@@ -103,7 +103,16 @@ namespace DefectStudio
 			// row has one.
 			std::string species;
 			glm::vec3 fractional{0.0f};
+			// Own sublattice of this row (task 129: "dla każdego atomu bazy mówię, że ma być w sieci
+			// fcc"); empty = the lattice centering chosen above.
+			std::optional<BravaisCenteringPreset> sublattice;
 		};
+
+		// Each row's effective centering (its sublattice or the lattice's), in row order.
+		[[nodiscard]] std::vector<BravaisCenteringPreset> rowCenterings() const;
+		// True when some row repeats differently from the lattice centering - the primitive cell
+		// of that centering no longer describes the crystal.
+		[[nodiscard]] bool hasMixedSublattices() const;
 
 		// Derives the values EFFECTIVELY used for the currently-locked a/b/c/angle fields, in the
 		// same shape BuildLatticeCell derives them internally (BravaisLattice.cpp) - used only to
@@ -122,6 +131,7 @@ namespace DefectStudio
 		// which is what made every F-centred structure come out as simple cubic).
 		void drawCenteringPresetRow();
 		void drawBasisTable();
+		void drawSublatticeCombo(BasisRow &row);
 		// The list of what `basis (x) centering` actually produced, collapsed by default. Without it
 		// the user types 2 rows and 8 atoms silently reach the renderer and POSCAR. Each row's
 		// element is editable - see m_SpeciesOverrides.

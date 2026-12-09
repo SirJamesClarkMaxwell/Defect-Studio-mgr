@@ -39,4 +39,28 @@ namespace DefectStudio::Tests
 		EXPECT_EQ(result->spacegroupNumber, 225);
 		EXPECT_EQ(result->wyckoffLetters.size(), structure.atoms.size());
 	}
+
+	TEST(SupercellBridgeTests, StandardizesFccCopperBothWays)
+	{
+		CrystalStructure structure;
+		structure.name = "Cu";
+		structure.cell = BuildLatticeCell(CrystalSystem::Cubic, LatticeParameters{.a = 3.615f});
+		for (const glm::vec3 &fractional : GetCenteringTranslations(BravaisCenteringPreset::FaceCentered))
+			structure.atoms.push_back(AtomSite{"Cu", structure.FractionalToCartesian(fractional), fractional, 0});
+
+		SupercellBridge bridge;
+		const Result<StandardizedCell> primitive = bridge.StandardizeCell(structure, CellStandardization::Primitive, 1e-3f);
+		if (!primitive)
+			GTEST_SKIP() << "puntukas/spglib unavailable in current environment: " << primitive.Error().technicalDetails;
+		ASSERT_EQ(primitive->structure.atoms.size(), 1u);
+		EXPECT_NE(primitive->spacegroup.find("225"), std::string::npos);
+		EXPECT_NEAR(glm::determinant(primitive->structure.cell.ToMatrix()), 3.615f * 3.615f * 3.615f / 4.0f, 1e-2f);
+		EXPECT_EQ(primitive->structure.name, "Cu");
+		EXPECT_EQ(structure.atoms.size(), 4u); // the input is never touched
+
+		const Result<StandardizedCell> conventional =
+			bridge.StandardizeCell(primitive->structure, CellStandardization::Conventional, 1e-3f);
+		ASSERT_TRUE(conventional) << conventional.Error().technicalDetails;
+		EXPECT_EQ(conventional->structure.atoms.size(), 4u);
+	}
 } // namespace DefectStudio::Tests
