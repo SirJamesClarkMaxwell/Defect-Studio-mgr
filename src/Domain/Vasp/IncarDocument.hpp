@@ -38,7 +38,8 @@ namespace DefectStudio::Vasp
 
 		// App metadata VASP ignores: comment lines "# DefectStudio: <key> = <value>" (task 126: calculation type).
 		[[nodiscard]] std::optional<std::string> GetMarker(std::string_view key) const;
-		// Replaces the marker line, or puts a new one first; an empty value removes it.
+		// Replaces the marker line, or adds one after the markers leading the file (all markers stay at the top,
+		// ahead of every tag); an empty value removes it.
 		void SetMarker(std::string_view key, std::string_view value);
 
 	private:

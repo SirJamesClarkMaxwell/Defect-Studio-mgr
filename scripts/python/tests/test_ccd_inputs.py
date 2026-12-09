@@ -47,7 +47,7 @@ class CcdInputsTests(unittest.TestCase):
             incar = (out / "es" / "t_+050" / "INCAR").read_text(encoding="ascii")
             self.assertIn("NSW = 0", incar)
             self.assertIn("ISTART = 1", incar)
-            self.assertNotIn(b"\r", (out / "gs" / "run.job").read_bytes())
+            self.assertNotIn(b"\r", (out / "gs" / "run_computations").read_bytes())
 
 
 if __name__ == "__main__":

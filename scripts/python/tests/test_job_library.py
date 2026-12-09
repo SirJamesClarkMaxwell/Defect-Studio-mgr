@@ -63,7 +63,7 @@ class JobScriptsTests(unittest.TestCase):
             done = run("job_relax.py", "--target", CALC, "--out", out, "--server", PROFILE, "--nsw", 123)
             self.assertEqual(done.returncode, 0, done.stderr)
             job = Path(out) / "relax"
-            for name in ("INCAR", "KPOINTS", "POSCAR", "run.job", "job.json"):
+            for name in ("INCAR", "KPOINTS", "POSCAR", "run_computations", "job.json"):
                 self.assertTrue((job / name).is_file(), name)
             self.assertEqual(int(incar(job / "INCAR")["NSW"]), 123)
             done = run("job_relax.py", "--target", CALC, "--out", out, "--server", PROFILE)
@@ -112,7 +112,7 @@ class JobScriptsTests(unittest.TestCase):
             self.assertGreater(len(displaced), 0)
             self.assertTrue((job / "phonopy_disp.yaml").is_file())
             self.assertEqual(int(incar(job / "disp-001" / "INCAR")["NSW"]), 0)
-            text = (job / "run.job").read_text(encoding="utf-8")
+            text = (job / "run_computations").read_text(encoding="utf-8")
             self.assertEqual(text.count("srun vasp_std"), len(displaced))
 
     def test_phonon_fd_old_dephonopy_needs_old_puntukas(self):

@@ -55,7 +55,7 @@ class SnbGenerateTests(unittest.TestCase):
             self.assertTrue(any(p.parent.name == "Unperturbed" for p in runs), runs)
             # neutral Ge vacancy: 0 extra electrons -> SnB gives Rattled + Dimer, no Bond_Distortion_x%
             self.assertTrue({"Rattled", "Dimer"} <= {p.parent.name for p in runs}, runs)
-            self.assertTrue(all((p.parent / "run.job").is_file() for p in runs))
+            self.assertTrue(all((p.parent / "run_computations").is_file() for p in runs))
 
 
 if __name__ == "__main__":

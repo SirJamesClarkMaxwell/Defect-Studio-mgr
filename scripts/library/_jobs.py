@@ -57,10 +57,10 @@ def job_values(profile: dict, job_name: str, nodes=None, walltime=None) -> dict:
 
 
 def write_run_job(directory: Path, profile: dict, job_name: str, run_lines: str | None = None, **overrides) -> Path:
-    """run.job from the profile template; `run_lines` (if given) replaces the {{run_lines}} placeholder."""
+    """run_computations (the job script) from the profile template; `run_lines` (if given) replaces the {{run_lines}} placeholder."""
     values = job_values(profile, job_name, **overrides)
     values["run_lines"] = run_lines if run_lines is not None else values["vasp_command"]
-    target = Path(directory) / "run.job"
+    target = Path(directory) / "run_computations"
     target.write_text(render(profile["_template"].read_text(encoding="utf-8"), values), encoding="utf-8", newline="\n")
     return target
 

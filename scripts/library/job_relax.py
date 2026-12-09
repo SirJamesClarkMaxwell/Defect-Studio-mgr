@@ -37,7 +37,7 @@ def main() -> int:
                                                 "NSW": args.nsw, "EDIFFG": args.ediffg})
     write_run_job(job, profile, f"{args.target.name}-{job.name}", nodes=args.nodes or None, walltime=args.walltime or None)
     write_provenance(job, "job_relax.py", vars(args), [args.target], profile)
-    print(f"Zapisano {job} (INCAR, KPOINTS, POSCAR, POTCAR, run.job). Prześlij folder na {profile['name']}.")
+    print(f"Zapisano {job} (INCAR, KPOINTS, POSCAR, POTCAR, run_computations). Prześlij folder na {profile['name']}.")
     return 0
 
 

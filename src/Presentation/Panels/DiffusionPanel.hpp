@@ -24,7 +24,7 @@ namespace DefectStudio
 	// "Dyfuzja (NEB)" (task 120). Wyniki: a NEB folder 00..NN -> energy profile, barriers, TSV, image k shown
 	// in a renderer window. Generuj: two endpoint windows -> images by linear MIC interpolation or along
 	// selected scene paths (one migrating atom per path), optional IDPP for the rest, written as 00..NN/POSCAR
-	// into a new folder. INCAR / run.job come from the job library (job_neb.py), not from here.
+	// into a new folder. INCAR / run_computations come from the job library (job_neb.py), not from here.
 	class DiffusionPanel final : public IPanel
 	{
 	public:

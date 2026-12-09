@@ -210,10 +210,15 @@ namespace DefectStudio::Vasp
 		}
 		if (value.empty())
 			return;
+		// Markers stay together at the very top, ahead of every tag (tools that rewrite the INCAR, puntukas
+		// among them, keep or restore them there): a new one goes after the markers already leading the file.
+		auto position = m_Lines.begin();
+		while (position != m_Lines.end() && MarkerOf(position->assignments, position->comment))
+			++position;
 		Line line;
 		line.comment = comment;
 		line.dirty = true;
-		m_Lines.insert(m_Lines.begin(), std::move(line));
+		m_Lines.insert(position, std::move(line));
 	}
 
 	void IncarDocument::Remove(std::string_view tag)

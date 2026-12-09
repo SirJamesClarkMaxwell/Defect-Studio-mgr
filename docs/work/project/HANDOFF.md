@@ -1,6 +1,21 @@
 # Handoff - stan pracy (aktualizowany przy każdym pushu)
 
-## 2026-12-09 - 126 typy obliczeń w INCAR (najnowsze)
+## 2026-12-09 - 127 serie obliczeń (najnowsze)
+
+Branch `task/127-calculation-series` (od `task/126-calc-types`). Debug + testy zielone (1953, 1948 przechodzi,
+5 pominiętych), pytest serii/jobów zielony; Release i GUI NIESPRAWDZONE. Plan: `plans/2026-12-09-calculation-series.md`.
+
+- Biblioteka skryptów, kategoria „Serie”: `series_kpoints.py` (siatki z listy albo z KSPACING), `series_eos.py`
+  (x = L/L0, zawsze z x = 1, ISIF 2), `series_aexx.py` (HSE, AEXX, PRECFOCK do wyboru), `series_substitution.py`
+  (pozycje i pierwiastki osobno, stany spinowe NUPDOWN, opcjonalnie ShakeNBreak; ładunek zachowany, MAGMOM usuwany).
+  Wspólne `_series.py`: płaski folder na punkt z `run_computations`, w serii `submit_all.sh` (sbatch/qsub każdego
+  punktu) i `run_series` (kolejno, pomija zakończone), `series.json`. `snb_generate.py` też tak.
+- `run.job` → `run_computations` we wszystkich generatorach (job_*, ccd_inputs, NEB/dyfuzja).
+- Znaczniki `# DefectStudio:` zawsze na początku INCAR (puntukas gubi komentarze - generatory dopisują je od nowa).
+- Nowy typ `aexx_convergence`; `lattice_eos` = punkt pojedynczy (IBRION -1, NSW 0).
+- Następne (128): `series_collect.py` + panel „Serie” (wykresy KPOINTS/EOS/AEXX/energie podmian, TSV).
+
+## 2026-12-09 - 126 typy obliczeń w INCAR
 
 Branch `task/126-calc-types` (od `task/125-code-editor` 24c519f). Debug + testy zielone (1953, 1948 przechodzi,
 5 pominiętych); Release i GUI NIESPRAWDZONE.

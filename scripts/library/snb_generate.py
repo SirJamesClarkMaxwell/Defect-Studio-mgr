@@ -1,7 +1,7 @@
 """
 ---
 name: ShakeNBreak - generuj zniekształcenia
-description: Zniekształcenia wiązań ShakeNBreak (Distortions.from_structures) dla struktury defektu z wybranego obliczenia; układ <defekt>_<q>/{Unperturbed, Rattled, Bond_Distortion_x%}/ z INCAR/KPOINTS/POTCAR obliczenia źródłowego (te same ustawienia wszędzie), NELECT z ładunku, run.job z profilu. Nic nie wysyła (bez snb-run).
+description: Zniekształcenia wiązań ShakeNBreak (Distortions.from_structures) dla struktury defektu z wybranego obliczenia; układ <defekt>_<q>/{Unperturbed, Rattled, Bond_Distortion_x%}/ z INCAR/KPOINTS/POTCAR obliczenia źródłowego (te same ustawienia wszędzie), NELECT z ładunku, run_computations w każdym, w folderze serii submit_all.sh i run_series. Nic nie wysyła (bez snb-run).
 category: ShakeNBreak
 target: folder
 params:
@@ -22,7 +22,8 @@ import shutil
 import sys
 from pathlib import Path
 
-from _jobs import add_common_arguments, load_profile, new_job_dir, set_incar_tag, write_provenance, write_run_job
+from _jobs import add_common_arguments, load_profile, new_job_dir, set_incar_tag, write_provenance
+from _series import read_markers, write_markers, write_series
 
 
 def structure_file(directory: Path) -> Path:
@@ -94,7 +95,8 @@ def main() -> int:
         return 2
     source_species = list(dict.fromkeys(Atoms.from_file(structure_file(args.target)).symbols))
     job = new_job_dir(args.out, args.name or "snb")
-    written, missing = 0, set(wanted or ())
+    points, missing = [], set(wanted or ())
+    markers = {**read_markers(args.target), "typ": "defect_relax_pbe"}
     for defect_name, entry in distorted.items():
         for charge, charge_entry in entry["charges"].items():
             charge = int(charge)
@@ -112,15 +114,19 @@ def main() -> int:
                 calc.write_input(str(run_dir), potcar=False, comments=False)
                 if has_potcar:
                     shutil.copy2(args.target / "POTCAR", run_dir / "POTCAR")
-                write_run_job(run_dir, profile, f"{defect_name}_{charge}_{run_name}"[:60],
-                              nodes=args.nodes or None, walltime=args.walltime or None)
-                written += 1
+                write_markers(run_dir, markers)
+                points.append({"name": run_dir.relative_to(job).as_posix(), "value": run_name, "defect": defect_name,
+                               "charge": charge, "distortion": run_name})
     import json
     (job / "distortion_metadata.json").write_text(json.dumps(metadata, indent=2, default=str), encoding="utf-8")
     write_provenance(job, "snb_generate.py", vars(args), [args.target, args.bulk], profile)
+    write_series(job, kind="snb", parameter="zniekształcenie", unit="", points=points, profile=profile,
+                 job_prefix="snb", script="snb_generate.py", params=vars(args), sources=[args.target, args.bulk],
+                 nodes=args.nodes or None, walltime=args.walltime or None)
     if missing:
         print(f"uwaga: ShakeNBreak nie wygenerował ładunków {sorted(missing)}", file=sys.stderr)
-    print(f"Zapisano {job}: {written} obliczeń. Prześlij folder na {profile['name']} (bez snb-run).")
+    print(f"Zapisano {job}: {len(points)} obliczeń. Prześlij folder na {profile['name']} i uruchom bash submit_all.sh "
+          "(każde osobno) albo run_series (po kolei); bez snb-run.")
     return 0
 
 

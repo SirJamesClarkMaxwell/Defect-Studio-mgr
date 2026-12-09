@@ -14,7 +14,7 @@ GS minimum, t = 1 the ES minimum. Two branches of single points under ``--out-di
 
 Every point restarts from the WAVECAR of its neighbour closer to the branch minimum (ISTART=1);
 the minimum (seed: ``es/t_+100``, ``gs/t_+000``) gets its WAVECAR by hand. Each branch has one
-``run.job`` running the chain seed -> up in t -> down in t, deleting intermediate WAVECARs once
+``run_computations`` running the chain seed -> up in t -> down in t, deleting intermediate WAVECARs once
 no later point needs them. ``ccd_path.csv`` lists t and Q = t * dQ, dQ = sqrt(sum m |dr|^2)
 in amu^1/2 Angstrom. All generated files are LF + ASCII.
 
@@ -80,7 +80,7 @@ def chain(ts, seed):
 
 
 def job_script(header, job_name, order):
-    """run.job text: one block per point, WAVECARs removed once unused."""
+    """run_computations text: one block per point, WAVECARs removed once unused."""
     seed = order[0][0]
     last_use = {parent: i for i, (_, parent) in enumerate(order) if parent is not None}
     lines = [header.format(job_name=job_name)]
@@ -163,7 +163,7 @@ def generate(gs_dir, es_dir, out_dir, step=0.25, es_range=(0.0, 1.75), gs_range=
             force_lf_ascii(point_dir)
             rows.append(f"{branch},{t:.4f},{t * delta_q:.6f}")
             print(f"  {point_dir.name}: t = {t:+.2f}, Q = {t * delta_q:+.4f}")
-        write_lf(branch_dir / "run.job", job_script(job_header, f"{job_name_prefix}_{branch}", chain(ts, seed)))
+        write_lf(branch_dir / "run_computations", job_script(job_header, f"{job_name_prefix}_{branch}", chain(ts, seed)))
 
     # The endpoints must reproduce the relaxed geometries (up to the ~1e-5 A centre-of-mass drift
     # interpolate removes).
@@ -208,7 +208,7 @@ def main():
     parser.add_argument("--gs-range", type=float, nargs=2, default=(-0.75, 1.5), metavar=("FIRST", "LAST"))
     parser.add_argument("--nelm", type=int, default=300)
     parser.add_argument("--job-name-prefix", default="CCD")
-    parser.add_argument("--job-header", type=Path, help="file with the run.job header; '{job_name}' is substituted")
+    parser.add_argument("--job-header", type=Path, help="file with the run_computations header; '{job_name}' is substituted")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:

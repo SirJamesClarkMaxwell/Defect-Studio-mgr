@@ -1,7 +1,7 @@
 """
 ---
 name: Zadanie - fonony (przemieszczenia skończone)
-description: Przemieszczenia skończone w nowym folderze, INCAR bez relaksacji, run.job z profilu serwera liczy je po kolei. Domyślnie stary dephonopy (generate_finite_displacements na starym puntukas); "Nowa wersja" = phonopy na puntukas_tools2 (disp-NNN/ + phonopy_disp.yaml).
+description: Przemieszczenia skończone w nowym folderze, INCAR bez relaksacji, run_computations z profilu serwera liczy je po kolei. Domyślnie stary dephonopy (generate_finite_displacements na starym puntukas); "Nowa wersja" = phonopy na puntukas_tools2 (disp-NNN/ + phonopy_disp.yaml).
 category: Serwer
 target: folder
 params:
@@ -131,7 +131,7 @@ def main() -> int:
                   nodes=args.nodes or None, walltime=args.walltime or None)
     write_provenance(job, "job_phonon_fd.py", vars(args), [args.target], profile)
     backend = "nowa wersja (phonopy)" if args.new_dephonopy else "stary dephonopy"
-    print(f"Zapisano {job} [{backend}]: {len(names)} przemieszczeń, run.job liczy je po kolei. "
+    print(f"Zapisano {job} [{backend}]: {len(names)} przemieszczeń, run_computations liczy je po kolei. "
           f"Prześlij folder na {profile['name']}.")
     return 0
 

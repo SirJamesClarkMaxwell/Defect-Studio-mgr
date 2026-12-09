@@ -38,6 +38,10 @@ namespace DefectStudio::Tests
 		EXPECT_FALSE(reread.Has("DEFECTSTUDIO"));
 		reread.SetMarker(CalcTypeMarkerKey, "scf");
 		EXPECT_EQ(reread.GetMarker(CalcTypeMarkerKey), "scf");
+		reread.SetMarker(AddonsMarkerKey, "triplet");
+		EXPECT_EQ(reread.Serialize(),
+			"# DefectStudio: typ = scf\n# DefectStudio: dodatki = triplet\nENCUT = 500  # cutoff\nISMEAR = 0\n");
+		reread.SetMarker(AddonsMarkerKey, "");
 		reread.SetMarker(CalcTypeMarkerKey, "");
 		EXPECT_EQ(reread.Serialize(), "ENCUT = 500  # cutoff\nISMEAR = 0\n");
 	}

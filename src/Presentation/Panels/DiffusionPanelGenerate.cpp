@@ -403,7 +403,7 @@ namespace DefectStudio
 		if (!blocker.empty())
 			ImGui::SetItemTooltip("%s", blocker.c_str());
 		else
-			ImGui::SetItemTooltip("00..NN/POSCAR w kolejności atomów początku + neb_images.json. INCAR/run.job: skrypt 'Zadanie - NEB'.");
+			ImGui::SetItemTooltip("00..NN/POSCAR w kolejności atomów początku + neb_images.json. INCAR/run_computations: skrypt 'Zadanie - NEB'.");
 	}
 
 	void DiffusionPanel::saveImages()
