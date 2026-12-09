@@ -17,6 +17,7 @@ sys.path.insert(0, str(LIBRARY))
 import series_eos  # noqa: E402
 import series_kpoints  # noqa: E402
 import series_substitution  # noqa: E402
+import series_supercell  # noqa: E402
 
 
 def run(script, *args):
@@ -44,6 +45,13 @@ class SeriesHelpersTests(unittest.TestCase):
         self.assertEqual(series_substitution.parse_spins("singlet tryplet 3"),
                          [("singlet", 0), ("triplet", 2), ("quartet", 3)])
         self.assertEqual(series_substitution.parse_spins(""), [(None, None)])
+
+    def test_defect_goes_to_the_central_replica(self):
+        import numpy as np
+        fractional = np.array([[0.0, 0.0, 0.0], [0.5, 0.5, 0.25]])
+        index = series_supercell.central_replica(fractional, 0, (3, 3, 1))
+        self.assertEqual(index % 2, 0)
+        self.assertEqual(index // 2, np.ravel_multi_index((1, 1, 0), (3, 3, 1)))  # shift (1,1): (1/3, 1/3) nearest 0.5
 
 
 @unittest.skipUnless((CALC / "INCAR").is_file(), f"no test calculation in {CALC}")
@@ -90,6 +98,22 @@ class SeriesScriptsTests(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
             self.check_series(Path(out) / "aexx", "aexx", "aexx_convergence")
             self.assertIn("AEXX = 0.3", (Path(out) / "aexx" / "aexx_0.300" / "INCAR").read_text(encoding="utf-8"))
+
+    def test_supercell_series(self):
+        with tempfile.TemporaryDirectory() as out:
+            done = run("series_supercell.py", "--target", CALC, "--out", out, "--server", PROFILE, "--sizes", "2x2x2 1x1x1",
+                       "--defect_site", 1, "--defect_element", "Va", "--bulk")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            series = Path(out) / "supercell"
+            record = json.loads((series / "series.json").read_text(encoding="utf-8"))
+            self.assertEqual([p["name"] for p in record["points"]], ["1x1x1/bulk", "1x1x1/defect", "2x2x2/bulk", "2x2x2/defect"])
+            natoms = {p["name"]: p["natoms"] for p in record["points"]}
+            self.assertEqual(natoms["2x2x2/defect"], natoms["2x2x2/bulk"] - 1)
+            self.assertEqual(natoms["2x2x2/bulk"], 8 * natoms["1x1x1/bulk"])
+            from puntukas.vasp import Kpoints
+            source_grid = Kpoints.from_file(str(CALC / "KPOINTS")).grid
+            grid = Kpoints.from_file(str(series / "2x2x2" / "defect" / "KPOINTS")).grid
+            self.assertEqual(list(grid), [max(1, -(-int(n) // 2)) for n in source_grid])
 
 
 if __name__ == "__main__":
