@@ -47,7 +47,7 @@ namespace DefectStudio
 		if (std::any_of(group.members.begin(), group.members.end(), [](const auto &item) { return item.uncertainIrreps; }))
 		{
 			ImGui::TextWrapped("Klasyfikacja irrepów niepewna dla dużych komórek (tolerancja projekcji).");
-			ImGui::SetItemTooltip("Udział ??? przekracza 10%% całkowitego S w co najmniej jednym wyniku.");
+			ImGui::SetItemTooltip("Mody bez przypisanego irrepu (etykieta „???”) dają ponad 10%% całkowitego S w co najmniej jednym wyniku.");
 		}
 		if (!error.empty()) ImGui::TextWrapped("%s", error.c_str());
 		ImGui::TextUnformatted("Skalar"); ImGui::SameLine(); ImGui::SetNextItemWidth(150.0f);

@@ -1,5 +1,17 @@
 # Handoff - stan pracy (aktualizowany przy każdym pushu)
 
+## 2026-12-09 - 130 ścieżki w manifeście + Release serii (najnowsze)
+
+Branch `task/130-manifest-paths` (od `task/129-cells-basis` 4f08dbc). Release dla 4f08dbc: aplikacja + testy
+zbudowane, 1953 testy przeszły, 0 padło. Debug po 130: 1960, 1955 przechodzi, 5 pominiętych. GUI NIESPRAWDZONE.
+
+- `manifest.yaml`: foldery danych, folder bulku i plik porównania zapisywane względem projektu (inny dysk = bezwzględnie).
+  Martwa ścieżka bezwzględna ze starego manifestu jest odnajdywana po przeniesieniu repo (najdłuższa istniejąca
+  końcówka pod folderami nad projektem, `RebaseMovedPath`). Zamyka uwagę z BACKLOG „Project manifests keep absolute root paths”.
+- Tooltip Zbieżności: „???” to etykieta modów bez irrepu - tekst to mówi.
+- Zgłoszenie dla dephonopy (nowy puntukas): `reports/dephonopy-puntukas2-issue.md`.
+- Jedna lista kliknięć dla całej serii 108-130: `GUI-CHECKLIST-108-130.md`.
+
 ## 2026-12-09 - 129 komórki z bulku + podsieci bazy (najnowsze)
 
 Branch `task/129-cells-basis` (od `task/128-series-panel`). Debug + testy zielone; Release i GUI NIESPRAWDZONE

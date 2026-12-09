@@ -34,6 +34,7 @@ Open items found during manual testing that are not yet scheduled into a task.
   `C:\Users\fzabi\Desktop\STUDIA\...` to `D:\STUDIA\Fizyka\...`, every older manifest's roots are dead ("ignoring
   project root ... cannot find the path"). Store roots under the project directory as relative paths, or offer to
   relocate a missing root on open.
+  *Fixed on task/130-manifest-paths: stored relative to the project; dead absolute paths rebased on load.*
 - **Deleting an orbital deletes the selected atoms** (2026-10-03). Clicking an orbital, plane or path does not
   clear the atom selection (an arrow click does, `ViewportSceneArrowInteraction.cpp:252`). "Wiązania zwisające →
   wakans" also leaves the atoms selected. Del in the viewport always runs `renderer.selection.delete`, which
