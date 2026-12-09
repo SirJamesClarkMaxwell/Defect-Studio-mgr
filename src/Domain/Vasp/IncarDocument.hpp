@@ -36,6 +36,11 @@ namespace DefectStudio::Vasp
 		// Removes every occurrence; a line left with neither assignments nor comment disappears.
 		void Remove(std::string_view tag);
 
+		// App metadata VASP ignores: comment lines "# DefectStudio: <key> = <value>" (task 126: calculation type).
+		[[nodiscard]] std::optional<std::string> GetMarker(std::string_view key) const;
+		// Replaces the marker line, or puts a new one first; an empty value removes it.
+		void SetMarker(std::string_view key, std::string_view value);
+
 	private:
 		struct Line
 		{

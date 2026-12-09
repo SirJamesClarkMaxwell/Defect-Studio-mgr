@@ -1,7 +1,6 @@
 #include "Core/dspch.hpp"
 
 #include <algorithm>
-#include <array>
 #include <format>
 #include <map>
 #include <utility>
@@ -15,39 +14,6 @@ namespace DefectStudio
 {
 	namespace
 	{
-		struct IncarPreset
-		{
-			const char *name;
-			const char *description;
-			std::vector<std::pair<const char *, const char *>> tags;
-		};
-
-		// Starting points, not recipes: every value stays editable after applying.
-		const std::array<IncarPreset, 7> &Presets()
-		{
-			static const std::array<IncarPreset, 7> presets{{
-				{"Relaksacja", "Pozycje jonów, CG, siły 0.01 eV/Å, Gauss 0.05 eV.",
-					{{"IBRION", "2"}, {"NSW", "200"}, {"ISIF", "2"}, {"EDIFF", "1E-6"}, {"EDIFFG", "-0.01"}, {"ISMEAR", "0"},
-						{"SIGMA", "0.05"}, {"LWAVE", ".FALSE."}, {"LCHARG", ".FALSE."}}},
-				{"SCF", "Jedno obliczenie samouzgodnione, zapis CHGCAR.",
-					{{"NSW", "0"}, {"IBRION", "-1"}, {"EDIFF", "1E-6"}, {"ISMEAR", "0"}, {"SIGMA", "0.05"}, {"LCHARG", ".TRUE."}}},
-				{"DOS", "Nie-SCF z CHGCAR, tetraedry, rzutowany DOS.",
-					{{"ICHARG", "11"}, {"NSW", "0"}, {"IBRION", "-1"}, {"ISMEAR", "-5"}, {"NEDOS", "3000"}, {"LORBIT", "11"},
-						{"LCHARG", ".FALSE."}}},
-				{"HSE06", "Funkcjonał hybrydowy HSE06 (AEXX do dostrojenia pod przerwę).",
-					{{"LHFCALC", ".TRUE."}, {"HFSCREEN", "0.2"}, {"AEXX", "0.25"}, {"ALGO", "All"}, {"PRECFOCK", "Fast"}}},
-				{"LOCPOT / FNV", "Potencjał elektrostatyczny do poprawki FNV (LVHAR).",
-					{{"LVHAR", ".TRUE."}, {"NSW", "0"}, {"IBRION", "-1"}}},
-				{"NEB (VTST)", "Climbing-image NEB z optymalizatorem VTST (obrazy w 01..N).",
-					{{"IMAGES", "5"}, {"SPRING", "-5"}, {"LCLIMB", ".TRUE."}, {"IBRION", "3"}, {"POTIM", "0"}, {"IOPT", "1"},
-						{"NSW", "200"}, {"EDIFFG", "-0.03"}}},
-				{"Fonony FD", "Jedno SCF na wychylenie (phonopy/dephonopy): ciasne EDIFF, dokładne siły.",
-					{{"NSW", "0"}, {"IBRION", "-1"}, {"EDIFF", "1E-8"}, {"PREC", "Accurate"}, {"ADDGRID", ".TRUE."}, {"LREAL", ".FALSE."},
-						{"ISMEAR", "0"}, {"SIGMA", "0.01"}, {"LWAVE", ".FALSE."}, {"LCHARG", ".FALSE."}}},
-			}};
-			return presets;
-		}
-
 		[[nodiscard]] bool ContainsNoCase(std::string_view text, std::string_view needle)
 		{
 			return Vasp::ToUpperAscii(text).find(Vasp::ToUpperAscii(needle)) != std::string::npos;
@@ -70,28 +36,12 @@ namespace DefectStudio
 
 	void VaspInputPanel::drawIncarTab()
 	{
-		ImGui::TextUnformatted("Preset:");
-		for (const IncarPreset &preset : Presets())
-		{
-			ImGui::SameLine();
-			if (ImGui::SmallButton(preset.name))
-			{
-				for (const auto &[tag, value] : preset.tags)
-					m_Incar.Set(tag, value);
-				m_RawIncar = m_Incar.Serialize();
-				revalidate();
-			}
-			if (ImGui::IsItemHovered())
-			{
-				std::string tip = std::string(preset.description) + "\n";
-				for (const auto &[tag, value] : preset.tags)
-					tip += std::string("\n") + tag + " = " + value;
-				ImGui::SetTooltip("%s", tip.c_str());
-			}
-		}
-
+		drawCalcType();
+		drawTemplates();
 		if (!m_TagsError.empty())
 			ImGui::TextColored(kError, "Baza tagów: %s", m_TagsError.c_str());
+		if (!m_CalcTypesError.empty())
+			ImGui::TextColored(kError, "Typy obliczeń: %s", m_CalcTypesError.c_str());
 		if (!m_Problems.empty() && ImGui::TreeNodeEx("##Problems", ImGuiTreeNodeFlags_DefaultOpen, "Problemy (%zu)", m_Problems.size()))
 		{
 			for (const Vasp::IncarProblem &problem : m_Problems)

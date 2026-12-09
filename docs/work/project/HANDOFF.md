@@ -1,6 +1,23 @@
 # Handoff - stan pracy (aktualizowany przy każdym pushu)
 
-## 2026-12-09 - 125 edytor kodu (najnowsze)
+## 2026-12-09 - 126 typy obliczeń w INCAR (najnowsze)
+
+Branch `task/126-calc-types` (od `task/125-code-editor` 24c519f). Debug + testy zielone (1953, 1948 przechodzi,
+5 pominiętych); Release i GUI NIESPRAWDZONE.
+
+- Typ i dodatki zapisane w INCAR jako komentarze VASP-owi obojętne: `# DefectStudio: typ = defect_relax_pbe`,
+  `# DefectStudio: dodatki = hse06, triplet` (`IncarDocument::GetMarker/SetMarker`).
+- `install/app/data/vasp/calc_types.yaml` (+ nadpisanie w `install/users/default/vasp/calc_types.yaml`): typy z
+  listy użytkownika (EOS BB/RV, ISIF 3, zbieżność KPOINTS, defekt PBE, HSE Fast/Normal, ΔSCF FERWE/FERDO, relaksacja
+  do fononów, fonony FD, CCD ES→GS, mapowanie CCD, SCF, DOS, LOCPOT, NEB) + dodatki (HSE06; spin: singlet, dublet,
+  tryplet, multiplet - wzajemnie wykluczające się). Reguły `require`: `*`, lista, `>0`/`<=1E-7`, równość.
+- Panel `Wejście VASP`: combo „Typ obliczeń”, pola dodatków, „pasuje: X / Ustaw” gdy brak typu, niespełnione
+  wymagania = błędy na liście problemów, `Uzupełnij` wpisuje wartości z szablonów, menu `Szablon…` (zamiast 7
+  presetów w kodzie). Test pilnuje, że szablon każdego typu spełnia jego wymagania.
+- Do decyzji użytkownika: ALGO Fast przy HSE daje ostrzeżenie walidacji; ISYM 1 w relaksacji do fononów (phonopy
+  zaleca ISYM 0 przy wychyleniach); EOS przez ISIF 4. Serie (EOS, KPOINTS, mapowanie CCD) = osobne zadanie.
+
+## 2026-12-09 - 125 edytor kodu
 
 Branch `task/125-code-editor` (od `task/122-vasp-input-editors` e29dd61). Dyskusja z Codexem o wspólnym widżecie
 (`SST/tools/agents/runs/codeedit1/codeedit1-report.md`): wspólne repo `SST-CodeEditor` + historia undo hosta

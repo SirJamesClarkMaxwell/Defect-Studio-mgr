@@ -165,6 +165,57 @@ namespace DefectStudio::Vasp
 		m_Lines.push_back(std::move(line));
 	}
 
+	namespace
+	{
+		constexpr std::string_view MarkerPrefix = "# DefectStudio:";
+
+		// "<key> = <value>" of a marker line, or nullopt for any other line.
+		[[nodiscard]] std::optional<std::pair<std::string, std::string>> MarkerOf(
+			const std::vector<IncarDocument::Assignment> &assignments, std::string_view comment)
+		{
+			if (!assignments.empty() || !comment.starts_with(MarkerPrefix))
+				return std::nullopt;
+			const std::string_view body = comment.substr(MarkerPrefix.size());
+			const std::size_t equals = body.find('=');
+			if (equals == std::string_view::npos)
+				return std::nullopt;
+			return std::pair{std::string(Trim(body.substr(0, equals))), std::string(Trim(body.substr(equals + 1)))};
+		}
+	} // namespace
+
+	std::optional<std::string> IncarDocument::GetMarker(std::string_view key) const
+	{
+		for (const Line &line : m_Lines)
+			if (const auto marker = MarkerOf(line.assignments, line.comment); marker && marker->first == key)
+				return marker->second;
+		return std::nullopt;
+	}
+
+	void IncarDocument::SetMarker(std::string_view key, std::string_view value)
+	{
+		const std::string comment = std::string(MarkerPrefix) + " " + std::string(key) + " = " + std::string(value);
+		for (auto it = m_Lines.begin(); it != m_Lines.end(); ++it)
+		{
+			const auto marker = MarkerOf(it->assignments, it->comment);
+			if (!marker || marker->first != key)
+				continue;
+			if (value.empty())
+				m_Lines.erase(it);
+			else if (it->comment != comment)
+			{
+				it->comment = comment;
+				it->dirty = true;
+			}
+			return;
+		}
+		if (value.empty())
+			return;
+		Line line;
+		line.comment = comment;
+		line.dirty = true;
+		m_Lines.insert(m_Lines.begin(), std::move(line));
+	}
+
 	void IncarDocument::Remove(std::string_view tag)
 	{
 		const std::string upper = ToUpperAscii(tag);

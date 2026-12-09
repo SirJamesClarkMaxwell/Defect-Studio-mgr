@@ -7,6 +7,7 @@
 
 #include "Core/Utils/Memory.hpp"
 #include "Core/Utils/Path.hpp"
+#include "Domain/Vasp/IncarCalcTypes.hpp"
 #include "Domain/Vasp/IncarDocument.hpp"
 #include "Domain/Vasp/IncarValidation.hpp"
 #include "Domain/Vasp/KpointsFile.hpp"
@@ -39,6 +40,14 @@ namespace DefectStudio
 		void saveAsNewCalculation();
 		void drawHeader();
 		void drawIncarTab();
+		// Calculation type (task 126): type combo, guess, "Uzupełnij", template buttons.
+		void drawCalcType();
+		void drawTemplates();
+		void incarEdited();
+		[[nodiscard]] const Vasp::IncarCalcType *currentCalcType() const;
+		// The type and its active addons: what the INCAR is checked against.
+		[[nodiscard]] std::vector<const Vasp::IncarCalcType *> activeCalcTypes() const;
+		void drawAddons();
 		void drawIncarTags();
 		void drawAddTag();
 		void drawKpointsTab();
@@ -57,6 +66,8 @@ namespace DefectStudio
 		Vasp::IncarTagDatabase m_Tags;
 		std::string m_TagsError;
 		bool m_TagsLoaded = false;
+		std::vector<Vasp::IncarCalcType> m_CalcTypes;
+		std::string m_CalcTypesError;
 		std::vector<Vasp::IncarProblem> m_Problems;
 		std::string m_RawIncar;
 		std::string m_AddTagFilter;

@@ -10,6 +10,7 @@
 #include <imgui.h>
 #include <misc/cpp/imgui_stdlib.h>
 
+#include "IO/IncarCalcTypesIO.hpp"
 #include "IO/IncarTagsIO.hpp"
 #include "IO/TextFileIO.hpp"
 #include "IO/VaspFolder.hpp"
@@ -93,9 +94,18 @@ namespace DefectStudio
 		if (!m_TagsLoaded)
 		{
 			m_Tags = IncarTagsIO::LoadDefault(m_TagsError);
+			m_CalcTypes = IncarCalcTypesIO::LoadDefault(m_CalcTypesError);
 			m_TagsLoaded = true;
 		}
 		m_Problems = Vasp::ValidateIncar(m_Incar, m_Tags, m_Context);
+		for (const Vasp::IncarCalcType *type : activeCalcTypes())
+		{
+			const std::vector<Vasp::IncarProblem> typeProblems = Vasp::CheckCalcType(m_Incar, *type);
+			m_Problems.insert(m_Problems.begin(), typeProblems.begin(), typeProblems.end());
+		}
+		if (const auto marker = m_Incar.GetMarker(Vasp::CalcTypeMarkerKey); marker && currentCalcType() == nullptr)
+			m_Problems.insert(m_Problems.begin(), {Vasp::IncarProblem::Severity::Warning, {},
+				"nieznany typ obliczeń '" + *marker + "' (brak w calc_types.yaml)"});
 	}
 
 	void VaspInputPanel::saveInPlace()
