@@ -8,16 +8,17 @@
 #     "*" any value | [a, b] one of | ">0", "<=1E-7", ">=-0.005" numeric | otherwise equal (.TRUE. = T, 1E-6 = 0.000001)
 #   addon: true   combines with the type (functional, spin state); group: at most one addon of a group at a time
 # Add or override in install/users/default/vasp/calc_types.yaml: an entry with the same id replaces this one.
-# WERSJA ROBOCZA (2026-12-09): typy z listy użytkownika, wymagane tagi do przejrzenia. Szablon każdego typu musi
+# WERSJA ROBOCZA (2026-12-09): typy z listy użytkownika; HSE (ALGO Normal, PRECFOCK Fast/Normal), ISYM 2 do fononów,
+# EOS ISIF 2 i stała sieciowa ISIF 3 potwierdzone przez użytkownika, reszta wymaganych tagów do przejrzenia. Szablon każdego typu musi
 # spełniać jego wymagania (test IncarCalcTypesTests.ShippedTypesAreConsistent).
 types:
   # --- Stała sieciowa ---------------------------------------------------------------------------------------------
   - id: lattice_eos
     name: "Stała sieciowa: EOS (BB, RV)"
-    description: "Jeden punkt E(V) do dopasowania Birch-Murnaghan / Rose-Vinet: stała objętość, relaksacja jonów
-      i kształtu (ISIF 4). Seria objętości = osobne foldery (generator serii: osobne zadanie)."
-    template: {ISIF: 4, IBRION: 2, NSW: 100, EDIFF: 1E-7, EDIFFG: -0.005, PREC: Accurate, ISMEAR: 0, SIGMA: 0.05, LWAVE: .FALSE., LCHARG: .FALSE.}
-    require: {ISIF: [2, 4], IBRION: [1, 2], NSW: ">0", EDIFF: "<=1E-6"}
+    description: "Jeden punkt E(V) do dopasowania Birch-Murnaghan / Rose-Vinet: stała komórka, relaksacja jonów
+      (ISIF 2). Seria objętości = osobne foldery (generator serii: osobne zadanie)."
+    template: {ISIF: 2, IBRION: 2, NSW: 100, EDIFF: 1E-7, EDIFFG: -0.005, PREC: Accurate, ISMEAR: 0, SIGMA: 0.05, LWAVE: .FALSE., LCHARG: .FALSE.}
+    require: {ISIF: 2, IBRION: [1, 2], NSW: ">0", EDIFF: "<=1E-6"}
 
   - id: lattice_isif3
     name: "Stała sieciowa: ISIF 3"
@@ -40,18 +41,19 @@ types:
     require: {ISPIN: 2, ISIF: 2, IBRION: [1, 2, 3], NSW: ">0", EDIFFG: "*"}
 
   - id: defect_relax_hse_fast
-    name: "Defekt: relaksacja HSE (ALGO Fast)"
-    description: "Jak relaksacja PBE, funkcjonał HSE06, ALGO Fast. Start zwykle z WAVECAR/CONTCAR PBE."
-    template: {ISPIN: 2, ISIF: 2, IBRION: 2, NSW: 200, EDIFF: 1E-6, EDIFFG: -0.01, ISMEAR: 0, SIGMA: 0.05,
-      LHFCALC: .TRUE., HFSCREEN: 0.2, AEXX: 0.25, ALGO: Fast, PRECFOCK: Fast, LWAVE: .TRUE., LCHARG: .FALSE.}
-    require: {ISPIN: 2, ISIF: 2, IBRION: [1, 2, 3], NSW: ">0", LHFCALC: .TRUE., HFSCREEN: 0.2, ALGO: [Fast, F]}
-
-  - id: defect_relax_hse_normal
-    name: "Defekt: relaksacja HSE (ALGO Normal)"
-    description: "Jak relaksacja HSE, ALGO Normal (wolniej, stabilniej przy trudnej zbieżności)."
+    name: "Defekt: relaksacja HSE (PRECFOCK Fast)"
+    description: "Jak relaksacja PBE, funkcjonał HSE06, ALGO Normal, PRECFOCK Fast (szybsza siatka Focka). Start zwykle
+      z WAVECAR/CONTCAR PBE."
     template: {ISPIN: 2, ISIF: 2, IBRION: 2, NSW: 200, EDIFF: 1E-6, EDIFFG: -0.01, ISMEAR: 0, SIGMA: 0.05,
       LHFCALC: .TRUE., HFSCREEN: 0.2, AEXX: 0.25, ALGO: Normal, PRECFOCK: Fast, LWAVE: .TRUE., LCHARG: .FALSE.}
-    require: {ISPIN: 2, ISIF: 2, IBRION: [1, 2, 3], NSW: ">0", LHFCALC: .TRUE., HFSCREEN: 0.2, ALGO: [Normal, N]}
+    require: {ISPIN: 2, ISIF: 2, IBRION: [1, 2, 3], NSW: ">0", LHFCALC: .TRUE., HFSCREEN: 0.2, ALGO: [Normal, N], PRECFOCK: Fast}
+
+  - id: defect_relax_hse_normal
+    name: "Defekt: relaksacja HSE (PRECFOCK Normal)"
+    description: "Jak relaksacja HSE, PRECFOCK Normal (dokładniejsza siatka Focka, wolniej)."
+    template: {ISPIN: 2, ISIF: 2, IBRION: 2, NSW: 200, EDIFF: 1E-6, EDIFFG: -0.01, ISMEAR: 0, SIGMA: 0.05,
+      LHFCALC: .TRUE., HFSCREEN: 0.2, AEXX: 0.25, ALGO: Normal, PRECFOCK: Normal, LWAVE: .TRUE., LCHARG: .FALSE.}
+    require: {ISPIN: 2, ISIF: 2, IBRION: [1, 2, 3], NSW: ">0", LHFCALC: .TRUE., HFSCREEN: 0.2, ALGO: [Normal, N], PRECFOCK: Normal}
 
   - id: dscf
     name: "Stan wzbudzony ΔSCF (FERWE/FERDO)"
@@ -62,10 +64,10 @@ types:
 
   - id: defect_relax_phonons
     name: "Defekt: relaksacja do fononów"
-    description: "Geometria pod fonony (wychylenia): ciasne siły i EDIFF, ISYM 1."
-    template: {ISPIN: 2, ISIF: 2, ISYM: 1, IBRION: 2, NSW: 300, EDIFF: 1E-8, EDIFFG: -0.001, PREC: Accurate, ADDGRID: .TRUE.,
+    description: "Geometria pod fonony (wychylenia): ciasne siły i EDIFF, ISYM 2."
+    template: {ISPIN: 2, ISIF: 2, ISYM: 2, IBRION: 2, NSW: 300, EDIFF: 1E-8, EDIFFG: -0.001, PREC: Accurate, ADDGRID: .TRUE.,
       LREAL: .FALSE., ISMEAR: 0, SIGMA: 0.01, LWAVE: .FALSE., LCHARG: .FALSE.}
-    require: {ISYM: 1, ISIF: 2, NSW: ">0", EDIFF: "<=1E-7", EDIFFG: ">=-0.005", PREC: Accurate}
+    require: {ISYM: 2, ISIF: 2, NSW: ">0", EDIFF: "<=1E-7", EDIFFG: ">=-0.005", PREC: Accurate}
 
   - id: phonon_fd
     name: "Fonony FD: wychylenie"
@@ -119,7 +121,7 @@ types:
     addon: true
     group: functional
     description: Funkcjonał hybrydowy HSE06 (AEXX do dostrojenia pod przerwę).
-    template: {LHFCALC: .TRUE., HFSCREEN: 0.2, AEXX: 0.25, ALGO: All, PRECFOCK: Fast}
+    template: {LHFCALC: .TRUE., HFSCREEN: 0.2, AEXX: 0.25, ALGO: Normal, PRECFOCK: Fast}
     require: {LHFCALC: .TRUE.}
 
   - id: singlet

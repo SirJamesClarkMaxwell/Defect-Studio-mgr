@@ -14,8 +14,8 @@ Branch `task/126-calc-types` (od `task/125-code-editor` 24c519f). Debug + testy 
 - Panel `Wejście VASP`: combo „Typ obliczeń”, pola dodatków, „pasuje: X / Ustaw” gdy brak typu, niespełnione
   wymagania = błędy na liście problemów, `Uzupełnij` wpisuje wartości z szablonów, menu `Szablon…` (zamiast 7
   presetów w kodzie). Test pilnuje, że szablon każdego typu spełnia jego wymagania.
-- Do decyzji użytkownika: ALGO Fast przy HSE daje ostrzeżenie walidacji; ISYM 1 w relaksacji do fononów (phonopy
-  zaleca ISYM 0 przy wychyleniach); EOS przez ISIF 4. Serie (EOS, KPOINTS, mapowanie CCD) = osobne zadanie.
+- Decyzje użytkownika: HSE = ALGO Normal, warianty PRECFOCK Fast / Normal; relaksacja do fononów ISYM 2; EOS ISIF 2,
+  stała sieciowa ISIF 3. Serie (EOS, KPOINTS, mapowanie CCD) = osobne zadanie.
 
 ## 2026-12-09 - 125 edytor kodu
 
