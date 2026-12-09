@@ -67,51 +67,7 @@ namespace DefectStudio
 	{
 		std::error_code error;
 		const Path contcar = locpot.parent_path() / Path::FromUtf8("CONTCAR");
-		std::ifstream input((std::filesystem::is_regular_file(contcar.Native(), error) ? contcar : locpot).Native());
-		std::string line;
-		const auto next = [&]() { return static_cast<bool>(std::getline(input, line)); };
-		double scale = 0.0;
-		if (!next() || !next() || !(std::istringstream(line) >> scale) || !(scale > 0.0))
-			return std::nullopt;
-		VaspStructureHeader header;
-		for (auto &vector : header.lattice)
-			if (!next() || !(std::istringstream(line) >> vector.x >> vector.y >> vector.z))
-				return std::nullopt;
-		for (auto &vector : header.lattice)
-			vector *= scale;
-
-		std::vector<std::string> symbols;
-		std::vector<int> counts;
-		if (!next())
-			return std::nullopt;
-		std::istringstream symbolWords(line);
-		for (std::string symbol; symbolWords >> symbol;)
-			symbols.push_back(symbol.substr(0, symbol.find_first_of("_/"))); // POTCAR names: "Ge_d"
-		if (!next())
-			return std::nullopt;
-		std::istringstream countWords(line);
-		for (int count = 0; countWords >> count;)
-			counts.push_back(count);
-		// VASP 4 has no symbols line: its counts parse as "symbols" and "Direct" as no counts.
-		if (symbols.empty() || symbols.size() != counts.size() ||
-			!std::isalpha(static_cast<unsigned char>(symbols.front().front())))
-			return std::nullopt;
-		const auto firstLetter = [&]() {
-			const std::size_t at = line.find_first_not_of(" \t");
-			return at == std::string::npos ? '\0' : static_cast<char>(std::tolower(static_cast<unsigned char>(line[at])));
-		};
-		if (!next() || (firstLetter() == 's' && !next()) || firstLetter() != 'd') // [Selective dynamics] Direct
-			return std::nullopt;
-		for (std::size_t s = 0; s < symbols.size(); ++s)
-			for (int i = 0; i < counts[s]; ++i)
-			{
-				glm::dvec3 position;
-				if (!next() || !(std::istringstream(line) >> position.x >> position.y >> position.z))
-					return std::nullopt;
-				header.species.push_back(symbols[s]);
-				header.fractional.push_back(position);
-			}
-		return header;
+		return ReadPoscarStructure(std::filesystem::is_regular_file(contcar.Native(), error) ? contcar : locpot);
 	}
 
 	std::optional<ImpurityCentre> FindImpurityCentre(const VaspStructureHeader &defect, const VaspStructureHeader &bulk)

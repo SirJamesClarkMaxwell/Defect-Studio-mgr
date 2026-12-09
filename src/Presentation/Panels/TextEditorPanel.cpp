@@ -7,6 +7,7 @@
 #include "Core/EventSystem/BusEventSystem/EventBus.hpp"
 #include "Events/ProjectEvents.hpp"
 #include "IO/TextFileIO.hpp"
+#include "IO/VaspFolder.hpp"
 #include "Presentation/EditorFonts.hpp"
 
 namespace DefectStudio
@@ -57,11 +58,53 @@ namespace DefectStudio
 		if (m_FilePath.Empty())
 			return;
 
+		// PRIME RULE: a calculation folder is never written to; offer a new folder with the edited copy.
+		if (VaspFolder::IsProtectedFile(m_FilePath))
+		{
+			m_OpenProtectedPopup = true;
+			return;
+		}
 		std::string error;
 		if (TextFileIO::Save(m_FilePath, m_Editor.GetText(), error))
 			m_Dirty = false;
 		else
 			m_LoadError = "Failed to save: " + error;
+	}
+
+	void TextEditorPanel::drawProtectedPopup()
+	{
+		if (m_OpenProtectedPopup)
+		{
+			ImGui::OpenPopup("Chronione obliczenie###TextEditorProtected");
+			m_OpenProtectedPopup = false;
+		}
+		if (!ImGui::BeginPopupModal("Chronione obliczenie###TextEditorProtected", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+			return;
+		const Path folder = m_FilePath.parent_path();
+		const Path target = VaspFolder::NextFreeSibling(folder);
+		ImGui::Text("%s zawiera wyniki VASP - pliki w nim nie są nadpisywane.", folder.filename().Utf8().c_str());
+		ImGui::Text("Nowe obliczenie: %s (INCAR, KPOINTS, POSCAR, POTCAR + edytowany %s)", target.filename().Utf8().c_str(),
+			m_DisplayName.c_str());
+		ImGui::Checkbox("CONTCAR jako POSCAR", &m_ContcarAsPoscar);
+		if (!m_ProtectedError.empty())
+			ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "%s", m_ProtectedError.c_str());
+		if (ImGui::Button("Zapisz jako nowe obliczenie"))
+		{
+			const std::string name = m_FilePath.filename().Utf8();
+			if (VaspFolder::CreateInputCopy(folder, target, m_ContcarAsPoscar, {{name, m_Editor.GetText()}}, m_ProtectedError))
+			{
+				m_ProtectedError.clear();
+				load(target / Path::FromUtf8(name));
+				ImGui::CloseCurrentPopup();
+			}
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Anuluj"))
+		{
+			m_ProtectedError.clear();
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::EndPopup();
 	}
 
 	void TextEditorPanel::drawUnsavedPopup()
@@ -132,9 +175,12 @@ namespace DefectStudio
 				m_FilePath.extension().string() == ".py")
 			{
 				save();
-				ProjectEvents::ScriptRunRequested request;
-				request.script = m_FilePath;
-				m_EventBus->Queue(request);
+				if (!m_Dirty)
+				{
+					ProjectEvents::ScriptRunRequested request;
+					request.script = m_FilePath;
+					m_EventBus->Queue(request);
+				}
 			}
 
 			// ImGuiColorTextEdit assumes a fixed-width font for its cursor/column grid - the app's
@@ -150,6 +196,7 @@ namespace DefectStudio
 				m_Dirty = true;
 		}
 		drawUnsavedPopup();
+		drawProtectedPopup();
 
 		ImGui::End();
 		SetVisible(windowOpen);

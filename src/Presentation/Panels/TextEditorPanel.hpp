@@ -34,6 +34,8 @@ namespace DefectStudio
 		void load(const Path &path);
 		void save();
 		void drawUnsavedPopup();
+		// Save over a file in a folder with VASP outputs: offered as a new sibling calculation instead.
+		void drawProtectedPopup();
 
 		TextEditor m_Editor;
 		Ref<EventBus> m_EventBus;
@@ -41,7 +43,10 @@ namespace DefectStudio
 		Path m_PendingOpenPath; // waiting for the unsaved-changes answer
 		std::string m_DisplayName;
 		std::string m_LoadError;
+		std::string m_ProtectedError;
 		bool m_Dirty = false;
 		bool m_OpenUnsavedPopup = false;
+		bool m_OpenProtectedPopup = false;
+		bool m_ContcarAsPoscar = true;
 	};
 } // namespace DefectStudio

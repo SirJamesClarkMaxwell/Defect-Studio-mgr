@@ -8,6 +8,7 @@
 #include <glm/glm.hpp>
 
 #include "Core/Utils/Path.hpp"
+#include "IO/PoscarReader.hpp"
 
 namespace DefectStudio
 {
@@ -30,13 +31,7 @@ namespace DefectStudio
 	[[nodiscard]] std::optional<glm::dvec3> FractionalCoordinates(const glm::mat3 &lattice, const glm::vec3 &cartesian);
 
 	// The structure a LOCPOT was computed for: the CONTCAR next to it (full precision), else the
-	// LOCPOT's own header (6 decimals). VASP 5 with Direct coordinates only; nullopt otherwise.
-	struct VaspStructureHeader
-	{
-		std::array<glm::dvec3, 3> lattice{}; // lattice vectors, A (scale applied)
-		std::vector<std::string> species;    // one per atom
-		std::vector<glm::dvec3> fractional;  // one per atom
-	};
+	// LOCPOT's own header (6 decimals). See ReadPoscarStructure.
 	[[nodiscard]] std::optional<VaspStructureHeader> ReadLocpotStructure(const Path &locpot);
 
 	// The defect centre the thesis runs used: centroid of the atoms whose species the bulk does not
