@@ -10,7 +10,7 @@ przechodzi, 5 pominiętych); Release i GUI NIESPRAWDZONE; nic nie zmergowane.
 |---|---|
 | 0b2a6da | 122 PRIME: edytor tekstu nie zapisuje pliku w folderze z wynikami VASP, proponuje `Zapisz jako nowe obliczenie` (`<folder>-N`, wejścia + edytowany plik, CONTCAR jako POSCAR); `IncarDocument` (komentarze/kolejność zachowane); `PoscarReader` wydzielony |
 | d2fbed2 | 123 baza tagów `install/app/data/vasp/incar_tags.yaml` (~100 tagów, opisy PL; własne w `install/users/default/vasp/incar_tags.yaml`) + walidacja (typy, duplikaty, MAGMOM vs POSCAR, LDAU, NSW/IBRION, ICHARG/ISTART, ALGO hybryd, ISMEAR -5 w relaksacji) |
-| (ten) | 123/124 panel `Wejście VASP` (dwuklik INCAR/KPOINTS w drzewie): INCAR - tagi wg kategorii z typowanymi polami, presety (relaks, SCF, DOS, HSE06, LOCPOT/FNV, NEB, fonony FD), problemy, zmiany vs dysk, widok tekstowy; KPOINTS - Gamma/MP/Auto/tekst, siatka z odstępu (reguła KSPACING) z tabelą |
+| 0b13ca2 | 123/124 panel `Wejście VASP` (dwuklik INCAR/KPOINTS w drzewie): INCAR - tagi wg kategorii z typowanymi polami, presety (relaks, SCF, DOS, HSE06, LOCPOT/FNV, NEB, fonony FD), problemy, zmiany vs dysk, widok tekstowy; KPOINTS - Gamma/MP/Auto/tekst, siatka z odstępu (reguła KSPACING) z tabelą |
 
 Do kliknięcia: dwuklik INCAR w obliczeniu z OUTCAR (Zapisz wyłączony, nowe obliczenie tworzy `-2`), presety,
 dodawanie tagu z wyszukiwarki, KPOINTS `Użyj` z tabeli, przycisk `INCAR jako tekst` → edytor tekstu z blokadą PRIME.
