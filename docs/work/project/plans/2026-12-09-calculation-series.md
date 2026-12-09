@@ -50,3 +50,7 @@ docelową przerwą; superkomórka E_defekt - E_bulk vs liczba atomów (zlecone 2
   `standardized_atoms`, spglib) - wynik w nowym oknie, oryginał bez zmian; do fononów i embeddingu.
 - Edytor bazy atomowej: tabela atomów bazy (pierwiastek + współrzędne ułamkowe) wybranej komórki, edycja/dodawanie/
   usuwanie, potem powtarzanie do superkomórki.
+- Doprecyzowanie (2026-12-09): baza = tabela wierszy {pierwiastek, przesunięcie ułamkowe, podsieć P/I/F/C} dla
+  każdego atomu bazy, np. diament = C (0,0,0) fcc + C (1/4,1/4,1/4) fcc; „łatwiejsze niż określanie symetrii całego
+  kryształu”. Dziś panel `Komórka` → „Dodaj podsieć” robi jeden taki wiersz naraz (`AddSublattice`); edytor bazy =
+  lista tych wierszy z podglądem i jednym „Zbuduj” (jedno cofnięcie), zapisywana z projektem.

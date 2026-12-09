@@ -14,6 +14,7 @@ PROFILE = LIBRARY / "servers_example" / "generic-slurm.yaml"
 CALC = ROOT / "test-directory" / "fnv-diamond" / "okeanos" / "data" / "chemical-potentials" / "Ge" / "KPOINTS_CONVERGANCE" / "3"
 
 sys.path.insert(0, str(LIBRARY))
+import series_collect  # noqa: E402
 import series_eos  # noqa: E402
 import series_kpoints  # noqa: E402
 import series_substitution  # noqa: E402
@@ -52,6 +53,53 @@ class SeriesHelpersTests(unittest.TestCase):
         index = series_supercell.central_replica(fractional, 0, (3, 3, 1))
         self.assertEqual(index % 2, 0)
         self.assertEqual(index // 2, np.ravel_multi_index((1, 1, 0), (3, 3, 1)))  # shift (1,1): (1/3, 1/3) nearest 0.5
+
+    def test_eos_fit_recovers_the_minimum(self):
+        from puntukas.vasp._eos_fit import birch_murnaghan_energy, birch_murnaghan_pressure
+        xs = series_eos.strain_grid(0.97, 1.03, 9)
+        v1, v0, b0, b0p = 100.0, 101.0, 80.0, 4.5
+        points = [{"name": f"x{x}", "value": x, "status": "ok", "volume_A3": v1 * x ** 3,
+                   "energy_eV": float(birch_murnaghan_energy(v1 * x ** 3, b0, b0p, -10.0, v0)),
+                   "pressure_GPa": float(birch_murnaghan_pressure((v1 / v0) ** (1 / 3) * x, b0, b0p))} for x in xs]
+        result = {"notes": [], "fits": [], "curves": []}
+        series_collect.derive_eos(points, result)
+        ase_bm = next(fit for fit in result["fits"] if fit["curve"] == "Birch-Murnaghan")
+        self.assertAlmostEqual(ase_bm["V0_A3"], v0, delta=0.05)
+        self.assertAlmostEqual(ase_bm["B0_GPa"], b0, delta=1.0)
+        self.assertAlmostEqual(ase_bm["x0"], (v0 / v1) ** (1 / 3), delta=1e-3)
+        self.assertEqual(len(result["curves"]), 2)
+
+    def test_relative_energies_per_composition(self):
+        points = [{"name": "Si/a", "element": "Si", "status": "ok", "energy_eV": -10.0},
+                  {"name": "Si/b", "element": "Si", "status": "ok", "energy_eV": -10.2},
+                  {"name": "Ge/a", "element": "Ge", "status": "ok", "energy_eV": -5.0},
+                  {"name": "Ge/b", "element": "Ge", "status": "brak"}]
+        series_collect.derive_relative(points, {"notes": []}, "element")
+        self.assertAlmostEqual(points[0]["y"], 200.0)
+        self.assertTrue(points[1]["lowest"])
+        self.assertEqual(points[2]["y"], 0.0)
+        self.assertNotIn("y", points[3])
+
+
+KPOINTS_SERIES = CALC.parent
+
+
+@unittest.skipUnless((KPOINTS_SERIES / "10" / "OUTCAR").is_file(), "no finished KPOINTS convergence calculations")
+class SeriesCollectTests(unittest.TestCase):
+    def test_kpoints_series_collects_delta_per_atom(self):
+        with tempfile.TemporaryDirectory() as out:
+            series = Path(out) / "series"
+            series.mkdir()
+            points = [{"name": str(KPOINTS_SERIES / str(n)), "value": n ** 3} for n in (3, 6, 10)]
+            points.append({"name": "missing", "value": 1})
+            (series / "series.json").write_text(json.dumps({"kind": "kpoints", "points": points}), encoding="utf-8")
+            done = run("series_collect.py", "--target", series, "--out", Path(out) / "results")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            result = json.loads((Path(out) / "results" / "series_results.json").read_text(encoding="utf-8"))
+            self.assertEqual([p["status"] for p in result["points"]], ["ok", "ok", "ok", "brak"])
+            self.assertEqual(result["points"][2]["y"], 0.0)
+            self.assertGreater(result["points"][0]["y"], result["points"][1]["y"])
+            self.assertTrue((Path(out) / "results" / "series_results.tsv").is_file())
 
 
 @unittest.skipUnless((CALC / "INCAR").is_file(), f"no test calculation in {CALC}")

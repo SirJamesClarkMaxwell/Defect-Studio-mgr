@@ -21,6 +21,8 @@ namespace DefectStudio
 
 	// Walks up from the current working directory looking for scripts/python/examples/<fileName>.
 	[[nodiscard]] PythonExampleScript ResolvePythonExampleScript(const char *fileName);
+	// Same walk for scripts/library/<fileName> (the job library; its scripts import their sibling helpers).
+	[[nodiscard]] PythonExampleScript ResolveLibraryScript(const char *fileName);
 
 	// Reads the raw float32 grid a loader script wrote to a temp file (vasp_orbital_grid_load.py,
 	// vasp_density_grid_load.py). Fails when the file is missing or shorter than expectedCount.

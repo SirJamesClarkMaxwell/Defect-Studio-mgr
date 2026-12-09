@@ -1,6 +1,21 @@
 # Handoff - stan pracy (aktualizowany przy każdym pushu)
 
-## 2026-12-09 - 127 serie obliczeń (najnowsze)
+## 2026-12-09 - 128 panel Serie (najnowsze)
+
+Branch `task/128-series-panel` (od `task/127-calculation-series`). Debug + testy zielone (1956, 1951 przechodzi,
+5 pominiętych), pytest serii zielony; Release i GUI NIESPRAWDZONE.
+
+- `scripts/library/series_collect.py`: stan punktu (brak / w toku / ok / niezbieżny / błąd) i wyniki (puntukas
+  VaspOutput), wielkość wykresu wg rodzaju: KPOINTS ΔE/atom względem najgęstszej, EOS E(V) + dopasowania (ase BM/Vinet
+  z V0 i x0; puntukas B0/B0' z E i P przy V0 z x=1), AEXX przerwa, podmiany/SnB E - E_min tego samego składu,
+  superkomórki E_defekt - E_bulk. Zapis `series_results.json` + `.tsv` do `<projekt>/analysis/series/<seria>/`
+  (bez projektu: `<seria>_wyniki` obok), nigdy do folderu serii.
+- Panel `Serie` (Analiza): folder serii, Zbierz / Wczytaj, liczniki stanów, wykres (tolerancja KPOINTS ±meV/atom
+  i „zbieżne od N”, AEXX linia przerwy docelowej i AEXX z interpolacji), parametry dopasowań, tabela punktów.
+- Następne (129): komórki z bulku w panelu Komórka (prymitywna / konwencjonalna) + edytor bazy {pierwiastek,
+  przesunięcie, podsieć P/I/F/C} - patrz plan.
+
+## 2026-12-09 - 127 serie obliczeń
 
 Branch `task/127-calculation-series` (od `task/126-calc-types`). Debug + testy zielone (1953, 1948 przechodzi,
 5 pominiętych), pytest serii/jobów zielony; Release i GUI NIESPRAWDZONE. Plan: `plans/2026-12-09-calculation-series.md`.
@@ -13,7 +28,8 @@ Branch `task/127-calculation-series` (od `task/126-calc-types`). Debug + testy z
 - `run.job` → `run_computations` we wszystkich generatorach (job_*, ccd_inputs, NEB/dyfuzja).
 - Znaczniki `# DefectStudio:` zawsze na początku INCAR (puntukas gubi komentarze - generatory dopisują je od nowa).
 - Nowy typ `aexx_convergence`; `lattice_eos` = punkt pojedynczy (IBRION -1, NSW 0).
-- Następne (128): `series_collect.py` + panel „Serie” (wykresy KPOINTS/EOS/AEXX/energie podmian, TSV).
+- `series_supercell.py` (zlecone w trakcie): superkomórki NxMxK bulku, opcjonalnie wakancja/podmiana w replice
+  najbliżej środka, punkty `<rozmiar>/bulk` + `<rozmiar>/defect`, siatka k / powtórzenia.
 
 ## 2026-12-09 - 126 typy obliczeń w INCAR
 

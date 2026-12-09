@@ -59,6 +59,7 @@
 #include "Presentation/Panels/DisplacementComparisonPanel.hpp"
 #include "Presentation/Panels/GroupTheoryPanel.hpp"
 #include "Presentation/Panels/DiffusionPanel.hpp"
+#include "Presentation/Panels/SeriesPanel.hpp"
 #include "Presentation/Panels/FnvCorrectionPanel.hpp"
 #include "Presentation/Panels/PhononModesPanel.hpp"
 #include "Presentation/Panels/DefectEnergeticsSession.hpp"
@@ -339,6 +340,8 @@ namespace DefectStudio
 			registerPanel<ShakeNBreakPanel>(m_JobSystem, m_EventBus,
 				[this]() { return m_ActiveProject.has_value() ? m_ActiveProjectDirectory : Path{}; },
 				"ShakeNBreak", false);
+			registerPanel<SeriesPanel>(m_JobSystem,
+				[this]() { return m_ActiveProject.has_value() ? m_ActiveProjectDirectory : Path{}; }, "Serie", false);
 			registerPhononViews();
 			registerDefectEnergeticsViews();
 			// Shared model/job-dispatch behind both panels below (band data, caches, in-flight

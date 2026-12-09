@@ -123,27 +123,39 @@ namespace DefectStudio
 		return values;
 	}
 
+	namespace
+	{
+		PythonExampleScript ResolveRepoScript(const Path &relativePath)
+		{
+			// The executable's own checkout first, so a build started from another repo's directory still
+			// runs the scripts it was built with; then the working directory (tests, custom launches).
+			for (const Path &start : {Platform::GetExecutableDirectory(), Path::FromResolved(FileSystem::CurrentPath())})
+			{
+				Path cursor = start;
+				for (int depth = 0; depth < 10 && !cursor.Empty(); ++depth)
+				{
+					const Path candidate = cursor / relativePath;
+					if (FileSystem::Exists(candidate.Native()))
+						return PythonExampleScript{candidate, cursor};
+
+					const Path parent = cursor.parent_path();
+					if (parent.Empty() || parent == cursor)
+						break;
+					cursor = parent;
+				}
+			}
+
+			return PythonExampleScript{relativePath, Path::FromResolved(FileSystem::CurrentPath())};
+		}
+	} // namespace
+
 	PythonExampleScript ResolvePythonExampleScript(const char *fileName)
 	{
-		const Path relativePath = Path("scripts") / "python" / "examples" / fileName;
-		// The executable's own checkout first, so a build started from another repo's directory still
-		// runs the scripts it was built with; then the working directory (tests, custom launches).
-		for (const Path &start : {Platform::GetExecutableDirectory(), Path::FromResolved(FileSystem::CurrentPath())})
-		{
-			Path cursor = start;
-			for (int depth = 0; depth < 10 && !cursor.Empty(); ++depth)
-			{
-				const Path candidate = cursor / relativePath;
-				if (FileSystem::Exists(candidate.Native()))
-					return PythonExampleScript{candidate, cursor};
+		return ResolveRepoScript(Path("scripts") / "python" / "examples" / fileName);
+	}
 
-				const Path parent = cursor.parent_path();
-				if (parent.Empty() || parent == cursor)
-					break;
-				cursor = parent;
-			}
-		}
-
-		return PythonExampleScript{relativePath, Path::FromResolved(FileSystem::CurrentPath())};
+	PythonExampleScript ResolveLibraryScript(const char *fileName)
+	{
+		return ResolveRepoScript(Path("scripts") / "library" / fileName);
 	}
 } // namespace DefectStudio
