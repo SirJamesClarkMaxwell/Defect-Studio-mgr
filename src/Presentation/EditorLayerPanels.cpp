@@ -209,7 +209,7 @@ namespace DefectStudio
 			if (!result)
 				DS_LOG_WARN("Focus Project Tree command registration failed: {}", result.Error().technicalDetails);
 		}
-		m_TextEditorPanelId = registerPanel<TextEditorPanel>("Text Editor", false, m_EventBus);
+		m_TextEditorPanelId = registerPanel<TextEditorPanel>("Text Editor", false, m_EventBus, m_JobSystem);
 		m_VaspInputPanelId = registerPanel<VaspInputPanel>(
 			[this](const Path &file) {
 				if (auto panel = findPanel(m_TextEditorPanelId).lock())

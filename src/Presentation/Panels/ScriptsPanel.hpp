@@ -54,6 +54,7 @@ namespace DefectStudio
 		void pollJob();
 		void startRun(const ScriptManifest &script);
 		void createScript();
+		void customizeScript(const ScriptManifest &script);
 		[[nodiscard]] std::string runBlocker(const ScriptManifest &script) const;
 		[[nodiscard]] Path outputRoot() const;
 		[[nodiscard]] const ScriptManifest *findScript(const std::string &path) const;
@@ -91,6 +92,7 @@ namespace DefectStudio
 		Ref<LibraryScriptJob> m_Job;
 		JobId m_JobId = 0;
 		std::string m_RunningScript;
+		Path m_RunningScriptPath;
 		Path m_RunOutDir;
 		std::optional<ScriptRunResult> m_LastResult;
 		std::string m_LastScript;

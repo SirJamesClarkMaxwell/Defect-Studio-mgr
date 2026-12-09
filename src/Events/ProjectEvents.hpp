@@ -83,6 +83,15 @@ namespace DefectStudio::ProjectEvents
 		Path script;
 	};
 
+	// Queued by the Scripts panel when a library script run ends. EditorLayer hands it to the text
+	// editor, which marks the traceback lines in the script's tab (task 125).
+	struct ScriptRunFinished final : public BusEvent
+	{
+		Path script;
+		std::string standardError;
+		int exitCode = 0;
+	};
+
 	// Queued from ProjectTreePanel's per-node RMB "Show Calculation Summary" (same context menu as
 	// "Set as Bulk Reference"/"Open Defect"). EditorLayer opens a new CalculationSummarySession
 	// chain and shows its summary, convergence and KS views together.

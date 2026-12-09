@@ -146,6 +146,8 @@ namespace DefectStudio
 			*m_EventBus, *this, &EditorLayer::onTextFileOpenRequested, EventPriority::Normal));
 		AddSubscription(subscribeEditorLayer<ProjectEvents::ScriptRunRequested>(
 			*m_EventBus, *this, &EditorLayer::onScriptRunRequested, EventPriority::Normal));
+		AddSubscription(subscribeEditorLayer<ProjectEvents::ScriptRunFinished>(
+			*m_EventBus, *this, &EditorLayer::onScriptRunFinished, EventPriority::Normal));
 		AddSubscription(subscribeEditorLayer<ProjectEvents::CalculationSummaryOpenRequested>(
 			*m_EventBus, *this, &EditorLayer::onCalculationSummaryOpenRequested, EventPriority::Normal));
 		AddSubscription(subscribeEditorLayer<ProjectEvents::EnergeticsFoldersAddRequested>(
@@ -288,6 +290,13 @@ namespace DefectStudio
 				m_PendingPanelFocusTitle = scripts->GetTitle();
 			}
 		}
+	}
+
+	void EditorLayer::onScriptRunFinished(const ProjectEvents::ScriptRunFinished &event)
+	{
+		if (auto panel = findPanel(m_TextEditorPanelId).lock())
+			if (auto *textEditor = dynamic_cast<TextEditorPanel *>(panel.get()))
+				textEditor->ShowRunErrors(event.script, event.standardError);
 	}
 
 	void EditorLayer::onWavecarDropped(const RendererEvents::Viewport::WavecarDropped &event)

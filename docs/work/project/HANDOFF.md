@@ -1,5 +1,25 @@
 # Handoff - stan pracy (aktualizowany przy każdym pushu)
 
+## 2026-12-09 - 125 edytor kodu (najnowsze)
+
+Branch `task/125-code-editor` (od `task/122-vasp-input-editors` e29dd61). Dyskusja z Codexem o wspólnym widżecie
+(`SST/tools/agents/runs/codeedit1/codeedit1-report.md`): wspólne repo `SST-CodeEditor` + historia undo hosta
+(modelrt) - decyzja użytkownika: 125 teraz bezpośrednio na forku ImGuiColorTextEdit, wspólne repo później.
+Build Debug + testy zielone (1949, 1944 przechodzi, 5 pominiętych); Release i GUI NIESPRAWDZONE.
+
+- `TextEditorPanel`: zakładki (jeden plik = jedna zakładka, własne undo), pasek: Zapisz / Zapisz jako… / Znajdź /
+  zamień / Komentarz / Białe znaki / Minimapa / Uruchom (F5); zamknięcie niezapisanej zakładki pyta.
+- Zapis zachowuje BOM i CRLF pliku (`TextFileIO::DetectFormat/ApplyFormat`; fork trzyma tylko LF).
+- PRIME także dla `Zapisz jako…`: nic nowego w folderze z wynikami VASP.
+- `.py` po zapisie: `python_syntax_check.py` (samo `compile()`, bez `__pycache__`) w JobSystem → czerwony znacznik
+  linii + status pod paskiem; po uruchomieniu z panelu Skrypty linie tracebacku (`ScriptRunFinished`) w zakładce
+  skryptu. Parser: `Domain/Scripts/PythonTraceback`.
+- Skrypty: `Dostosuj` (kopia skryptu z repo do biblioteki użytkownika, zastępuje go) i `Folder biblioteki`.
+
+Do kliknięcia: dwa pliki w zakładkach, Ctrl+S, Zapisz jako do folderu z OUTCAR (odmowa), skrypt z błędem składni
+(znacznik + tooltip), skrypt z NameError uruchomiony F5 (znacznik po zakończeniu), `Dostosuj`, minimapa.
+Nie zrobione: zapamiętywanie otwartych zakładek między sesjami, wykrywanie zmiany pliku na dysku.
+
 ## 2026-12-09 - seria 122-124: edytory INCAR/KPOINTS (najnowsze)
 
 Branch `task/122-vasp-input-editors` (od `task/115-...` b479384). Plan:

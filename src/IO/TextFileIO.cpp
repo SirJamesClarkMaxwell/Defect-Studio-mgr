@@ -59,4 +59,28 @@ namespace DefectStudio
 		text.assign(std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>());
 		return true;
 	}
+
+	TextFormat TextFileIO::DetectFormat(std::string_view text)
+	{
+		TextFormat format;
+		format.utf8Bom = text.starts_with("\xEF\xBB\xBF");
+		const std::size_t lineFeed = text.find('\n');
+		format.crlf = lineFeed != std::string_view::npos && lineFeed > 0 && text[lineFeed - 1] == '\r';
+		return format;
+	}
+
+	std::string TextFileIO::ApplyFormat(std::string_view lfText, TextFormat format)
+	{
+		std::string out;
+		out.reserve(lfText.size() + (format.crlf ? lfText.size() / 32 : 0) + 3);
+		if (format.utf8Bom)
+			out += "\xEF\xBB\xBF";
+		for (std::size_t i = 0; i < lfText.size(); ++i)
+		{
+			if (format.crlf && lfText[i] == '\n' && (i == 0 || lfText[i - 1] != '\r'))
+				out += '\r';
+			out += lfText[i];
+		}
+		return out;
+	}
 } // namespace DefectStudio

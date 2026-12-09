@@ -204,6 +204,14 @@ namespace DefectStudio
 			ImGui::EndDisabled();
 			ImGui::EndPopup();
 		}
+		ImGui::SameLine();
+		if (ImGui::Button("Folder biblioteki"))
+		{
+			std::error_code ec;
+			std::filesystem::create_directories(UserLibraryDirectory().Native(), ec);
+			OpenInShell(UserLibraryDirectory());
+		}
+		ImGui::SetItemTooltip("Otwórz bibliotekę użytkownika w Eksploratorze:\n%s", UserLibraryDirectory().String().c_str());
 		ImGui::Separator();
 
 		std::string lowerFilter = m_Filter;
@@ -238,6 +246,14 @@ namespace DefectStudio
 		if (ImGui::SmallButton("Edytuj"))
 			openInEditor(script.path);
 		ImGui::SetItemTooltip("Otwórz skrypt w edytorze (F5 w edytorze wraca tutaj).");
+		if (script.path.parent_path() == RepoLibraryDirectory())
+		{
+			ImGui::SameLine();
+			if (ImGui::SmallButton("Dostosuj"))
+				customizeScript(script);
+			ImGui::SetItemTooltip("Skopiuj skrypt do biblioteki użytkownika i otwórz kopię.\n"
+								  "Kopia o tej samej nazwie zastępuje skrypt dostarczony z aplikacją.");
+		}
 		if (!script.description.empty())
 			ImGui::TextWrapped("%s", script.description.c_str());
 		ImGui::Separator();
@@ -414,6 +430,7 @@ namespace DefectStudio
 		m_Job = CreateRef<LibraryScriptJob>(script.name, script.path, std::move(arguments), script.path.parent_path());
 		m_JobId = jobSystem->Submit(m_Job, JobPriority::Normal);
 		m_RunningScript = script.name;
+		m_RunningScriptPath = script.path;
 		m_RunOutDir = outDir;
 	}
 
@@ -433,6 +450,15 @@ namespace DefectStudio
 		m_LastError.clear();
 		if (!m_LastResult.has_value())
 			m_LastError = snapshot.has_value() && !snapshot->errorMessage.empty() ? snapshot->errorMessage : "Skrypt nie został uruchomiony.";
+		else if (m_EventBus != nullptr)
+		{
+			// The editor marks traceback lines in the script's tab (and clears old ones on success).
+			ProjectEvents::ScriptRunFinished finished;
+			finished.script = m_RunningScriptPath;
+			finished.standardError = m_LastResult->standardError;
+			finished.exitCode = m_LastResult->exitCode;
+			m_EventBus->Queue(finished);
+		}
 		m_Job.reset();
 		m_JobId = 0;
 	}
@@ -488,6 +514,26 @@ namespace DefectStudio
 			m_Message = "Zapis nieudany: " + error;
 			return;
 		}
+		rescan();
+		m_SelectedPath = target.String();
+		openInEditor(target);
+	}
+
+	void ScriptsPanel::customizeScript(const ScriptManifest &script)
+	{
+		const Path target = UserLibraryDirectory() / script.path.filename();
+		std::error_code ec;
+		if (!std::filesystem::exists(target.Native(), ec))
+		{
+			std::filesystem::create_directories(UserLibraryDirectory().Native(), ec);
+			std::filesystem::copy_file(script.path.Native(), target.Native(), ec);
+			if (ec)
+			{
+				m_Message = "Kopia nieudana: " + ec.message();
+				return;
+			}
+		}
+		m_Message.clear();
 		rescan();
 		m_SelectedPath = target.String();
 		openInEditor(target);
