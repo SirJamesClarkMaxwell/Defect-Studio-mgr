@@ -275,7 +275,8 @@ namespace DefectStudio
 		ZoneScopedN("Panel.VaspInputPanel.Render");
 		if (!IsVisible())
 			return;
-		const std::string label = GetTitle() + (incarChanged() || kpointsChanged() ? " *" : "") + "###VaspInputPanel";
+		const bool unsaved = !m_Folder.Empty() && (incarChanged() || kpointsChanged()); // no folder = nothing to save
+		const std::string label = GetTitle() + (unsaved ? " *" : "") + "###VaspInputPanel";
 		bool open = true;
 		if (!ImGui::Begin(label.c_str(), &open))
 		{

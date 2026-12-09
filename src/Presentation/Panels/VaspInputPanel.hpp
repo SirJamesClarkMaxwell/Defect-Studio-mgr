@@ -48,6 +48,7 @@ namespace DefectStudio
 		// The type and its active addons: what the INCAR is checked against.
 		[[nodiscard]] std::vector<const Vasp::IncarCalcType *> activeCalcTypes() const;
 		void drawAddons();
+		void drawFillRequired();
 		void drawIncarTags();
 		void drawAddTag();
 		void drawKpointsTab();

@@ -57,6 +57,7 @@ namespace DefectStudio
 		float m_ToleranceMeV = 1.0f; // KPOINTS: |ΔE/atom| band
 		float m_TargetGap = 6.0f;    // AEXX: target gap line
 		bool m_ShowTarget = false;
+		bool m_LogY = true;          // KPOINTS: log |ΔE/atom| so the converged tail is readable
 		float m_PlotHeight = 300.0f;
 	};
 } // namespace DefectStudio

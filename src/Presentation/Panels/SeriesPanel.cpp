@@ -2,6 +2,7 @@
 
 #include "Presentation/Panels/SeriesPanel.hpp"
 
+#include <cmath>
 #include <format>
 #include <map>
 
@@ -69,6 +70,7 @@ namespace DefectStudio
 			return;
 		pollJob();
 		bool open = true;
+		ImGui::SetNextWindowSize(ImVec2(900.0f, 700.0f), ImGuiCond_FirstUseEver);
 		if (!ImGui::Begin(GetTitle().c_str(), &open))
 		{
 			ImGui::End();
@@ -105,9 +107,12 @@ namespace DefectStudio
 
 	void SeriesPanel::drawFolder()
 	{
-		ImGui::SetNextItemWidth(-260.0f);
-		ImGui::InputTextWithHint("##seriesFolder", "Folder serii (z series.json)", &m_SeriesFolder);
-		ImGui::SameLine();
+		ImGui::SetNextItemWidth(-1.0f);
+		if (ImGui::InputTextWithHint("##seriesFolder", "Folder serii (z series.json)", &m_SeriesFolder,
+				ImGuiInputTextFlags_EnterReturnsTrue))
+			loadResults();
+		ImGui::SetItemTooltip("%s", m_SeriesFolder.empty() ? "Folder zapisany przez generator z kategorii Serie."
+			: m_SeriesFolder.c_str());
 		if (ImGui::Button("Wybierz…##seriesFolder"))
 			if (const auto picked = Platform::PickFolder(Path::FromUtf8(m_SeriesFolder)); picked && picked->has_value())
 			{
@@ -223,6 +228,9 @@ namespace DefectStudio
 			ImGui::Text("Zbieżne od %.0f punktów k", *from);
 		else
 			ImGui::TextDisabled("Brak zbieżności w tolerancji");
+		ImGui::SameLine(0.0f, 20.0f);
+		ImGui::Checkbox("Skala log |ΔE|", &m_LogY);
+		ImGui::SetItemTooltip("Oś y logarytmiczna z |ΔE/atom|; punkt odniesienia (ΔE = 0) jest wtedy pominięty.");
 	}
 
 	void SeriesPanel::drawAexxControls()
@@ -250,17 +258,23 @@ namespace DefectStudio
 			ImGui::TextDisabled("Brak skończonych punktów do wykresu.");
 			return;
 		}
+		const bool logY = m_Results.kind == "kpoints" && m_LogY;
 		std::vector<double> xs, ys;
 		std::vector<const char *> labels;
 		for (const SeriesPoint *point : points)
 		{
+			if (logY && std::abs(*point->y) <= 0.0)
+				continue;
 			xs.push_back(*point->x);
-			ys.push_back(*point->y);
+			ys.push_back(logY ? std::abs(*point->y) : *point->y);
 			labels.push_back(point->name.c_str());
 		}
 		if (!ImPlot::BeginPlot("##seriesPlot", ImVec2(-1.0f, m_PlotHeight)))
 			return;
-		ImPlot::SetupAxes(m_Results.xLabel.c_str(), m_Results.yLabel.c_str(), ImPlotAxisFlags_AutoFit, ImPlotAxisFlags_AutoFit);
+		ImPlot::SetupAxes(m_Results.xLabel.c_str(), logY ? "|ΔE/atom| [meV]" : m_Results.yLabel.c_str(),
+			ImPlotAxisFlags_AutoFit, ImPlotAxisFlags_AutoFit);
+		if (logY)
+			ImPlot::SetupAxisScale(ImAxis_Y1, ImPlotScale_Log10);
 		if (m_Results.categorical)
 			ImPlot::SetupAxisTicks(ImAxis_X1, xs.data(), static_cast<int>(xs.size()), labels.data());
 		for (const SeriesCurve &curve : m_Results.curves)
@@ -286,7 +300,8 @@ namespace DefectStudio
 		if (m_Results.kind == "kpoints")
 		{
 			HorizontalLine("tolerancja", m_ToleranceMeV, ImVec4(0.9f, 0.7f, 0.3f, 1.0f));
-			HorizontalLine("##-tolerancja", -m_ToleranceMeV, ImVec4(0.9f, 0.7f, 0.3f, 1.0f));
+			if (!logY)
+				HorizontalLine("##-tolerancja", -m_ToleranceMeV, ImVec4(0.9f, 0.7f, 0.3f, 1.0f));
 		}
 		if (m_Results.kind == "aexx" && m_ShowTarget)
 			HorizontalLine("przerwa docelowa", m_TargetGap, ImVec4(0.9f, 0.7f, 0.3f, 1.0f));

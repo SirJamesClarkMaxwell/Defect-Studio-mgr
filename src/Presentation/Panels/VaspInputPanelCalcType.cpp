@@ -83,7 +83,6 @@ namespace DefectStudio
 		ImGui::SetItemTooltip("Zapisywany w INCAR jako komentarz \"# DefectStudio: typ = …\" (VASP go pomija).\n"
 							  "Typ sprawdza wymagane tagi. Typy: install/app/data/vasp/calc_types.yaml.");
 
-		drawAddons();
 		if (!marker)
 		{
 			if (const Vasp::IncarCalcType *guess = Vasp::GuessCalcType(m_Incar, m_CalcTypes))
@@ -98,6 +97,15 @@ namespace DefectStudio
 				}
 			}
 		}
+		drawFillRequired();
+		// Addons on their own line: type name + guess + addons overflowed a half-screen panel (GUI check 2026-12-09).
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextUnformatted("Dodatki:");
+		drawAddons();
+	}
+
+	void VaspInputPanel::drawFillRequired()
+	{
 		const std::vector<const Vasp::IncarCalcType *> active = activeCalcTypes();
 		if (active.empty())
 			return;
