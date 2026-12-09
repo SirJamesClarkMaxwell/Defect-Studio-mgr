@@ -1,0 +1,134 @@
+# INCAR tag database for the "Wejście VASP" editor (validation, widgets, descriptions).
+# Extend or override in install/users/default/vasp/incar_tags.yaml (same format; a tag there replaces this one).
+# type: string | bool | int | float | int_array | float_array. allowed: values compared case-insensitively.
+# Defaults follow the VASP wiki (vasp.at/wiki); expressions are informative only.
+tags:
+  # --- Ogólne -------------------------------------------------------------------------------------------------
+  SYSTEM: {type: string, category: Ogólne, default: "unknown system", description: "Nazwa obliczenia, tylko do opisu."}
+  PREC: {type: string, category: Ogólne, default: "Normal", allowed: [Low, Medium, High, Normal, Single, SingleN, Accurate], description: "Dokładność: domyślny ENCUT i siatki FFT. Accurate do fononów i sił."}
+  ISTART: {type: int, category: Ogólne, default: "1 jeśli jest WAVECAR, inaczej 0", allowed: [0, 1, 2, 3], description: "Start funkcji falowych: 0 od zera, 1 z WAVECAR (zmienna komórka), 2 z WAVECAR (stała baza)."}
+  ICHARG: {type: int, category: Ogólne, default: "2 (0 jeśli ISTART≠0)", allowed: [0, 1, 2, 4, 10, 11, 12], description: "Start gęstości: 1 z CHGCAR, 2 superpozycja atomów, 11 nie-SCF z CHGCAR (pasma, DOS)."}
+  ENCUT: {type: float, category: Ogólne, default: "max(ENMAX) z POTCAR", unit: eV, description: "Energia odcięcia bazy fal płaskich. Przy relaksacji komórki ~1.3×ENMAX."}
+  ENAUG: {type: float, category: Ogólne, default: "max(EAUG) z POTCAR", unit: eV, description: "Odcięcie dla gęstości augmentacyjnej."}
+  LREAL: {type: string, category: Ogólne, default: ".FALSE.", allowed: [.FALSE., F, FALSE, .TRUE., T, TRUE, Auto, A, On, O], description: "Projekcja w przestrzeni rzeczywistej. Auto dla dużych superkomórek (>~50 atomów)."}
+  NBANDS: {type: int, category: Ogólne, default: "max(NELECT/2 + NIONS/2, 0.6·NELECT)", description: "Liczba pasm. Więcej pasm do DOS, optyki i obsadzeń wzbudzonych."}
+  NELECT: {type: float, category: Ogólne, default: "suma ZVAL z POTCAR", description: "Liczba elektronów. Defekt w stanie ładunkowym q: NELECT = neutralne − q."}
+  ADDGRID: {type: bool, category: Ogólne, default: ".FALSE.", description: "Dodatkowa gęsta siatka dla augmentacji; czasem wygładza siły (fonony)."}
+  NWRITE: {type: int, category: Wyjście, default: "2", allowed: [0, 1, 2, 3, 4], description: "Ilość informacji w OUTCAR."}
+
+  # --- Elektrony (SCF) ----------------------------------------------------------------------------------------
+  ALGO: {type: string, category: Elektrony, default: "Normal", allowed: [Normal, N, VeryFast, V, Fast, F, Conjugate, C, All, A, Damped, D, Subrot, Eigenval, E, Exact, None, Nothing, CHI, G0W0, GW0, GW, scGW0, scGW, EVGW0, ACFDT, RPA, BSE, TIMEEV], description: "Algorytm minimalizacji elektronowej. Hybrydy: All, Damped lub Normal."}
+  NELM: {type: int, category: Elektrony, default: "60", description: "Maksymalna liczba kroków SCF."}
+  NELMIN: {type: int, category: Elektrony, default: "2", description: "Minimalna liczba kroków SCF (przy relaksacji często 4-8)."}
+  NELMDL: {type: int, category: Elektrony, default: "-5 (ISTART=0), 0 inaczej", description: "Kroki bez aktualizacji gęstości na starcie."}
+  EDIFF: {type: float, category: Elektrony, default: "1E-4", unit: eV, description: "Kryterium zbieżności SCF. Fonony/FNV: 1E-6 do 1E-8."}
+  ISYM: {type: int, category: Elektrony, default: "1 (USPP), 2 (PAW), 3 (hybrydy)", allowed: [-1, 0, 1, 2, 3], description: "Symetria: 0 wyłączona, -1 także bez symetrii odwrócenia czasu."}
+  SYMPREC: {type: float, category: Elektrony, default: "1E-5", description: "Tolerancja wykrywania symetrii."}
+  LASPH: {type: bool, category: Elektrony, default: ".FALSE.", description: "Niesferyczne poprawki gradientowe w sferach PAW. Zalecane dla GGA/meta-GGA i hybryd z d/f."}
+  GGA: {type: string, category: Elektrony, default: "z POTCAR", allowed: [PE, PS, 91, RP, AM, B3, B5, BF, OR, BO, MK, ML, RE, CA, PZ, LDA], description: "Funkcjonał GGA: PE = PBE, PS = PBEsol."}
+  METAGGA: {type: string, category: Elektrony, default: "brak", allowed: [SCAN, RSCAN, R2SCAN, TPSS, RTPSS, M06L, MBJ, LBMJ, MS0, MS1, MS2], description: "Funkcjonał meta-GGA."}
+  AMIX: {type: float, category: Elektrony, default: "0.4", description: "Waga mieszania Broydena gęstości."}
+  BMIX: {type: float, category: Elektrony, default: "1.0", description: "Parametr odcięcia mieszania."}
+  AMIX_MAG: {type: float, category: Elektrony, default: "1.6", description: "Waga mieszania gęstości magnetyzacji."}
+  BMIX_MAG: {type: float, category: Elektrony, default: "1.0", description: "Odcięcie mieszania magnetyzacji."}
+  IMIX: {type: int, category: Elektrony, default: "4", allowed: [0, 1, 2, 4], description: "Typ mieszania gęstości (4 = Broyden)."}
+
+  # --- Obsadzenia ---------------------------------------------------------------------------------------------
+  ISMEAR: {type: int, category: Obsadzenia, default: "1", allowed: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4], description: "Rozmycie: 0 Gauss (półprzewodniki), -5 tetraedry (DOS, nie do relaksacji), -2 obsadzenia z FERWE/FERDO."}
+  SIGMA: {type: float, category: Obsadzenia, default: "0.2", unit: eV, description: "Szerokość rozmycia. Izolatory z ISMEAR=0: 0.01-0.05."}
+  FERWE: {type: float_array, category: Obsadzenia, default: "brak", description: "Obsadzenia pasm spin-up dla ISMEAR=-2 (np. 1022*1.0 1*0.0 ...). Stany wzbudzone, ΔSCF."}
+  FERDO: {type: float_array, category: Obsadzenia, default: "brak", description: "Obsadzenia pasm spin-down dla ISMEAR=-2."}
+  NUPDOWN: {type: float, category: Obsadzenia, default: "-1 (nie ustalone)", description: "Różnica liczby elektronów up − down (ustalony moment magnetyczny)."}
+  EFERMI: {type: string, category: Obsadzenia, default: "LEGACY", description: "Położenie poziomu Fermiego: LEGACY lub MIDGAP (VASP 6.4+)."}
+
+  # --- Spin -----------------------------------------------------------------------------------------------------
+  ISPIN: {type: int, category: Spin, default: "1", allowed: [1, 2], description: "2 = obliczenie spinowo spolaryzowane."}
+  MAGMOM: {type: float_array, category: Spin, default: "NIONS*1.0", unit: μB, description: "Początkowe momenty magnetyczne, jedna wartość na atom (3 na atom dla niekolinearnego)."}
+  LNONCOLLINEAR: {type: bool, category: Spin, default: ".FALSE.", description: "Magnetyzm niekolinearny."}
+  LSORBIT: {type: bool, category: Spin, default: ".FALSE.", description: "Sprzężenie spin-orbita (wymaga wersji ncl)."}
+  SAXIS: {type: float_array, category: Spin, default: "0 0 1", description: "Oś kwantyzacji spinu."}
+
+  # --- Relaksacja -----------------------------------------------------------------------------------------------
+  NSW: {type: int, category: Relaksacja, default: "0", description: "Maksymalna liczba kroków jonowych."}
+  IBRION: {type: int, category: Relaksacja, default: "-1 (NSW≤1), 0 inaczej", allowed: [-1, 0, 1, 2, 3, 5, 6, 7, 8, 11, 12, 40, 44], description: "Ruch jonów: 2 CG, 1 RMM-DIIS, 3 damped MD, 5/6 fonony różnicami skończonymi, 7/8 DFPT, 0 MD."}
+  ISIF: {type: int, category: Relaksacja, default: "2 (0 dla MD)", allowed: [0, 1, 2, 3, 4, 5, 6, 7, 8], description: "Co relaksować: 2 pozycje, 3 pozycje+komórka+objętość, 4 pozycje+kształt, 7 tylko objętość."}
+  EDIFFG: {type: float, category: Relaksacja, default: "EDIFF×10", unit: "eV lub eV/Å", description: "Kryterium jonowe: ujemne = siły (eV/Å), np. -0.01."}
+  POTIM: {type: float, category: Relaksacja, default: "0.5 (IBRION=1,2,3); 0.015 (5,6)", description: "Krok jonowy / krok MD (fs) / wychylenie w fononach (Å)."}
+  NFREE: {type: int, category: Relaksacja, default: "zależnie od IBRION", description: "Liczba kroków historii (IBRION=1) lub wychyleń na kierunek (IBRION=5,6: 2 lub 4)."}
+  ISTOP: {type: int, category: Relaksacja, default: "0", description: "Zatrzymanie po bieżącym kroku (używane z pliku STOPCAR)."}
+
+  # --- Wyjście --------------------------------------------------------------------------------------------------
+  LWAVE: {type: bool, category: Wyjście, default: ".TRUE.", description: "Zapis WAVECAR. Wyłącz w dużych relaksacjach, jeśli niepotrzebny."}
+  LCHARG: {type: bool, category: Wyjście, default: ".TRUE.", description: "Zapis CHGCAR i CHG."}
+  LVTOT: {type: bool, category: Wyjście, default: ".FALSE.", description: "Zapis LOCPOT: pełny potencjał lokalny (z XC)."}
+  LVHAR: {type: bool, category: Wyjście, default: ".FALSE.", description: "Zapis LOCPOT: tylko potencjał elektrostatyczny (Hartree + jony). To do poprawki FNV."}
+  LELF: {type: bool, category: Wyjście, default: ".FALSE.", description: "Zapis ELFCAR (funkcja lokalizacji elektronów)."}
+  LORBIT: {type: int, category: Wyjście, default: "brak", allowed: [0, 1, 2, 5, 10, 11, 12, 13, 14], description: "Rzutowany DOS i PROCAR: 11 lm-rozłożony (promienie z POTCAR), 10 bez lm."}
+  NEDOS: {type: int, category: Wyjście, default: "301", description: "Liczba punktów siatki energii DOS. Do DOS ~2000-3000."}
+  EMIN: {type: float, category: Wyjście, default: "najniższe pasmo − ε", unit: eV, description: "Dolna granica DOS."}
+  EMAX: {type: float, category: Wyjście, default: "najwyższe pasmo + ε", unit: eV, description: "Górna granica DOS."}
+  RWIGS: {type: float_array, category: Wyjście, default: "z POTCAR", unit: Å, description: "Promienie Wignera-Seitza na gatunek dla rzutowań."}
+  LPARD: {type: bool, category: Wyjście, default: ".FALSE.", description: "Gęstość cząstkowa (PARCHG) z wybranych pasm/k-punktów."}
+  IBAND: {type: int_array, category: Wyjście, default: "brak", description: "Pasma do PARCHG (z LPARD)."}
+  EINT: {type: float_array, category: Wyjście, default: "brak", unit: eV, description: "Zakres energii do PARCHG (z LPARD)."}
+  NBMOD: {type: int, category: Wyjście, default: "-1", description: "Tryb PARCHG: -3 zakres EINT względem E_F, -2 zakres EINT."}
+  KPUSE: {type: int_array, category: Wyjście, default: "wszystkie", description: "K-punkty do PARCHG."}
+  LSEPB: {type: bool, category: Wyjście, default: ".FALSE.", description: "PARCHG osobno dla każdego pasma."}
+  LSEPK: {type: bool, category: Wyjście, default: ".FALSE.", description: "PARCHG osobno dla każdego k-punktu."}
+  LOPTICS: {type: bool, category: Wyjście, default: ".FALSE.", description: "Zależna od częstości funkcja dielektryczna (więcej NBANDS, gęste k)."}
+  LEPSILON: {type: bool, category: Wyjście, default: ".FALSE.", description: "Statyczny tensor dielektryczny i ładunki Borna (DFPT). Daje ε do FNV."}
+  LRPA: {type: bool, category: Wyjście, default: ".FALSE.", description: "Z LEPSILON: pola lokalne tylko Hartree (RPA)."}
+  LCALCEPS: {type: bool, category: Wyjście, default: ".FALSE.", description: "Tensor dielektryczny z polem skończonym (działa z hybrydami)."}
+  LAECHG: {type: bool, category: Wyjście, default: ".FALSE.", description: "Zapis gęstości all-electron (AECCAR0/1/2) do analizy Badera."}
+
+  # --- Hybrydowe --------------------------------------------------------------------------------------------------
+  LHFCALC: {type: bool, category: Hybrydowe, default: ".FALSE.", description: "Włącza funkcjonał hybrydowy / Hartree-Fock."}
+  HFSCREEN: {type: float, category: Hybrydowe, default: "0 (PBE0)", unit: "Å⁻¹", description: "Parametr ekranowania: 0.2 = HSE06, 0.3 = HSE03."}
+  AEXX: {type: float, category: Hybrydowe, default: "0.25 (z LHFCALC)", description: "Udział wymiany dokładnej. hBN/diament często 0.25-0.32 dostrojone do przerwy."}
+  AGGAX: {type: float, category: Hybrydowe, default: "1 − AEXX", description: "Udział wymiany GGA."}
+  AGGAC: {type: float, category: Hybrydowe, default: "1.0", description: "Udział korelacji GGA."}
+  ALDAC: {type: float, category: Hybrydowe, default: "1.0", description: "Udział korelacji LDA."}
+  PRECFOCK: {type: string, category: Hybrydowe, default: "Normal", allowed: [Low, Medium, Fast, Normal, Accurate], description: "Siatka FFT dla operatora Focka. Fast przyspiesza relaksacje HSE."}
+  NKRED: {type: int, category: Hybrydowe, default: "1", description: "Redukcja siatki k dla operatora Focka (NKREDX/Y/Z per kierunek)."}
+  NKREDX: {type: int, category: Hybrydowe, default: "1", description: "Redukcja siatki k Focka wzdłuż b1."}
+  NKREDY: {type: int, category: Hybrydowe, default: "1", description: "Redukcja siatki k Focka wzdłuż b2."}
+  NKREDZ: {type: int, category: Hybrydowe, default: "1", description: "Redukcja siatki k Focka wzdłuż b3."}
+  TIME: {type: float, category: Hybrydowe, default: "0.4", description: "Krok czasowy dla ALGO=Damped."}
+
+  # --- DFT+U --------------------------------------------------------------------------------------------------------
+  LDAU: {type: bool, category: DFT+U, default: ".FALSE.", description: "Włącza DFT+U."}
+  LDAUTYPE: {type: int, category: DFT+U, default: "2", allowed: [1, 2, 3, 4], description: "Wariant: 2 = Dudarev (liczy się U−J)."}
+  LDAUL: {type: int_array, category: DFT+U, default: "-1 na gatunek", description: "Moment orbitalny na gatunek: -1 bez U, 1 p, 2 d, 3 f."}
+  LDAUU: {type: float_array, category: DFT+U, default: "0 na gatunek", unit: eV, description: "U na gatunek."}
+  LDAUJ: {type: float_array, category: DFT+U, default: "0 na gatunek", unit: eV, description: "J na gatunek."}
+  LMAXMIX: {type: int, category: DFT+U, default: "2", allowed: [2, 4, 6], description: "Maks. l w mieszaniu gęstości PAW: 4 dla d, 6 dla f (DFT+U, CHGCAR restart)."}
+
+  # --- Dipol i ładunek ---------------------------------------------------------------------------------------------
+  LDIPOL: {type: bool, category: Dipol, default: ".FALSE.", description: "Poprawka dipolowa potencjału (płyty, warstwy)."}
+  IDIPOL: {type: int, category: Dipol, default: "brak", allowed: [1, 2, 3, 4], description: "Kierunek poprawki dipolowej: 1-3 wzdłuż osi, 4 wszystkie."}
+  DIPOL: {type: float_array, category: Dipol, default: "środek komórki", description: "Środek dipola (współrzędne ułamkowe)."}
+  EFIELD: {type: float, category: Dipol, default: "0", unit: eV/Å, description: "Zewnętrzne pole elektryczne (z IDIPOL)."}
+
+  # --- vdW ------------------------------------------------------------------------------------------------------------
+  IVDW: {type: int, category: vdW, default: "0", allowed: [0, 1, 10, 11, 12, 13, 2, 20, 21, 202, 4], description: "Poprawka van der Waalsa: 11 D3(zero), 12 D3(BJ), 2 TS. Warstwy hBN: 11 lub 12."}
+  LUSE_VDW: {type: bool, category: vdW, default: ".FALSE.", description: "Nielokalny funkcjonał vdW-DF."}
+
+  # --- Fonony i MD --------------------------------------------------------------------------------------------------
+  TEBEG: {type: float, category: MD, default: "0", unit: K, description: "Temperatura początkowa MD."}
+  TEEND: {type: float, category: MD, default: "TEBEG", unit: K, description: "Temperatura końcowa MD."}
+  SMASS: {type: float, category: MD, default: "-3", description: "Termostat Nosé: -3 NVE, -1 skalowanie prędkości, ≥0 masa Nosé."}
+  MDALGO: {type: int, category: MD, default: "0", allowed: [0, 1, 2, 3, 4, 5, 11, 21, 13], description: "Algorytm MD / termostat (Andersen, Nosé-Hoover, Langevin...)."}
+
+  # --- NEB (VTST) -----------------------------------------------------------------------------------------------------
+  IMAGES: {type: int, category: NEB, default: "0", description: "Liczba obrazów pośrednich NEB (foldery 01..N)."}
+  SPRING: {type: float, category: NEB, default: "-5", unit: eV/Å², description: "Stała sprężyny NEB (ujemna = NEB z rzutowaniem)."}
+  LCLIMB: {type: bool, category: NEB, default: ".TRUE. (VTST)", description: "Climbing image NEB (VTST)."}
+  ICHAIN: {type: int, category: NEB, default: "0", allowed: [0, 1, 2, 3], description: "Metoda łańcuchowa VTST: 0 NEB, 2 dimer."}
+  IOPT: {type: int, category: NEB, default: "0", allowed: [0, 1, 2, 3, 4, 7], description: "Optymalizator VTST: 1 LBFGS, 3 QM, 7 FIRE (z IBRION=3, POTIM=0)."}
+
+  # --- Równoległość ---------------------------------------------------------------------------------------------------
+  NCORE: {type: int, category: Równoległość, default: "1", description: "Rdzenie na pasmo. Zwykle sqrt(rdzenie na węzeł) lub 4-8."}
+  NPAR: {type: int, category: Równoległość, default: "liczba rdzeni", description: "Grupy pasm (alternatywa dla NCORE; nie używać obu)."}
+  KPAR: {type: int, category: Równoległość, default: "1", description: "Grupy k-punktów. Dzielnik liczby k-punktów i rdzeni."}
+  NSIM: {type: int, category: Równoległość, default: "4", description: "Pasma optymalizowane jednocześnie w RMM-DIIS."}
+  LPLANE: {type: bool, category: Równoległość, default: ".TRUE.", description: "Dystrybucja danych FFT płaszczyznami."}
