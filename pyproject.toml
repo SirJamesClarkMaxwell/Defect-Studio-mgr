@@ -39,6 +39,9 @@ scientific-extended = [
     "mp-api>=0.45",
     "h5py>=3.11",
     "networkx>=3.3",
+    "pydefect>=0.10",
+    "vise>=0.9",
+    "hiphive>=1.5",
 ]
 docs = [
     "mkdocs>=1.6",
