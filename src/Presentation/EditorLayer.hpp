@@ -53,7 +53,7 @@ namespace DefectStudio
 	struct ApplicationConfig;
 
 	// One open renderer window's full state, as persisted to/restored from
-	// install/users/default/config/project_windows.txt (see EditorLayer::saveProjectWindowState /
+	// <project>/project_windows.txt, else install/users/default/config/ (see EditorLayer::saveProjectWindowState /
 	// loadAndQueueProjectWindowRestores). Keyed by source file at rest (that's the one thing that
 	// survives a restart - windowId is deterministic but only knowable once the hash formula is
 	// applied, see RendererStartupBootstrap::GenerateRendererWindowId).

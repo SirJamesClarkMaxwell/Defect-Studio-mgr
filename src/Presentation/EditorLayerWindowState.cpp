@@ -77,8 +77,12 @@
 
 namespace DefectStudio
 {
-	[[nodiscard]] Path ProjectWindowsStatePath()
+	// Open structure tabs belong to the project: <project>/project_windows.txt. Without a project, or for a
+	// project that has none yet, the shared install/users/default/config file.
+	[[nodiscard]] Path ProjectWindowsStatePath(const Path &projectDirectory = {})
 	{
+		if (!projectDirectory.Empty())
+			return Path::FromResolved(projectDirectory.Native() / "project_windows.txt");
 		return Path::FromResolved(
 			FileSystem::CurrentPath() / "install" / "users" / "default" / "config" / "project_windows.txt");
 	}
@@ -328,7 +332,7 @@ namespace DefectStudio
 		}
 
 		std::string error;
-		if (!TextFileIO::Save(ProjectWindowsStatePath(), stream.str(), error))
+		if (!TextFileIO::Save(ProjectWindowsStatePath(m_ActiveProjectDirectory), stream.str(), error))
 			DS_LOG_WARN("EditorLayer: failed to persist project window state: {}", error);
 	}
 
@@ -336,7 +340,9 @@ namespace DefectStudio
 	{
 		std::string text;
 		std::string error;
-		if (!TextFileIO::Load(ProjectWindowsStatePath(), text, error))
+		const Path projectState = ProjectWindowsStatePath(m_ActiveProjectDirectory);
+		const Path statePath = FileSystem::Exists(projectState.Native()) ? projectState : ProjectWindowsStatePath();
+		if (!TextFileIO::Load(statePath, text, error))
 			return;
 
 		for (PersistedWindowRecord &record : ParseProjectWindowsState(text))
