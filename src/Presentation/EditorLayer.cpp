@@ -211,6 +211,13 @@ namespace DefectStudio
 		ZoneScopedN("Panel.EditorLayer.OnImGuiRender");
 		initializePanelsIfNeeded();
 		pollPendingWindowRestores();
+		// Orbital jobs of every window are collected here, not only while the Electronic Structure panel
+		// shows the focused one: tabs restored at startup would otherwise never get their isosurfaces.
+		if (m_ElectronicStructureSession != nullptr)
+			if (auto rendererLayer = m_RendererLayer.lock())
+				for (RendererWindowState &windowState : rendererLayer->GetWindows())
+					if (m_ElectronicStructureSession->FindWindowState(windowState.windowId) != nullptr)
+						m_ElectronicStructureSession->Update(windowState);
 		renderMainMenuBar();
 		renderCommandPalettePopup();
 		if (m_SceneDensityLoader != nullptr)
