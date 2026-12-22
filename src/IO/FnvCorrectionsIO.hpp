@@ -24,6 +24,7 @@ namespace DefectStudio
 		Path bulkLocpot;
 		int charge = 0;
 		double dielectric = 5.7;
+		glm::dvec3 dielectricDiagonal = glm::dvec3(0.0); // all > 0 = tensor (FnvCorrection.hpp)
 		std::string dielectricSource;
 		glm::dvec3 centreFractional = glm::dvec3(0.0);
 		double energyCutoff = 0.0; // eV, 0 = from INCAR

@@ -53,7 +53,7 @@ namespace DefectStudio
 		}
 		const auto &entry = m_Saved->corrections[m_Saved->active];
 		m_Request = {entry.defectLocpot, entry.bulkLocpot, entry.charge, entry.dielectric,
-			entry.centreFractional, entry.energyCutoff};
+			entry.dielectricDiagonal, entry.centreFractional, entry.energyCutoff};
 		std::snprintf(m_DielectricSource.data(), m_DielectricSource.size(), "%s", entry.dielectricSource.c_str());
 		m_Convention = entry.convention;
 		m_UseAxis = entry.useAxis;
@@ -69,6 +69,7 @@ namespace DefectStudio
 		entry.bulkLocpot = m_Request.bulkLocpot;
 		entry.charge = m_Request.charge;
 		entry.dielectric = m_Request.dielectric;
+		entry.dielectricDiagonal = m_Request.dielectricDiagonal;
 		entry.dielectricSource = m_DielectricSource.data();
 		entry.centreFractional = m_Request.centreFractional;
 		entry.energyCutoff = m_Request.energyCutoff;

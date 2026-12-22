@@ -11,6 +11,7 @@ case.json (paths relative to the file):
    "center": [0.46124, 0.559967, 0.461206], "vdef": "LOCPOT_1-", "vref": "LOCPOT-bulk",
    "sxdefectalign": "../../bin/sxdefectalign", "C": null}
 
+`eps` may be a list [xx, yy, zz]: passed as `--tensor xx,yy,zz` (anisotropic, e.g. hBN).
 `q` is the VASP charge state; sxdefectalign takes the excess-electron count, so --charge = -q.
 `C` set -> use it in pass 2 instead of the proposal (manual plateau, as in the thesis).
 sxdefectalign is a Linux binary: it runs through `wsl.exe -d Ubuntu`.
@@ -133,7 +134,9 @@ def sxdefectalign(case, case_dir, workdir, C):
     workdir.mkdir(parents=True, exist_ok=True)
     args = [to_wsl(case_dir / case["sxdefectalign"]),
             "--ecut", str(case["ecut_ry"]), "--charge", str(-case["q"]),
-            "--eps", str(case["eps"]), "--center", ",".join(map(str, case["center"])),
+            *(["--tensor", ",".join(map(str, case["eps"]))] if isinstance(case["eps"], list)
+              else ["--eps", str(case["eps"])]),  # list = diagonal tensor xx,yy,zz
+            "--center", ",".join(map(str, case["center"])),
             "--relative", "--vdef", to_wsl(case_dir / case["vdef"]),
             "--vref", to_wsl(case_dir / case["vref"]), "--vasp"]
     if C is not None:

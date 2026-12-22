@@ -22,6 +22,7 @@ namespace DefectStudio
 		Path bulkLocpot;
 		int charge = 0;                 // VASP charge state q (not sxdefectalign's --charge)
 		double dielectric = 1.0;
+		glm::dvec3 dielectricDiagonal = glm::dvec3(0.0); // all > 0 = tensor, `dielectric` ignored
 		glm::dvec3 centreFractional = glm::dvec3(0.0);
 		// eV. 0 = ENCUT from the INCAR next to the defect LOCPOT, and 520 eV when there is none.
 		double energyCutoff = 0.0;

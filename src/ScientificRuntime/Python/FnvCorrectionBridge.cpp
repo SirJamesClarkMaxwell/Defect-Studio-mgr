@@ -28,7 +28,10 @@ namespace DefectStudio
 
 	Result<FnvProfiles> FnvCorrectionBridge::ComputeProfiles(const FnvProfileRequest &request) const
 	{
-		if (request.charge == 0 || !std::isfinite(request.dielectric) || request.dielectric <= 0.0 ||
+		const bool tensor = request.dielectricDiagonal.x > 0.0 && request.dielectricDiagonal.y > 0.0 &&
+			request.dielectricDiagonal.z > 0.0 && std::isfinite(request.dielectricDiagonal.x) &&
+			std::isfinite(request.dielectricDiagonal.y) && std::isfinite(request.dielectricDiagonal.z);
+		if (request.charge == 0 || (!tensor && (!std::isfinite(request.dielectric) || request.dielectric <= 0.0)) ||
 			!std::isfinite(request.centreFractional.x) || !std::isfinite(request.centreFractional.y) ||
 			!std::isfinite(request.centreFractional.z) || !std::isfinite(request.energyCutoff))
 		{
@@ -54,7 +57,9 @@ namespace DefectStudio
 		options.workingDirectory = script.workingDirectory;
 		options.arguments = {
 			request.defectLocpot.Utf8(), request.bulkLocpot.Utf8(), std::format("{:.10g}", static_cast<double>(request.charge)),
-			std::format("{:.10g}", request.dielectric),
+			tensor ? std::format("{:.10g},{:.10g},{:.10g}", request.dielectricDiagonal.x, request.dielectricDiagonal.y,
+						 request.dielectricDiagonal.z)
+				   : std::format("{:.10g}", request.dielectric),
 			std::format("{:.10g},{:.10g},{:.10g}", request.centreFractional.x, request.centreFractional.y, request.centreFractional.z),
 			std::format("{:.10g}", request.energyCutoff)};
 		Result<ScriptRunResult> runResult = m_ScriptRunner.RunFile(options);
@@ -78,6 +83,11 @@ namespace DefectStudio
 			FnvProfiles profiles;
 			profiles.charge = request.charge;
 			profiles.dielectric = request.dielectric;
+			if (tensor)
+			{
+				profiles.dielectricDiagonal = request.dielectricDiagonal;
+				profiles.dielectric = ReadFiniteDouble(payload.at("dielectricEffective"));
+			}
 			profiles.centreFractional = request.centreFractional;
 			profiles.energyCutoff = ReadFiniteDouble(payload.at("energyCutoff"));
 			profiles.latticeEnergy = ReadFiniteDouble(payload.at("electrostatic"));

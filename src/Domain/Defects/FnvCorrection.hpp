@@ -32,6 +32,22 @@ namespace DefectStudio
 		Pymatgen,
 	};
 
+	// task/131: an anisotropic medium (hBN: in-plane 6.93, out-of-plane 3.76) as a diagonal
+	// Cartesian tensor (xx, yy, zz). All three zero = isotropic, the scalar `dielectric` alone.
+	// With a tensor, Python uses its own numpy model (V(G) = 4 pi q rho(G) / (G.eps.G)), and
+	// `FnvProfiles::dielectric` holds the spherical harmonic average 1 / <1 / (g.eps.g)>, the
+	// number sxdefectalign prints. sxdefectalign --tensor divides the G = 0 term by that average,
+	// i.e. it uses the pymatgen convention: FnvModelPotential then shifts nothing.
+	inline constexpr const char *kDielectricTensorTooltip =
+		"0, 0, 0 = ośrodek izotropowy (liczy się samo ε). Trzy wartości > 0 = tensor diagonalny w osiach x, y, z\n"
+		"(hBN bulk, Laturia 2018, statyczne: 6.93, 6.93, 3.76) - jak sxdefectalign --tensor.";
+
+	[[nodiscard]] inline bool IsAnisotropicDielectric(const glm::dvec3 &diagonal)
+	{
+		return diagonal.x > 0.0 && diagonal.y > 0.0 && diagonal.z > 0.0 &&
+			!(diagonal.x == diagonal.y && diagonal.y == diagonal.z);
+	}
+
 	struct FnvAxisProfile
 	{
 		double length = 0.0;            // |lattice vector|, A
@@ -43,7 +59,8 @@ namespace DefectStudio
 	struct FnvProfiles
 	{
 		int charge = 0;
-		double dielectric = 1.0;
+		double dielectric = 1.0;        // the scalar, or the tensor's spherical harmonic average
+		glm::dvec3 dielectricDiagonal = glm::dvec3(0.0); // see IsAnisotropicDielectric
 		glm::dvec3 centreFractional = glm::dvec3(0.0);
 		double energyCutoff = 0.0;      // eV, the model's plane-wave cutoff
 		double latticeEnergy = 0.0;     // E_lat, eV

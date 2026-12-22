@@ -129,6 +129,21 @@ namespace DefectStudio::Tests
 			EXPECT_NEAR(sx[i] - pymatgen[i], 4.7 * -0.00078, 1e-12);
 	}
 
+	TEST(FnvCorrectionTests, WithADielectricTensorBothConventionsAreThePymatgenOne)
+	{
+		// sxdefectalign --tensor divides the G = 0 term by the spherical average (checked on GeN q-1
+		// with 6.93, 6.93, 3.76: V average -0.000779 eV, the pymatgen value) - no shift.
+		FnvProfiles profiles;
+		profiles.dielectric = 5.69967;
+		profiles.dielectricDiagonal = glm::dvec3(6.93, 6.93, 3.76);
+		profiles.modelPotentialMean = -0.00078;
+		profiles.axes[0] = SyntheticAxis(0.0);
+		EXPECT_EQ(FnvModelPotential(profiles, 0, FnvModelConvention::Sxdefectalign), profiles.axes[0].modelPotential);
+		EXPECT_TRUE(IsAnisotropicDielectric(profiles.dielectricDiagonal));
+		EXPECT_FALSE(IsAnisotropicDielectric(glm::dvec3(5.7)));
+		EXPECT_FALSE(IsAnisotropicDielectric(glm::dvec3(0.0)));
+	}
+
 	TEST(FnvCorrectionTests, AFlatResidualIsFoundAndItsOffsetIsTheAlignment)
 	{
 		const FnvAxisProfile axis = SyntheticAxis(0.03);

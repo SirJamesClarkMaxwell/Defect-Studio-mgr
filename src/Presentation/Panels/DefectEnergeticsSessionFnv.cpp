@@ -48,6 +48,7 @@ namespace DefectStudio
 			task.entry.bulkLocpot = bulkLocpot;
 			task.entry.charge = row.charge;
 			task.entry.dielectric = m_File->dielectric;
+			task.entry.dielectricDiagonal = m_File->dielectricDiagonal;
 			task.entry.dielectricSource = m_File->dielectricSource;
 			task.entry.centreFractional = centre->fractional;
 			task.entry.convention = FnvModelConvention::Sxdefectalign;
@@ -76,6 +77,7 @@ namespace DefectStudio
 		request.bulkLocpot = m_FnvRunning->entry.bulkLocpot;
 		request.charge = m_FnvRunning->entry.charge;
 		request.dielectric = m_FnvRunning->entry.dielectric;
+		request.dielectricDiagonal = m_FnvRunning->entry.dielectricDiagonal;
 		request.centreFractional = m_FnvRunning->entry.centreFractional;
 		request.energyCutoff = m_FnvRunning->entry.energyCutoff;
 		m_FnvJob = CreateRef<FnvCorrectionJob>(request);

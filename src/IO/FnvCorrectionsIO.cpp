@@ -50,8 +50,13 @@ namespace DefectStudio
 		void EmitInputs(YAML::Emitter &emit, const Inputs &inputs)
 		{
 			emit << YAML::Key << "charge" << YAML::Value << inputs.charge
-				<< YAML::Key << "dielectric" << YAML::Value << inputs.dielectric
-				<< YAML::Key << "centreFractional" << YAML::Value;
+				<< YAML::Key << "dielectric" << YAML::Value << inputs.dielectric;
+			if (inputs.dielectricDiagonal.x > 0.0 && inputs.dielectricDiagonal.y > 0.0 && inputs.dielectricDiagonal.z > 0.0)
+			{
+				emit << YAML::Key << "dielectricTensor" << YAML::Value;
+				EmitSequence(emit, std::array{inputs.dielectricDiagonal.x, inputs.dielectricDiagonal.y, inputs.dielectricDiagonal.z});
+			}
+			emit << YAML::Key << "centreFractional" << YAML::Value;
 			EmitSequence(emit, std::array{inputs.centreFractional.x, inputs.centreFractional.y, inputs.centreFractional.z});
 			emit << YAML::Key << "energyCutoff" << YAML::Value << inputs.energyCutoff;
 		}
@@ -61,6 +66,13 @@ namespace DefectStudio
 		{
 			inputs.charge = node["charge"].as<int>();
 			inputs.dielectric = node["dielectric"].as<double>();
+			if (const auto tensor = node["dielectricTensor"])
+			{
+				if (!tensor.IsSequence() || tensor.size() != 3)
+					throw std::invalid_argument("dielectricTensor must have three diagonal values");
+				for (int a = 0; a < 3; ++a)
+					inputs.dielectricDiagonal[a] = tensor[a].as<double>();
+			}
 			inputs.energyCutoff = node["energyCutoff"].as<double>();
 			const auto centre = node["centreFractional"];
 			if (!centre.IsSequence() || centre.size() != 3)

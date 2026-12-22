@@ -214,6 +214,15 @@ namespace DefectStudio
 				if (value <= 0) throw std::invalid_argument("dielectric must be positive");
 				file.dielectric = value;
 			});
+			attempt("dielectricTensor", [&] {
+				const auto tensor = root["dielectricTensor"];
+				if (!tensor)
+					return;
+				if (!tensor.IsSequence() || tensor.size() != 3)
+					throw std::invalid_argument("dielectricTensor must have three diagonal values");
+				for (int a = 0; a < 3; ++a)
+					file.dielectricDiagonal[a] = tensor[a].as<double>();
+			});
 			attempt("dielectricSource", [&] { ReadValue(root, "dielectricSource", file.dielectricSource); });
 			attempt("gap", [&] {
 				std::optional<double> value;
@@ -331,6 +340,8 @@ namespace DefectStudio
 		EmitSequence(emit, "removed_defects", file.removedDefects);
 		if (file.bulkRun) EmitValue(emit, "bulkRun", StoredPath(*file.bulkRun, projectDirectory));
 		EmitValue(emit, "dielectric", file.dielectric);
+		if (file.dielectricDiagonal.x > 0.0 && file.dielectricDiagonal.y > 0.0 && file.dielectricDiagonal.z > 0.0)
+			EmitSequence(emit, "dielectricTensor", std::vector<double>{file.dielectricDiagonal.x, file.dielectricDiagonal.y, file.dielectricDiagonal.z});
 		EmitValue(emit, "dielectricSource", file.dielectricSource);
 		if (file.gap) EmitValue(emit, "gap", *file.gap);
 		EmitValue(emit, "gapSource", file.gapSource);

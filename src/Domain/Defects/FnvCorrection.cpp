@@ -84,7 +84,7 @@ namespace DefectStudio
 		if (axis < 0 || axis >= static_cast<int>(profiles.axes.size()))
 			throw std::out_of_range("FNV axis must be 0, 1 or 2.");
 		std::vector<double> model = profiles.axes[axis].modelPotential;
-		if (convention == FnvModelConvention::Sxdefectalign)
+		if (convention == FnvModelConvention::Sxdefectalign && !IsAnisotropicDielectric(profiles.dielectricDiagonal))
 		{
 			const double shift = (profiles.dielectric - 1.0) * profiles.modelPotentialMean;
 			for (double &value : model)

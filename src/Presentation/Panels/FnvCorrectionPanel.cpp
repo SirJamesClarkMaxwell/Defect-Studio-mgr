@@ -223,8 +223,17 @@ namespace DefectStudio
 					invalidateProfiles();
 				ImGui::SetItemTooltip("q = -1: dodatkowy elektron. sxdefectalign: --charge = -q");
 				grid.Row("ε");
+				ImGui::BeginDisabled(IsAnisotropicDielectric(m_Request.dielectricDiagonal));
 				if (ImGui::InputDouble("##epsilon", &m_Request.dielectric, 0.0, 0.0, "%.3f"))
 					invalidateProfiles();
+				ImGui::EndDisabled();
+				grid.Row("Tensor ε (xx, yy, zz)", kDielectricTensorTooltip);
+				if (ImGui::InputScalarN("##epsilonTensor", ImGuiDataType_Double, &m_Request.dielectricDiagonal.x, 3,
+					nullptr, nullptr, "%.3f"))
+					invalidateProfiles();
+				ImGui::SetItemTooltip("%s", kDielectricTensorTooltip);
+				if (m_Profiles && IsAnisotropicDielectric(m_Profiles->dielectricDiagonal))
+					ImGui::TextDisabled("ε średnie sferyczne = %.5f", m_Profiles->dielectric);
 				grid.Row("Źródło ε");
 				if (ImGui::InputText("##epsilonSource", m_DielectricSource.data(), m_DielectricSource.size()))
 					m_Dirty = true;

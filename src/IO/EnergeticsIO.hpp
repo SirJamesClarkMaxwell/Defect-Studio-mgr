@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 
+#include <glm/glm.hpp>
+
 #include "Core/Utils/Path.hpp"
 #include "Domain/Defects/CalculationCatalogue.hpp"
 
@@ -75,6 +77,7 @@ namespace DefectStudio
 		std::vector<EnergeticsPhase> competing;
 		std::vector<EnergeticsMuSet> muSets;     // typed by the user; the vertices are recomputed
 		double dielectric = 5.7;
+		glm::dvec3 dielectricDiagonal = glm::dvec3(0.0); // all > 0 = tensor for new FNV corrections
 		std::string dielectricSource;
 		std::optional<double> gap;    // unset = CBM - VBM of the bulk run's EIGENVAL
 		std::string gapSource;

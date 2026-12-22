@@ -114,6 +114,29 @@ namespace DefectStudio::Tests
 		EXPECT_FALSE(parsed.corrections[1].profiles.has_value());
 	}
 
+	TEST(FnvCorrectionsIOTests, ADielectricTensorRoundTripsAndIsAbsentWhenUnset)
+	{
+		FnvCorrectionsFile file;
+		PersistedFnvCorrection entry = Entry("data/VV/CH1/LOCPOT");
+		entry.dielectricDiagonal = glm::dvec3(6.93, 6.93, 3.76);
+		entry.profiles = Profiles();
+		entry.profiles->dielectric = 5.699665854551406;
+		entry.profiles->dielectricDiagonal = entry.dielectricDiagonal;
+		file.corrections.push_back(entry);
+		file.corrections.push_back(Entry("data/VV/CH-1/LOCPOT"));
+		const std::string text = FnvCorrectionsIO::Serialize(file, kProject);
+		EXPECT_EQ(text.find("dielectricTensor", text.find("CH-1")), std::string::npos);
+
+		std::vector<std::string> warnings;
+		const FnvCorrectionsFile parsed = RoundTrip(file, warnings);
+		ASSERT_EQ(parsed.corrections.size(), 2u);
+		EXPECT_EQ(parsed.corrections[0].dielectricDiagonal, glm::dvec3(6.93, 6.93, 3.76));
+		ASSERT_TRUE(parsed.corrections[0].profiles.has_value());
+		EXPECT_EQ(parsed.corrections[0].profiles->dielectricDiagonal, glm::dvec3(6.93, 6.93, 3.76));
+		EXPECT_DOUBLE_EQ(parsed.corrections[0].profiles->dielectric, 5.699665854551406);
+		EXPECT_EQ(parsed.corrections[1].dielectricDiagonal, glm::dvec3(0.0));
+	}
+
 	TEST(FnvCorrectionsIOTests, LocpotsInsideTheProjectAreWrittenRelative)
 	{
 		FnvCorrectionsFile file;

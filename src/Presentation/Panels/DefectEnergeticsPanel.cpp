@@ -9,6 +9,7 @@
 
 #include "Core/JobSystem/JobSystem.hpp"
 #include "Core/Platform/FileDialog.hpp"
+#include "Domain/Defects/FnvCorrection.hpp"
 #include "IO/TextFileIO.hpp"
 #include "IO/VaspRunRecordIO.hpp"
 #include "Presentation/Panels/PropertyGrid.hpp"
@@ -169,7 +170,14 @@ namespace DefectStudio
 		}
 		grid.Row("ε", "Stała dielektryczna dla nowych poprawek FNV (policzone wcześniej mają własną).");
 		ImGui::SetNextItemWidth(100.0f);
+		ImGui::BeginDisabled(IsAnisotropicDielectric(m_Session->m_File->dielectricDiagonal));
 		if (ImGui::InputDouble("##epsilon", &m_Session->m_File->dielectric, 0.0, 0.0, "%.3f"))
+			m_Session->Changed();
+		ImGui::EndDisabled();
+		grid.Row("Tensor ε (xx, yy, zz)", kDielectricTensorTooltip);
+		ImGui::SetNextItemWidth(-1.0f);
+		if (ImGui::InputScalarN("##epsilonTensor", ImGuiDataType_Double, &m_Session->m_File->dielectricDiagonal.x, 3,
+			nullptr, nullptr, "%.3f"))
 			m_Session->Changed();
 		grid.Row("Źródło ε");
 		{
