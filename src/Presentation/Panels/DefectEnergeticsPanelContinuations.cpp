@@ -20,8 +20,7 @@ namespace DefectStudio
 			for (std::size_t i = 0; i < sets.size(); ++i)
 				if (ImGui::Selectable(sets[i].name.c_str(), m_Session->m_MuSet == static_cast<int>(i)))
 				{
-					m_Session->m_MuSet = static_cast<int>(i);
-					m_Session->InvalidateInputs();
+					m_Session->SelectMuSet(static_cast<int>(i));
 				}
 			ImGui::EndCombo();
 		}

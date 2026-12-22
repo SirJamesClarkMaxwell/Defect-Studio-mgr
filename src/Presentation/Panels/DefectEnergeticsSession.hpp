@@ -73,6 +73,8 @@ namespace DefectStudio
 		void InvalidateInputs();
 		// Views call this after editing persisted inputs; save is deferred until FlushChanges().
 		void Changed();
+		// Shows mu set `index` everywhere and stores its name in energetics.yaml.
+		void SelectMuSet(int index);
 		void HideDefect(const std::string &name);
 		void RestoreDefect(const std::string &name);
 		// Out of the table altogether (an extra root that is exactly this defect's folder is dropped,

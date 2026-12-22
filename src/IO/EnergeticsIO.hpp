@@ -76,6 +76,7 @@ namespace DefectStudio
 		std::map<std::string, Path> references; // element -> elemental run, mu_ref = TOTEN / atoms
 		std::vector<EnergeticsPhase> competing;
 		std::vector<EnergeticsMuSet> muSets;     // typed by the user; the vertices are recomputed
+		std::string activeMuSet;                 // name of the set on the plot and in the table; empty = first
 		double dielectric = 5.7;
 		glm::dvec3 dielectricDiagonal = glm::dvec3(0.0); // all > 0 = tensor for new FNV corrections
 		std::string dielectricSource;

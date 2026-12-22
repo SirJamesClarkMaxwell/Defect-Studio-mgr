@@ -110,7 +110,20 @@ namespace DefectStudio
 			m_Model = BuildEnergeticsModel(*m_File, fnvFile(), m_Edges);
 		}
 		m_ModelDirty = false;
+		const auto stored = std::find_if(m_Model.muSets.begin(), m_Model.muSets.end(),
+			[&](const auto &set) { return set.name == m_File->activeMuSet; });
+		if (stored != m_Model.muSets.end())
+			m_MuSet = static_cast<int>(stored - m_Model.muSets.begin());
 		m_MuSet = std::clamp(m_MuSet, 0, std::max(0, static_cast<int>(m_Model.muSets.size()) - 1));
+	}
+
+	void DefectEnergeticsSession::SelectMuSet(int index)
+	{
+		if (index < 0 || index >= static_cast<int>(m_Model.muSets.size()))
+			return;
+		m_MuSet = index;
+		m_File->activeMuSet = m_Model.muSets[static_cast<std::size_t>(index)].name;
+		Changed();
 	}
 
 	// Deferred until every view has released references into m_Model.rows.

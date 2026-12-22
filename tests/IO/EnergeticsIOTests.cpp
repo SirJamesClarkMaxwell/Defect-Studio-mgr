@@ -63,6 +63,7 @@ namespace DefectStudio::Tests
 				{"C", Path::FromUtf8("O:/Idealna-Super-Komórka")}};
 			file.competing = {{"SiC", {{"Si", 1}, {"C", 1}}, Path::FromUtf8("E:/fazy/SiC")}};
 			file.muSets = {{"N-poor", {{"N", -1.25}}}};
+			file.activeMuSet = "N-poor";
 			file.concentrations.temperatureMax = 1500.0;
 			file.concentrations.sites = {{"GeV", 4.4e22}};
 			file.concentrations.degeneracy = {{"GeV", 4.0}};
@@ -142,6 +143,7 @@ namespace DefectStudio::Tests
 		EXPECT_EQ(parsed.dielectricSource, "promotor (diament)");
 		EXPECT_EQ(parsed.gap, std::optional<double>(5.47));
 		EXPECT_EQ(parsed.gapSource, "eksperyment");
+		EXPECT_EQ(parsed.activeMuSet, "N-poor");
 	}
 
 	TEST(EnergeticsIOTests, ABadEntryIsDroppedWithAWarningAndANewerFileIsRefused)

@@ -235,8 +235,8 @@ namespace DefectStudio
 				ImGui::PushID(static_cast<int>(s));
 				ImGui::TableNextRow();
 				ImGui::TableNextColumn();
-				if (ImGui::RadioButton("##use", &m_Session->m_MuSet, static_cast<int>(s)))
-					m_Session->InvalidateInputs();
+				if (ImGui::RadioButton("##use", m_Session->m_MuSet == static_cast<int>(s)))
+					m_Session->SelectMuSet(static_cast<int>(s));
 				ImGui::SetItemTooltip("Ten zestaw na wykresie i w tabeli E_f(0).");
 				ImGui::TableNextColumn();
 				if (set.vertex)

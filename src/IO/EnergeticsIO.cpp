@@ -224,6 +224,7 @@ namespace DefectStudio
 					file.dielectricDiagonal[a] = tensor[a].as<double>();
 			});
 			attempt("dielectricSource", [&] { ReadValue(root, "dielectricSource", file.dielectricSource); });
+			attempt("activeMuSet", [&] { ReadValue(root, "activeMuSet", file.activeMuSet); });
 			attempt("gap", [&] {
 				std::optional<double> value;
 				ReadOptional(root, "gap", value);
@@ -343,6 +344,7 @@ namespace DefectStudio
 		if (file.dielectricDiagonal.x > 0.0 && file.dielectricDiagonal.y > 0.0 && file.dielectricDiagonal.z > 0.0)
 			EmitSequence(emit, "dielectricTensor", std::vector<double>{file.dielectricDiagonal.x, file.dielectricDiagonal.y, file.dielectricDiagonal.z});
 		EmitValue(emit, "dielectricSource", file.dielectricSource);
+		if (!file.activeMuSet.empty()) EmitValue(emit, "activeMuSet", file.activeMuSet);
 		if (file.gap) EmitValue(emit, "gap", *file.gap);
 		EmitValue(emit, "gapSource", file.gapSource);
 		emit << YAML::Key << "runs" << YAML::Value << YAML::BeginSeq;
