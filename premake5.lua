@@ -430,6 +430,7 @@ project "DefectStudioPythonBridge"
 
     if _DS_PYTHON_EMBED_AVAILABLE then
         files { "src/ScientificRuntime/PythonBindings/**.cpp" }
+        removefiles { "src/ScientificRuntime/PythonBindings/Render/**" }
         includedirs {
             "src",
             _DS_PYTHON_INCLUDE_DIR,
@@ -635,6 +636,88 @@ project "DefectStudio"
         optimize "Full"
 
     filter {}
+
+-- ds_render.pyd: offscreen thesis renders through the app's OpenGL backend
+-- (src/ScientificRuntime/PythonBindings/Render). Same app sources as DefectStudioTests; build it
+-- in Release only (the Python import lib is release, and /U_DEBUG would clash with Debug deps).
+project "DefectStudioRenderPy"
+    location "build/generated/%{_ACTION}"
+    kind (_DS_PYTHON_EMBED_AVAILABLE and "SharedLib" or "Utility")
+    language "C++"
+    cppdialect "C++latest"
+    staticruntime "off"
+    warnings "Default"
+    flags { "MultiProcessorCompile" }
+    filter "toolset:msc*"
+        buildoptions { "/permissive-", "/bigobj", "/utf-8" }
+    filter {}
+
+    targetdir ("build/bin/" .. outputdir .. "/%{prj.name}")
+    objdir ("build/bin-int/" .. outputdir .. "/%{prj.name}")
+    targetname "ds_render"
+
+    if _DS_PYTHON_EMBED_AVAILABLE then
+        files {
+            "src/Core/**.cpp", "src/App/**.cpp", "src/Debug/**.cpp", "src/Demo/**.cpp",
+            "src/Domain/**.cpp", "src/IO/**.cpp", "src/ScientificRuntime/**.cpp",
+            "src/Storage/**.cpp", "src/Presentation/**.cpp", "src/Renderer/**.cpp"
+        }
+        removefiles {
+            "src/Core/dspch.cpp",
+            "src/ScientificRuntime/PythonBindings/*.cpp"
+        }
+        includedirs {
+            "src",
+            _DS_PYTHON_INCLUDE_DIR,
+            "Vendor/nanobind/include",
+            "Vendor/nanobind/ext/robin_map/include",
+            "Vendor/spdlog/include",
+            "Vendor/Tracy/public",
+            "Vendor/GLFW/include",
+            "Vendor/GLAD/generated/include",
+            "Vendor/ImGui",
+            "Vendor/ImGui/backends",
+            "Vendor/ImPlot",
+            "Vendor/msdf-atlas-gen/msdfgen",
+            "Vendor/msdf-atlas-gen/msdf-atlas-gen",
+            "Vendor/ImGuizmo",
+            "Vendor/ImGuiColorTextEdit",
+            "Vendor/imgui-command-palette",
+            "Vendor/ImGuiNotify/win32Example/backends",
+            "Vendor/stb",
+            "Vendor/glm",
+            "Vendor/entt/src",
+            "Vendor/nativefiledialog-extended/src/include",
+            "install/app/assets/fonts",
+            "Vendor/thread-pool/include",
+            "Vendor/json/include",
+            "Vendor/yaml-cpp/include",
+            "Vendor/stduuid/include"
+        }
+        libdirs { _DS_PYTHON_LIB_DIR }
+        defines { "DS_PYTHON_CAPI_AVAILABLE=0", "Py_NO_LINK_LIB", "DS_RELEASE" }
+        links {
+            _DS_PYTHON_LIB_NAME, "nanobind",
+            "GLFW", "GLAD", "ImGui", "ImPlot", "freetype", "tinyxml2", "msdfgen", "msdf-atlas-gen",
+            "ImGuizmo", "ImGuiColorTextEdit", "nfd", "yaml-cpp"
+        }
+    end
+
+    filter "system:windows"
+        systemversion "latest"
+        targetextension ".pyd"
+        links { "opengl32", "dwmapi", "gdi32", "user32", "shell32" }
+        defines { "DS_PLATFORM_WINDOWS", "YAML_CPP_STATIC_DEFINE", "GLFW_INCLUDE_NONE", "IMGUI_IMPL_OPENGL_LOADER_GLAD" }
+
+    filter "system:linux"
+        pic "On"
+        targetextension ".so"
+        defines { "DS_PLATFORM_LINUX" }
+
+    filter "configurations:Release"
+        optimize "On"
+
+filter {}
 
 project "DefectStudioTests"
     location "build/generated/%{_ACTION}"
