@@ -258,6 +258,8 @@ namespace DefectStudio
 
 		while (std::getline(stream, line))
 		{
+			if (line.ends_with('\r')) // git may check the file out with CRLF
+				line.pop_back();
 			if (line == "---")
 			{
 				flush();
@@ -330,6 +332,9 @@ namespace DefectStudio
 
 			stream << SerializeWindowRecord(record);
 		}
+		// Tabs that never opened (closed early, or the drive with the file is not mounted) stay saved.
+		for (const auto &[windowId, record] : m_PendingWindowRestores)
+			stream << SerializeWindowRecord(record);
 
 		std::string error;
 		if (!TextFileIO::Save(ProjectWindowsStatePath(m_ActiveProjectDirectory), stream.str(), error))
@@ -338,6 +343,7 @@ namespace DefectStudio
 
 	void EditorLayer::loadAndQueueProjectWindowRestores()
 	{
+		m_PendingWindowRestores.clear();
 		std::string text;
 		std::string error;
 		const Path projectState = ProjectWindowsStatePath(m_ActiveProjectDirectory);
@@ -347,13 +353,13 @@ namespace DefectStudio
 
 		for (PersistedWindowRecord &record : ParseProjectWindowsState(text))
 		{
-			if (record.sourcePath.Empty() || !FileSystem::Exists(record.sourcePath.Native()))
+			if (record.sourcePath.Empty())
 				continue;
 
 			const std::string predictedId = ComputeDeterministicRendererWindowId(record.sourcePath);
 			m_PendingWindowRestores[predictedId] = record;
 
-			if (m_EventBus != nullptr)
+			if (m_EventBus != nullptr && FileSystem::Exists(record.sourcePath.Native()))
 			{
 				RendererEvents::Windows::OpenStructureRequested request;
 				request.filePath = record.sourcePath;
