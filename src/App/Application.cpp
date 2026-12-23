@@ -13,6 +13,7 @@
 #include "App/ApplicationInternals.hpp"
 #include "App/RemoteControl.hpp"
 #include "Core/Commands/CommandRegistry.hpp"
+#include "Core/Platform/FileDialog.hpp"
 #include "Core/JobSystem/JobSystem.hpp"
 #include "Core/CoreLayer.hpp"
 #include "Core/Logging/LogRegistry.hpp"
@@ -265,6 +266,9 @@ namespace DefectStudio
 		hooks.runningJobs = [jobs = coreLayer ? coreLayer->GetJobSystemHandle() : WeakRef<JobSystem>{}]() -> std::size_t {
 			const auto jobSystem = jobs.lock();
 			return jobSystem ? jobSystem->GetActiveJobs().size() : 0;
+		};
+		hooks.answerFileDialog = [](const std::vector<std::string> &paths) {
+			Platform::AnswerNextDialog(paths.empty() ? std::nullopt : std::optional<Path>(Path::FromResolved(paths.front())));
 		};
 		try
 		{

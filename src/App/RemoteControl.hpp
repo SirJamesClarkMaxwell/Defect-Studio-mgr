@@ -38,6 +38,7 @@ namespace DefectStudio
 		{
 			std::function<std::vector<Command>()> commands;
 			std::function<std::size_t()> runningJobs;
+			std::function<void(const std::vector<std::string> &paths)> answerFileDialog; // empty = forget
 		};
 
 		// After the ImGui context and its backends exist. Hides the window and gives it a fixed size.

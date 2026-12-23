@@ -19,10 +19,19 @@ namespace DefectStudio::Platform
 				"Core/Platform/FileDialog",
 				std::move(code)};
 		}
+
+		std::optional<Path> s_NextAnswer;
 	} // namespace
+
+	void AnswerNextDialog(std::optional<Path> path)
+	{
+		s_NextAnswer = std::move(path);
+	}
 
 	Result<std::optional<Path>> PickFolder(const Path &defaultPath)
 	{
+		if (s_NextAnswer)
+			return std::optional<Path>(std::exchange(s_NextAnswer, std::nullopt));
 		if (NFD_Init() != NFD_OKAY)
 			return MakeFileDialogError(NFD_GetError(), "file_dialog.init_failed");
 
@@ -58,6 +67,8 @@ namespace DefectStudio::Platform
 		const std::string &filterName,
 		const std::string &filterExtension)
 	{
+		if (s_NextAnswer)
+			return std::optional<Path>(std::exchange(s_NextAnswer, std::nullopt));
 		if (NFD_Init() != NFD_OKAY)
 			return MakeFileDialogError(NFD_GetError(), "file_dialog.init_failed");
 
@@ -103,6 +114,8 @@ namespace DefectStudio::Platform
 		const std::string &filterName,
 		const std::string &filterExtension)
 	{
+		if (s_NextAnswer)
+			return std::optional<Path>(std::exchange(s_NextAnswer, std::nullopt));
 		if (NFD_Init() != NFD_OKAY)
 			return MakeFileDialogError(NFD_GetError(), "file_dialog.init_failed");
 

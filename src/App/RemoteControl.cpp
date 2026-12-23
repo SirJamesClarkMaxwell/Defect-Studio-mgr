@@ -93,6 +93,7 @@ namespace DefectStudio::RemoteControl
 			return result;
 		};
 		remote.runningJobs = std::move(hooks.runningJobs);
+		remote.answerFileDialog = std::move(hooks.answerFileDialog);
 		ImGuiTestEngine_QueueTest(s_Engine, ImGuiRemote::Register(s_Engine, std::move(remote)), ImGuiTestRunFlags_RunFromCommandLine);
 		DS_LOG_INFO("Remote control: pipe \\\\.\\pipe\\imgui-remote-{}, output {}", options.name, options.output.Utf8());
 	}

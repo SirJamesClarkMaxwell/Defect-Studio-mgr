@@ -24,4 +24,7 @@ namespace DefectStudio::Platform
 		const Path &defaultDirectory,
 		const std::string &filterName,
 		const std::string &filterExtension);
+	// The next Pick* call returns `path` at once instead of opening a dialog (remote control: an agent
+	// answers the dialog its own request opens); nullopt forgets an unused answer. Main thread only.
+	void AnswerNextDialog(std::optional<Path> path);
 } // namespace DefectStudio::Platform
