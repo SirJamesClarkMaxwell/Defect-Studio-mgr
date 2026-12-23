@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import json
 import pathlib
 import math
@@ -82,7 +83,9 @@ def _scan_outcar(path: pathlib.Path, window: tuple[int, int] | None) -> dict:
         frame, blocks = {}, []
         spin, kpoint, force_active = 1, 1, False
 
-    with path.open(encoding="utf-8", errors="replace") as source:
+    # One read, then lines from memory: iterating the file object over SSHFS issues one small
+    # request per 8 KB and took 100 s for a 5 MB OUTCAR, the single read takes 2 s.
+    with io.StringIO(path.read_text(encoding="utf-8", errors="replace")) as source:
         for line in source:
             iteration = re.search(r"Iteration\s+(\d+)\s*\(", line)
             if iteration:
