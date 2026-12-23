@@ -123,6 +123,32 @@ namespace DefectStudio
 			});
 	}
 
+	// energetics.yaml decides which windows exist; closing a window takes it off the list.
+	void EditorLayer::syncLinkedEnergeticsPlots()
+	{
+		auto &session = *m_DefectEnergeticsSession;
+		std::vector<EnergeticsLinkedPlot> open;
+		for (const PanelId id : m_Panels.GetIds())
+		{
+			const auto panel = std::dynamic_pointer_cast<DefectEnergeticsPanel>(findPanel(id).lock());
+			if (!panel || !panel->Link())
+				continue;
+			if (!panel->IsVisible())
+				session.CloseLinkedPlot(*panel->Link());
+			if (session.HasLinkedPlot(*panel->Link()))
+				open.push_back(*panel->Link());
+			else
+				(void)m_Panels.Remove(id);
+		}
+		for (const auto &plot : session.File().linkedPlots)
+			if (std::find(open.begin(), open.end(), plot) == open.end())
+				(void)m_Panels.Add<DefectEnergeticsPanel>(DefectEnergeticsPanel::CreateLinked(m_DefectEnergeticsSession, plot));
+		if (const auto focus = session.TakeLinkedPlotFocus())
+			for (const auto &entry : m_Panels.Entries())
+				if (const auto panel = std::dynamic_pointer_cast<DefectEnergeticsPanel>(entry.panel); panel && panel->Link() == focus)
+					m_PendingPanelFocusTitle = panel->GetTitle();
+	}
+
 	void EditorLayer::loadFnvCorrectionsForProject()
 	{
 		auto panel = std::dynamic_pointer_cast<FnvCorrectionPanel>(findPanel(m_FnvCorrectionPanelId).lock());

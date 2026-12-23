@@ -15,6 +15,14 @@ namespace DefectStudio
 		if (sets.empty())
 			return;
 		const int active = muSetIndex();
+		if (m_Link)
+		{
+			std::string text = "μ: " + m_Link->muSet;
+			for (const auto &[species, value] : sets[static_cast<std::size_t>(active)].deltaMu)
+				text += std::format("   Δμ_{} = {:.3f} eV", species, value);
+			ImGui::TextWrapped("%s", text.c_str());
+			return;
+		}
 		if (m_View == View::Formation || m_View == View::Binding || m_View == View::StabilityMap)
 		{
 			bool own = !m_OwnMuSet.empty();
@@ -24,17 +32,31 @@ namespace DefectStudio
 				"Wyłączone: okno pokazuje wspólny zestaw, ten sam co tabela i mapa stabilności.");
 			ImGui::SameLine();
 		}
+		// One plot, several places: step through the user's sets (all sets when there are none).
+		const auto step = [&](const int direction) {
+			const int count = static_cast<int>(sets.size());
+			const bool anyUser = std::any_of(sets.begin(), sets.end(), [](const auto &set) { return !set.vertex; });
+			for (int k = 1; k <= count; ++k)
+			{
+				const int index = ((active + direction * k) % count + count) % count;
+				if (!anyUser || !sets[static_cast<std::size_t>(index)].vertex)
+					return chooseMuSet(index);
+			}
+		};
+		if (ImGui::ArrowButton("##previousMu", ImGuiDir_Left))
+			step(-1);
+		ImGui::SetItemTooltip("Poprzedni punkt z listy");
+		ImGui::SameLine(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
+		if (ImGui::ArrowButton("##nextMu", ImGuiDir_Right))
+			step(1);
+		ImGui::SetItemTooltip("Następny punkt z listy");
+		ImGui::SameLine();
 		ImGui::SetNextItemWidth(-1.0f);
 		if (ImGui::BeginCombo("##ActiveMu", sets[static_cast<std::size_t>(active)].name.c_str()))
 		{
 			for (std::size_t i = 0; i < sets.size(); ++i)
 				if (ImGui::Selectable(sets[i].name.c_str(), active == static_cast<int>(i)))
-				{
-					if (m_OwnMuSet.empty())
-						m_Session->SelectMuSet(static_cast<int>(i));
-					else
-						m_OwnMuSet = sets[i].name;
-				}
+					chooseMuSet(static_cast<int>(i));
 			ImGui::EndCombo();
 		}
 		ImGui::SetItemTooltip("Zestaw μ tego okna; wspólny zestaw działa też w tabeli energii i koncentracjach bez linii μ.");

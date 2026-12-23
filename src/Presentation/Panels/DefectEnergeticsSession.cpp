@@ -126,6 +126,32 @@ namespace DefectStudio
 		Changed();
 	}
 
+	void DefectEnergeticsSession::RemoveUserMuSet(const std::size_t index)
+	{
+		if (index < m_File->muSets.size())
+			m_RemoveMuSet = m_File->muSets[index].name; // in FlushChanges: other windows still draw the list
+	}
+
+	bool DefectEnergeticsSession::HasLinkedPlot(const EnergeticsLinkedPlot &plot) const
+	{
+		return std::find(m_File->linkedPlots.begin(), m_File->linkedPlots.end(), plot) != m_File->linkedPlots.end();
+	}
+
+	void DefectEnergeticsSession::OpenLinkedPlot(const EnergeticsLinkedPlot &plot)
+	{
+		m_FocusPlot = plot;
+		if (HasLinkedPlot(plot))
+			return;
+		m_File->linkedPlots.push_back(plot);
+		m_Changed = true; // saved only: no energy depends on it
+	}
+
+	void DefectEnergeticsSession::CloseLinkedPlot(const EnergeticsLinkedPlot &plot)
+	{
+		if (std::erase(m_File->linkedPlots, plot) > 0)
+			m_Changed = true;
+	}
+
 	// Deferred until every view has released references into m_Model.rows.
 	void DefectEnergeticsSession::Changed()
 	{
@@ -328,6 +354,12 @@ namespace DefectStudio
 
 	void DefectEnergeticsSession::FlushChanges()
 	{
+		if (const auto name = std::exchange(m_RemoveMuSet, std::nullopt))
+		{
+			std::erase_if(m_File->linkedPlots, [&](const auto &plot) { return plot.muSet == *name; });
+			std::erase_if(m_File->muSets, [&](const auto &set) { return set.name == *name; });
+			Changed();
+		}
 		if (m_ModelDirty)
 			rebuild();
 		if (!std::exchange(m_Changed, false))

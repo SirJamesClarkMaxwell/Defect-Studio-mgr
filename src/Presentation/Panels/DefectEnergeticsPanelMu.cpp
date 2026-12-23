@@ -282,10 +282,7 @@ namespace DefectStudio
 			ImGui::EndTable();
 		}
 		if (removeSet >= 0)
-		{
-			m_Session->m_File->muSets.erase(m_Session->m_File->muSets.begin() + removeSet);
-			m_Session->Changed();
-		}
+			m_Session->RemoveUserMuSet(static_cast<std::size_t>(removeSet));
 		ImGui::SetNextItemWidth(200.0f);
 		ImGui::InputTextWithHint("##newSet", "nazwa, np. N-ubogie", m_NewSetName.data(), m_NewSetName.size());
 		ImGui::SameLine();

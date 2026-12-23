@@ -225,7 +225,10 @@ namespace DefectStudio
 
 		// Session commits happen on this main-thread boundary, once per frame even with closed views.
 		if (m_DefectEnergeticsSession)
+		{
 			m_DefectEnergeticsSession->Update();
+			syncLinkedEnergeticsPlots();
+		}
 		if (m_CalculationSummarySession)
 			m_CalculationSummarySession->Update();
 		if (m_PhononSession)

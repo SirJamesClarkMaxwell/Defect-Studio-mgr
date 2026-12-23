@@ -27,10 +27,29 @@ namespace DefectStudio
 	Ref<IPanel> DefectEnergeticsPanel::Clone() const
 	{
 		auto copy = CreateRef<DefectEnergeticsPanel>(*this);
+		copy->m_Link.reset(); // an ordinary window that starts at the same set
 		const auto &sets = m_Session->m_Model.muSets;
 		if (const int index = muSetIndex(); index < static_cast<int>(sets.size()))
 			copy->m_OwnMuSet = sets[static_cast<std::size_t>(index)].name;
 		return copy;
+	}
+
+	DefectEnergeticsPanel DefectEnergeticsPanel::CreateLinked(Ref<DefectEnergeticsSession> session, const EnergeticsLinkedPlot &link)
+	{
+		const bool binding = link.view == "binding";
+		DefectEnergeticsPanel panel(std::move(session), binding ? View::Binding : View::Formation,
+			(binding ? "Energie wiązania: " : "Energie tworzenia: ") + link.muSet, true);
+		panel.m_Link = link;
+		panel.m_OwnMuSet = link.muSet;
+		return panel;
+	}
+
+	void DefectEnergeticsPanel::chooseMuSet(const int index)
+	{
+		if (m_OwnMuSet.empty())
+			m_Session->SelectMuSet(index);
+		else
+			m_OwnMuSet = m_Session->m_Model.muSets[static_cast<std::size_t>(index)].name;
 	}
 
 	int DefectEnergeticsPanel::muSetIndex() const
@@ -249,7 +268,10 @@ namespace DefectStudio
 			if (m_View == View::Conditions)
 				m_Session->HideViews();
 		}
-		if (draw)
+		const auto &sets = m_Session->m_Model.muSets;
+		if (draw && m_Link && std::none_of(sets.begin(), sets.end(), [&](const auto &set) { return set.name == m_Link->muSet; }))
+			ImGui::TextDisabled("Zestaw μ „%s” już nie istnieje.", m_Link->muSet.c_str()); // e.g. a corner that moved
+		else if (draw)
 		{
 			switch (m_View)
 			{

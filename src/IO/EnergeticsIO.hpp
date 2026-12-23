@@ -43,6 +43,15 @@ namespace DefectStudio
 	{
 		std::string name;
 		SpeciesEnergies deltaMu; // eV/atom, species absent = 0
+		bool movable = false;    // may be dragged on the stability map (points added there are)
+	};
+
+	// Task 135: a plot window tied to one mu set, reopened with the project.
+	struct EnergeticsLinkedPlot
+	{
+		std::string view; // "formation" or "binding"
+		std::string muSet;
+		bool operator==(const EnergeticsLinkedPlot &) const = default;
 	};
 
 	// A binding reaction (task 133): E_b(E_F) = sum E_f(reactants) - sum E_f(products), each defect at
@@ -86,6 +95,7 @@ namespace DefectStudio
 		std::vector<EnergeticsPhase> competing;
 		std::vector<EnergeticsMuSet> muSets;     // typed by the user; the vertices are recomputed
 		std::vector<EnergeticsBinding> bindings;
+		std::vector<EnergeticsLinkedPlot> linkedPlots;
 		std::string activeMuSet;                 // name of the set on the plot and in the table; empty = first
 		double dielectric = 5.7;
 		glm::dvec3 dielectricDiagonal = glm::dvec3(0.0); // all > 0 = tensor for new FNV corrections

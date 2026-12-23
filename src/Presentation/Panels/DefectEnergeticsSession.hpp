@@ -75,6 +75,12 @@ namespace DefectStudio
 		void Changed();
 		// Shows mu set `index` everywhere and stores its name in energetics.yaml.
 		void SelectMuSet(int index);
+		void RemoveUserMuSet(std::size_t index); // file.muSets[index] and its linked windows
+		// Windows of one mu set (EnergeticsFile::linkedPlots); opening an open one asks to focus it.
+		void OpenLinkedPlot(const EnergeticsLinkedPlot &plot);
+		void CloseLinkedPlot(const EnergeticsLinkedPlot &plot);
+		[[nodiscard]] bool HasLinkedPlot(const EnergeticsLinkedPlot &plot) const;
+		[[nodiscard]] std::optional<EnergeticsLinkedPlot> TakeLinkedPlotFocus() { return std::exchange(m_FocusPlot, std::nullopt); }
 		void HideDefect(const std::string &name);
 		void RestoreDefect(const std::string &name);
 		// Out of the table altogether (an extra root that is exactly this defect's folder is dropped,
@@ -135,6 +141,8 @@ namespace DefectStudio
 		JobId m_ConcentrationJobId = 0;
 		EnergeticsConcentrations m_Concentrations;
 		int m_MuSet = 0;
+		std::optional<EnergeticsLinkedPlot> m_FocusPlot;
+		std::optional<std::string> m_RemoveMuSet;
 		bool m_Changed = false;
 		std::set<std::pair<std::string, int>> m_Continuations;
 		std::function<void(PersistedFnvCorrection)> m_StoreFnv;

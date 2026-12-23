@@ -288,6 +288,7 @@ namespace DefectStudio
 		// fixed string literals, not user-renamable), so a panel added/removed between versions just
 		// leaves an unused/missing line rather than breaking anything.
 		void savePanelVisibilityState();
+		void syncLinkedEnergeticsPlots(); // windows <-> energetics.yaml linkedPlots
 		void applyPanelVisibilityState();
 
 	private:

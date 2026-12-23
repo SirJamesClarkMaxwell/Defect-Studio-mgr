@@ -185,30 +185,104 @@ namespace DefectStudio::Tests
 		EXPECT_FALSE(ChemicalPotentialVertices(unstable).error.empty());
 	}
 
-	TEST(DefectEnergeticsTests, AllowedHostSegmentIsCutByTheElementsAndCompetingPhases)
+	namespace
+	{
+		const std::vector<std::array<double, 2>> *Region(const StabilityMap &map, const std::string &phase)
+		{
+			for (const auto &region : map.regions)
+				if (region.phase == phase)
+					return &region.polygon;
+			return nullptr;
+		}
+	} // namespace
+
+	TEST(DefectEnergeticsTests, StabilityMapOfABinaryHostIsALineCutByTheOtherPhases)
 	{
 		ChemicalPotentialSystem system;
 		system.references = {{"B", 0.0}, {"N", 0.0}, {"C", 0.0}};
 		system.species = {"B", "N", "C"};
 		system.host = {"BN", {{"B", 1}, {"N", 1}}, -2.0};
 		const SpeciesEnergies base{{"C", -1.0}};
-		auto segment = AllowedHostSegment(system, base, "B", "N");
-		ASSERT_TRUE(segment.has_value());
-		EXPECT_NEAR(segment->from.at("B"), -2.0, 1e-12);
-		EXPECT_NEAR(segment->from.at("N"), 0.0, 1e-12);
-		EXPECT_NEAR(segment->to.at("B"), 0.0, 1e-12);
-		EXPECT_NEAR(segment->to.at("N"), -2.0, 1e-12);
-		EXPECT_NEAR(segment->to.at("C"), -1.0, 1e-12); // other species keep the base value
-		// BN2: dmu_B + 2 dmu_N <= -3.5 cuts the B-poor end at dmu_B = -0.5.
-		system.competing = {{"BN2", {{"B", 1}, {"N", 2}}, -3.5}};
-		segment = AllowedHostSegment(system, base, "B", "N");
-		ASSERT_TRUE(segment.has_value());
-		EXPECT_NEAR(segment->from.at("B"), -0.5, 1e-12);
-		EXPECT_NEAR(segment->from.at("N"), -1.5, 1e-12);
-		EXPECT_TRUE(ViolatedChemicalPotentialBounds(system, segment->from).empty());
-		EXPECT_TRUE(ViolatedChemicalPotentialBounds(system, segment->to).empty());
-		EXPECT_FALSE(AllowedHostSegment(system, base, "B", "C").has_value()); // C is not in the host
+		const StabilityRectangle view{-3.0, 1.0, -3.0, 1.0};
+		auto map = BuildStabilityMap(system, base, "B", "N", view);
+		EXPECT_TRUE(map.error.empty());
+		EXPECT_TRUE(map.dependent.empty());
+		ASSERT_EQ(map.allowed.size(), 2u);
+		EXPECT_NEAR(map.allowed[0][0], -2.0, 1e-8);
+		EXPECT_NEAR(map.allowed[0][1], 0.0, 1e-8);
+		EXPECT_NEAR(map.allowed[1][0], 0.0, 1e-8);
+		EXPECT_NEAR(map.allowed[1][1], -2.0, 1e-8);
+		// B precipitates right of dmu_B = 0, N2 forms above dmu_N = 0; C (at -1) nowhere.
+		ASSERT_NE(Region(map, "B"), nullptr);
+		ASSERT_NE(Region(map, "N"), nullptr);
+		EXPECT_EQ(Region(map, "C"), nullptr);
+		for (const auto &point : *Region(map, "B"))
+			EXPECT_GE(point[0], -1e-8);
+		// C exactly at its limit is still not broken: no region, the same allowed line.
+		const auto rich = BuildStabilityMap(system, {{"C", 0.0}}, "B", "N", view);
+		EXPECT_EQ(Region(rich, "C"), nullptr);
+		EXPECT_EQ(rich.allowed, map.allowed);
+		for (const auto &point : *Region(map, "N"))
+			EXPECT_GE(point[1], -1e-8);
+
+		// BN2: dmu_B + 2 dmu_N <= -3.5 leaves dmu_B from -0.5 to 0 and gets its own region.
+		system.competing = {{"hBN", {{"B", 1}, {"N", 1}}, -2.0}, {"BN2", {{"B", 1}, {"N", 2}}, -3.5}};
+		map = BuildStabilityMap(system, base, "B", "N", view);
+		ASSERT_EQ(map.allowed.size(), 2u);
+		EXPECT_NEAR(map.allowed[0][0], -0.5, 1e-8);
+		EXPECT_NEAR(map.allowed[0][1], -1.5, 1e-8);
+		EXPECT_NE(Region(map, "BN2"), nullptr);
+		EXPECT_EQ(Region(map, "hBN"), nullptr); // the host is not its own competitor
+
+		// A dragged point lands on the line and satisfies every bound.
+		const auto landed = NearestAllowedPoint(map.allowed, {-0.2, 0.7});
+		EXPECT_NEAR(landed[0] + landed[1], -2.0, 1e-8);
+		const auto deltaMu = StabilityMapPoint(system, base, "B", "N", landed);
+		EXPECT_TRUE(ViolatedChemicalPotentialBounds(system, deltaMu, 1e-6).empty());
+		EXPECT_NEAR(deltaMu.at("C"), -1.0, 1e-12); // other species keep the base value
+
+		// With an impurity on an axis the host equality fixes the other element: a 2-D region.
+		system.competing.clear();
+		map = BuildStabilityMap(system, base, "B", "C", view);
+		EXPECT_EQ(map.dependent, "N");
+		EXPECT_GE(map.allowed.size(), 4u);
+
 		system.competing = {{"BN2", {{"B", 1}, {"N", 2}}, -10.0}};
-		EXPECT_FALSE(AllowedHostSegment(system, base, "B", "N").has_value()); // nothing allowed
+		EXPECT_TRUE(BuildStabilityMap(system, base, "B", "N", view).allowed.empty()); // nothing allowed
+		EXPECT_FALSE(BuildStabilityMap(system, base, "B", "B", view).error.empty());
+	}
+
+	TEST(DefectEnergeticsTests, StabilityMapOfATernaryHostIsThePolygonOfItsVertices)
+	{
+		ChemicalPotentialSystem system;
+		system.references = {{"Ba", 0.0}, {"Ti", 0.0}, {"O", 0.0}};
+		system.species = {"Ba", "O", "Ti"};
+		system.host = {"BaTiO3", {{"Ba", 1}, {"Ti", 1}, {"O", 3}}, -16.0};
+		system.competing = {{"BaO", {{"Ba", 1}, {"O", 1}}, -5.0}, {"TiO2", {{"Ti", 1}, {"O", 2}}, -9.0}};
+		const auto map = BuildStabilityMap(system, {}, "Ba", "Ti", {-30.0, 1.0, -30.0, 1.0});
+		EXPECT_EQ(map.dependent, "O");
+		const auto limits = ChemicalPotentialVertices(system);
+		ASSERT_TRUE(limits.error.empty());
+		ASSERT_EQ(map.allowed.size(), limits.vertices.size());
+		for (const auto &vertex : limits.vertices)
+			EXPECT_TRUE(std::any_of(map.allowed.begin(), map.allowed.end(), [&](const auto &point) {
+				return std::abs(point[0] - vertex.deltaMu.at("Ba")) < 1e-6 && std::abs(point[1] - vertex.deltaMu.at("Ti")) < 1e-6;
+			}));
+
+		// Every point of a grid is either stable or in exactly the region of its most broken bound.
+		const auto inside = [](const std::vector<std::array<double, 2>> &polygon, const std::array<double, 2> &point) {
+			return NearestAllowedPoint(polygon, point) == point;
+		};
+		for (double ba = -20.05; ba < 1.0; ba += 1.37)
+			for (double ti = -20.31; ti < 1.0; ti += 1.37) // offset: no point exactly between two regions
+			{
+				const auto deltaMu = StabilityMapPoint(system, {}, "Ba", "Ti", {ba, ti});
+				EXPECT_NEAR(deltaMu.at("Ba") + deltaMu.at("Ti") + 3.0 * deltaMu.at("O"), -16.0, 1e-9);
+				const bool stable = ViolatedChemicalPotentialBounds(system, deltaMu).empty();
+				EXPECT_EQ(inside(map.allowed, {ba, ti}), stable) << ba << " " << ti;
+				const auto regions = std::count_if(map.regions.begin(), map.regions.end(),
+					[&](const auto &region) { return inside(region.polygon, {ba, ti}); });
+				EXPECT_EQ(regions, stable ? 0 : 1) << ba << " " << ti;
+			}
 	}
 } // namespace DefectStudio::Tests

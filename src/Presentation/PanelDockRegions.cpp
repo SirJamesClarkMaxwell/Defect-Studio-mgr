@@ -14,7 +14,8 @@ namespace DefectStudio
 			return DockRegion::Bottom;
 		if (title == "Fonony: wykresy" || title == "Poziomy przejść" || title == "Poziomy KS" || title == "Mapa stabilności")
 			return DockRegion::Right;
-		if (title == "Energie tworzenia" || title == "Koncentracje" || title == "Zbieżność" || title == "Energie wiązania")
+		if (title == "Energie tworzenia" || title == "Koncentracje" || title == "Zbieżność" || title == "Energie wiązania"
+			|| title.starts_with("Energie tworzenia: ") || title.starts_with("Energie wiązania: "))
 			return DockRegion::Central;
 		return std::nullopt;
 	}

@@ -300,7 +300,15 @@ namespace DefectStudio
 				set.name = node["name"].template as<std::string>();
 				if (set.name.empty()) throw std::invalid_argument("empty mu set name");
 				set.deltaMu = ReadSpeciesMap<double>(node["deltaMu"]);
+				ReadValue(node, "movable", set.movable);
 				file.muSets.push_back(std::move(set));
+			});
+			entries("linkedPlots", [&](const auto &node) {
+				RequireMap(node);
+				EnergeticsLinkedPlot plot{node["view"].template as<std::string>(), node["muSet"].template as<std::string>()};
+				if (plot.view != "formation" && plot.view != "binding") throw std::invalid_argument("unknown linked plot view");
+				if (std::find(file.linkedPlots.begin(), file.linkedPlots.end(), plot) == file.linkedPlots.end())
+					file.linkedPlots.push_back(std::move(plot));
 			});
 			entries("bindings", [&](const auto &node) {
 				RequireMap(node);
@@ -386,6 +394,7 @@ namespace DefectStudio
 			emit << YAML::BeginMap;
 			EmitValue(emit, "name", set.name);
 			EmitMap(emit, "deltaMu", set.deltaMu);
+			if (set.movable) EmitValue(emit, "movable", true);
 			emit << YAML::EndMap;
 		}
 		emit << YAML::EndSeq << YAML::Key << "bindings" << YAML::Value << YAML::BeginSeq;
@@ -395,6 +404,14 @@ namespace DefectStudio
 			EmitValue(emit, "name", binding.name);
 			EmitSequence(emit, "reactants", binding.reactants);
 			EmitSequence(emit, "products", binding.products);
+			emit << YAML::EndMap;
+		}
+		emit << YAML::EndSeq << YAML::Key << "linkedPlots" << YAML::Value << YAML::BeginSeq;
+		for (const auto &plot : file.linkedPlots)
+		{
+			emit << YAML::BeginMap;
+			EmitValue(emit, "view", plot.view);
+			EmitValue(emit, "muSet", plot.muSet);
 			emit << YAML::EndMap;
 		}
 		const ConcentrationSettings &c = file.concentrations;

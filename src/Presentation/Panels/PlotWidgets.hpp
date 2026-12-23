@@ -184,11 +184,14 @@ namespace DefectStudio
 	{
 		const float size = ImGui::GetFontSize();
 		const int first = draw->VtxBuffer.Size;
-		float x = pos.x;
+		// AddText drops glyphs outside the clip rectangle before they are rotated: lay a vertical
+		// text out at the rectangle's left edge, then move it.
+		const ImVec2 origin = vertical ? ImVec2(draw->GetClipRectMin().x, draw->GetClipRectMin().y + size) : pos;
+		float x = origin.x;
 		for (const TexRun &run : ParseTexLite(tex))
 		{
 			const float runSize = run.level ? 0.7f * size : size;
-			const float y = pos.y + (run.level < 0 ? 0.45f * size : run.level > 0 ? -0.1f * size : 0.0f);
+			const float y = origin.y + (run.level < 0 ? 0.45f * size : run.level > 0 ? -0.1f * size : 0.0f);
 			draw->AddText(ImGui::GetFont(), runSize, ImVec2(x, y), colour, run.text.c_str());
 			x += ImGui::GetFont()->CalcTextSizeA(runSize, FLT_MAX, 0.0f, run.text.c_str()).x;
 		}
@@ -196,7 +199,7 @@ namespace DefectStudio
 			for (int v = first; v < draw->VtxBuffer.Size; ++v)
 			{
 				ImVec2 &p = draw->VtxBuffer[v].pos;
-				p = ImVec2(pos.x + (p.y - pos.y), pos.y - (p.x - pos.x));
+				p = ImVec2(pos.x + (p.y - origin.y), pos.y - (p.x - origin.x));
 			}
 	}
 

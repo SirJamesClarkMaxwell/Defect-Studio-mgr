@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -22,6 +23,9 @@ namespace DefectStudio
 		[[nodiscard]] const char *GetSubcategory() const override { return "Energetyka defektów"; }
 		[[nodiscard]] Ref<IPanel> Clone() const override;
 		[[nodiscard]] const Ref<DefectEnergeticsSession> &Session() const { return m_Session; }
+		// A window for one mu set, listed in EnergeticsFile::linkedPlots (EditorLayer keeps the two in step).
+		[[nodiscard]] static DefectEnergeticsPanel CreateLinked(Ref<DefectEnergeticsSession> session, const EnergeticsLinkedPlot &link);
+		[[nodiscard]] const std::optional<EnergeticsLinkedPlot> &Link() const { return m_Link; }
 
 	private:
 		void drawSource();
@@ -40,6 +44,11 @@ namespace DefectStudio
 		void drawDefectFilter(); // which defects this view plots (per window)
 		void drawBinding();
 		void drawStabilityMap();
+		void drawMapPlot(const std::string &x, const std::string &y);
+		void drawMapMarkers(const std::string &x, const std::string &y);
+		void drawMapPoints(const std::string &x, const std::string &y);
+		void drawNewPointPopup();
+		void chooseMuSet(int index); // this window's own set, or the session's
 		// The mu set this window shows: its own (after "własny μ" or in a copy) or the session's.
 		[[nodiscard]] int muSetIndex() const;
 		void drawContinuations();
@@ -63,7 +72,11 @@ namespace DefectStudio
 		std::array<double, 2> m_BindingRange{};
 		std::array<char, 64> m_NewBindingName{};
 		std::vector<std::string> m_NewReactants, m_NewProducts;
-		bool m_MapHeld = false;
+		bool m_MapHeld = false, m_OpenNewPoint = false;
+		std::array<std::string, 2> m_MapAxes;
+		SpeciesEnergies m_NewPoint;
+		std::array<char, 64> m_NewPointName{};
+		std::optional<EnergeticsLinkedPlot> m_Link; // set: this window shows only that mu set
 		ImGuiSelectionBasicStorage m_DefectSelection; // Ctrl/Shift+click in the rows table, by defect name hash
 	};
 } // namespace DefectStudio
