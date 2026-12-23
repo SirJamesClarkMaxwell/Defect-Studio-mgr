@@ -11,6 +11,9 @@
 #include "App/Application.hpp"
 #include "App/Controllers/ApplicationEventController.hpp"
 #include "App/ApplicationInternals.hpp"
+#include "App/RemoteControl.hpp"
+#include "Core/Commands/CommandRegistry.hpp"
+#include "Core/JobSystem/JobSystem.hpp"
 #include "Core/CoreLayer.hpp"
 #include "Core/Logging/LogRegistry.hpp"
 #include "Core/Logging/Logger.hpp"
@@ -224,8 +227,49 @@ namespace DefectStudio
 		DS_LOG_INFO("Entering render loop");
 		TracyMessageL("Entering render loop");
 
+		if (const auto remote = RemoteControl::ParseArguments(m_Runtime.argc, m_Runtime.argv))
+			startRemoteControl(*remote);
 		while (m_Runtime.Running() && !m_Graphics.window->ShouldClose())
 			runMainLoopFrame(clearColor, io);
+	}
+
+
+	// Every command of the registry (the command palette's list) by its ID, without arguments;
+	// semantic commands with arguments are added here as the app grows them.
+	void Application::startRemoteControl(const RemoteControl::Options &options)
+	{
+		auto coreLayer = m_LayerStack.FindLayerAs<CoreLayer>(LayerId::Core).lock();
+		RemoteControl::Hooks hooks;
+		hooks.commands = [registry = coreLayer ? coreLayer->GetCommandRegistryHandle() : WeakRef<CommandRegistry>{}] {
+			std::vector<RemoteControl::Command> commands;
+			const auto commandRegistry = registry.lock();
+			if (!commandRegistry)
+				return commands;
+			for (const CommandMeta &meta : commandRegistry->ListCommands())
+				commands.push_back({meta.id.value, meta.name + (meta.description.empty() ? "" : ": " + meta.description), "{}",
+					[registry, id = meta.id](const std::string &) -> std::string {
+						const auto target = registry.lock();
+						if (!target)
+							throw std::runtime_error("command registry is gone");
+						const auto outcome = target->Execute(id);
+						if (!outcome.HasValue())
+							throw std::runtime_error(outcome.Error().userMessage.empty() ? outcome.Error().code : outcome.Error().userMessage);
+						return "{}";
+					}});
+			return commands;
+		};
+		hooks.runningJobs = [jobs = coreLayer ? coreLayer->GetJobSystemHandle() : WeakRef<JobSystem>{}]() -> std::size_t {
+			const auto jobSystem = jobs.lock();
+			return jobSystem ? jobSystem->GetActiveJobs().size() : 0;
+		};
+		try
+		{
+			RemoteControl::Start(options, m_Graphics.window->GetNativeHandle(), std::move(hooks));
+		}
+		catch (const std::exception &exception)
+		{
+			DS_LOG_ERROR("Remote control '{}' did not start: {}", options.name, exception.what());
+		}
 	}
 
 
@@ -371,6 +415,8 @@ namespace DefectStudio
 			ZoneScopedN("Frame.SwapBuffers");
 			m_Graphics.window->SwapBuffers();
 		}
+		if (RemoteControl::AfterSwap()) // the remote client asked to quit
+			glfwSetWindowShouldClose(m_Graphics.window->GetNativeHandle(), GLFW_TRUE);
 		FrameMark;
 	}
 

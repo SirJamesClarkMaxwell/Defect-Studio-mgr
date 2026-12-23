@@ -27,6 +27,7 @@
 #include "Core/Assets/AssetManager.hpp"
 #include "Core/Capabilities/CapabilityService.hpp"
 #include "Core/Commands/CommandRegistry.hpp"
+#include "App/RemoteControl.hpp"
 #include "Core/CoreLayer.hpp"
 #include "Core/Diagnostics/StructuredError.hpp"
 #include "Core/Input/KeyBindingEvents.hpp"
@@ -288,6 +289,11 @@ namespace DefectStudio
 						specification.logLevelOverride = parsedLevel.value();
 					}
 				}
+
+				// `--open <project>`: the gui-bridge launch line (with --remote <name> --output <folder>,
+				// read by RemoteControl::ParseArguments).
+				if (argument == "--open" && index + 1 < argc && argv[index + 1][0] != '\0')
+					specification.startupProjectDirectory = Path::FromResolved(std::string(argv[index + 1]));
 
 				constexpr std::string_view projectPrefix = "--project=";
 				if (argument.starts_with(projectPrefix))
@@ -717,6 +723,7 @@ namespace DefectStudio
 		DS_LOG_INFO("Shutdown: persisting UI settings");
 		persistUiSettings();
 
+		RemoteControl::Stop(); // before the ImGui layer destroys the context
 		DS_LOG_INFO("Shutdown: clearing layers");
 		m_LayerStack.Clear();
 

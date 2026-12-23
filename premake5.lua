@@ -1,7 +1,15 @@
+-- DS_REMOTE=1: a second, separate build that another process can drive without the mouse
+-- (Vendor/ImGuiRemote, protocol in its README.md). Everything that includes ImGui is compiled
+-- with one user config that enables the Dear ImGui Test Engine; its own project files and
+-- binaries (build/generated-remote, build/bin/*-remote) never mix with the normal build.
+-- Build only the DefectStudio target there.
+_DS_REMOTE = os.getenv("DS_REMOTE") == "1"
+local generatedDir = _DS_REMOTE and "build/generated-remote/%{_ACTION}" or "build/generated/%{_ACTION}"
+
 workspace "DefectStudio"
     architecture "x86_64"
     startproject "DefectStudio"
-    location "build/generated/%{_ACTION}"
+    location(generatedDir)
     toolset(os.getenv("DS_TOOLSET") or "msc-v145")
 
     configurations {
@@ -16,6 +24,10 @@ else
     outputdir = "%{cfg.buildcfg}-%{cfg.system}-%{cfg.architecture}"
 end
 _DS_ROOT = path.getabsolute(".")
+if _DS_REMOTE then
+    outputdir = outputdir .. "-remote"
+    defines { 'IMGUI_USER_CONFIG="' .. _DS_ROOT .. '/src/Presentation/Remote/RemoteImGuiConfig.hpp"', "DS_REMOTE" }
+end
 
 -- Icon paths: absolute for Windows (VS2022 postbuild), relative for Linux (gmake2)
 -- On Windows, translate to backslashes for cmd.exe
@@ -361,6 +373,11 @@ include "Vendor/ImPlot"
 -- own premake5.lua declares the "freetype", "tinyxml2", and "msdfgen" StaticLib projects. Nothing
 -- hand-rolled here - same pattern as ImPlot, just one Vendor/ level deeper.
 include "Vendor/msdf-atlas-gen"
+if _DS_REMOTE then
+    -- freetype keeps its .vcxproj next to its sources; the remote build must not overwrite it.
+    project "freetype"
+        location(generatedDir)
+end
 
 -- Patch the vendored ImGui project from here rather than editing Vendor/imgui/imconfig.h: that
 -- file lives inside the ImGui git submodule, and `git submodule update --force`
@@ -369,9 +386,11 @@ include "Vendor/msdf-atlas-gen"
 project "ImGui"
     files { "Vendor/ImGui/misc/cpp/imgui_stdlib.h", "Vendor/ImGui/misc/cpp/imgui_stdlib.cpp" }
     includedirs { "src" }
-    filter "configurations:Debug"
-        defines { 'IMGUI_USER_CONFIG="Presentation/ImGuiUserConfig.hpp"' }
-    filter {}
+    if not _DS_REMOTE then
+        filter "configurations:Debug"
+            defines { 'IMGUI_USER_CONFIG="Presentation/ImGuiUserConfig.hpp"' }
+        filter {}
+    end
 
 DefineYamlCppProject()
 DefineGoogleTestProjects()
@@ -417,7 +436,7 @@ project "nanobind"
 filter {}
 
 project "DefectStudioPythonBridge"
-    location "build/generated/%{_ACTION}"
+    location(generatedDir)
     kind (_DS_PYTHON_EMBED_AVAILABLE and "SharedLib" or "Utility")
     language "C++"
     cppdialect "C++latest"
@@ -476,7 +495,7 @@ project "DefectStudioPythonBridge"
 filter {}
 
 project "DefectStudio"
-    location "build/generated/%{_ACTION}"
+    location(generatedDir)
     kind "ConsoleApp"
     language "C++"
     cppdialect "C++latest"
@@ -623,8 +642,22 @@ project "DefectStudio"
     filter "system:macosx"
         defines { "DS_PLATFORM_MACOS" }
 
+    filter {}
+    if _DS_REMOTE then
+        files { "Vendor/ImGuiRemote/*.cpp", "Vendor/ImGuiRemote/*.hpp", "Vendor/ImGuiTestEngine/*.cpp", "Vendor/ImGuiTestEngine/*.h" }
+        includedirs { "Vendor/ImGuiRemote", "Vendor/ImGuiTestEngine" }
+        filter { "files:Vendor/**.cpp" }
+            flags { "NoPCH" }
+            warnings "Default"
+        filter {}
+    end
+
     filter "configurations:Debug"
-        defines { "DS_DEBUG", 'IMGUI_USER_CONFIG="Presentation/ImGuiUserConfig.hpp"' }
+        defines { "DS_DEBUG" }
+    if not _DS_REMOTE then
+        filter "configurations:Debug"
+            defines { 'IMGUI_USER_CONFIG="Presentation/ImGuiUserConfig.hpp"' }
+    end
         symbols "On"
 
     filter "configurations:Release"
@@ -641,7 +674,7 @@ project "DefectStudio"
 -- (src/ScientificRuntime/PythonBindings/Render). Same app sources as DefectStudioTests; build it
 -- in Release only (the Python import lib is release, and /U_DEBUG would clash with Debug deps).
 project "DefectStudioRenderPy"
-    location "build/generated/%{_ACTION}"
+    location(generatedDir)
     kind (_DS_PYTHON_EMBED_AVAILABLE and "SharedLib" or "Utility")
     language "C++"
     cppdialect "C++latest"
@@ -720,7 +753,7 @@ project "DefectStudioRenderPy"
 filter {}
 
 project "DefectStudioTests"
-    location "build/generated/%{_ACTION}"
+    location(generatedDir)
     kind "ConsoleApp"
     language "C++"
     cppdialect "C++latest"

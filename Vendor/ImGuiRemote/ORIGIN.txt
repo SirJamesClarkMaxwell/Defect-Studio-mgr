@@ -1,0 +1,10 @@
+Copied 2026-12-23 from SST-Prototypes commit c03f5d3e (branch cuir): Core/Testing/Remote; Vendor/ImGuiTestEngine from the same worktree.
+Protocol 1. Do not edit here; ask the SST session for changes and copy again.
+
+Defect Studio remote build (src/App/RemoteControl.*):
+  DS_REMOTE=1 DS_TOOLSET=msc-v143 Vendor/Binaries/Premake/Windows/premake5.exe vs2022
+  MSBuild build/generated-remote/vs2022/DefectStudio.vcxproj /p:Configuration=Release /p:Platform=x64
+  -> build/bin/Release-windows-x86_64-remote/DefectStudio/DefectStudio.exe
+  Run: DefectStudio.exe --remote <name> --output <folder> [--open <project>]   (cwd = exe folder, own install/ settings)
+  MCP: SST gui-bridge, GUI_BRIDGE_REMOTE_DEFECT-STUDIO=<exe>, launch("defect-studio", remote=True).
+  Commands: every command-palette command by ID ("commands", "run"), no arguments yet.

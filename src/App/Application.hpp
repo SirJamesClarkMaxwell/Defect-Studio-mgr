@@ -8,6 +8,7 @@
 #include "App/ApplicationState.hpp"
 #include "App/CreationSession.hpp"
 #include "App/Managers/ConfigManager.hpp"
+#include "App/RemoteControl.hpp"
 #include "App/RendererRuntimeOpenCoordinator.hpp"
 #include "App/StructureLifecycleCoordinator.hpp"
 #include "App/Window.hpp"
@@ -100,6 +101,7 @@ namespace DefectStudio
 		void dispatchEventToLayers(TEvent &event);
 		void mainLoop();
 		void runMainLoopFrame(const ImVec4 &clearColor, ImGuiIO &io);
+		void startRemoteControl(const RemoteControl::Options &options);
 		void initializeLogger() const;
 		void shutdownLogger() const;
 		void logStartupSpecification() const;
