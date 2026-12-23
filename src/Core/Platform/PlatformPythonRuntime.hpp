@@ -15,4 +15,5 @@ namespace DefectStudio::Platform
 	[[nodiscard]] Path ResolveVenvPythonExecutable();
 	[[nodiscard]] Path ResolveEmbeddedPythonHome();
 	void SetPythonHomeEnvironment(const Path &pythonHome);
+	void SetPythonReadBufferEnvironment(int megabytes); // inherited by every script started later
 } // namespace DefectStudio::Platform

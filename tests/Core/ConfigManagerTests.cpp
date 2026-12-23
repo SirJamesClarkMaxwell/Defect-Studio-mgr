@@ -283,6 +283,7 @@ TEST(ConfigManagerTests, PseudopotentialDirSurvivesUserSettingsRoundTrip)
 {
 	DefectStudio::ApplicationConfig config;
 	config.ui.pseudopotentialDir = DefectStudio::Path::FromResolved("C:/vasp/potpaw_PBE");
+	config.ui.pythonReadBufferMb = 0;
 
 	std::string error;
 	std::string serialized;
@@ -294,6 +295,7 @@ TEST(ConfigManagerTests, PseudopotentialDirSurvivesUserSettingsRoundTrip)
 	// Compared as filesystem paths, not strings - the portable-path round trip normalises
 	// separators to the native form ("C:/x" comes back as "C:\x"), which is the same path.
 	EXPECT_EQ(restored.ui.pseudopotentialDir.Native(), config.ui.pseudopotentialDir.Native());
+	EXPECT_EQ(restored.ui.pythonReadBufferMb, 0);
 }
 
 TEST(ConfigManagerTests, PseudopotentialDirDefaultsToEmpty)

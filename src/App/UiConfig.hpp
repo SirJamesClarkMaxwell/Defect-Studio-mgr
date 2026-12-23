@@ -20,6 +20,9 @@ namespace DefectStudio
 		float fontScaleStepMax = 1.0f;
 		float fontScaleStepSliderMax = 0.5f;
 		Path pseudopotentialDir;
+		// Read buffer of the Python VASP readers for uncompressed files, MB; 0 = Python's default
+		// (8 KB requests, slow over SSHFS). Passed to the scripts as PUNTUKAS2_READ_BUFFER_MB.
+		int pythonReadBufferMb = 64;
 	};
 
 	// Post-"Add to Project" behaviour of a structure creation session. Two workflows want opposite

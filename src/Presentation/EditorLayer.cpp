@@ -22,6 +22,7 @@
 #include "Core/Input/ContextManager.hpp"
 #include "Core/Input/KeymapResolver.hpp"
 #include "Core/Platform/FileDialog.hpp"
+#include "Core/Platform/PlatformPythonRuntime.hpp"
 #include "Core/Utils/Input.hpp"
 #include "Core/Utils/KeyCodes.hpp"
 #include "Core/Logging/Logger.hpp"
@@ -323,6 +324,7 @@ namespace DefectStudio
 	{
 		// Before the m_UiState guard below: the wizard needs this whether or not the UI state exists.
 		pushPseudopotentialStateToWizard(!config.ui.pseudopotentialDir.Empty());
+		Platform::SetPythonReadBufferEnvironment(config.ui.pythonReadBufferMb); // inherited by the scripts
 
 		if (m_UiState == nullptr)
 		{

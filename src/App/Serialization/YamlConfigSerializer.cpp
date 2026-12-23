@@ -956,6 +956,9 @@ namespace DefectStudio
 					ReadString(root, pseudopotentialPath, {},
 						config.ui.pseudopotentialDir.Empty() ? "" : config.ui.pseudopotentialDir.String())));
 
+			config.ui.pythonReadBufferMb = std::clamp(ReadValue(root, Path2{uiSection, Name(UiKey::PythonReadBufferMb)}, {},
+				config.ui.pythonReadBufferMb), 0, 1024);
+
 			ApplyAppearanceYaml(root, config.appearance);
 
 			const char *structureCreationSection = Name(SectionKey::StructureCreation);
@@ -1944,6 +1947,7 @@ namespace DefectStudio
 			out << YAML::Key << "settings_preview_enabled" << YAML::Value << config.ui.settingsPreviewEnabled;
 			out << YAML::Key << "settings_auto_save_on_preview" << YAML::Value << config.ui.settingsAutoSaveOnPreview;
 			out << YAML::Key << "pseudopotential_dir" << YAML::Value << toPortablePathValue(config, config.ui.pseudopotentialDir.String());
+			out << YAML::Key << "python_read_buffer_mb" << YAML::Value << config.ui.pythonReadBufferMb;
 			out << YAML::EndMap;
 			out << YAML::Key << WindowSection << YAML::Value << YAML::BeginMap;
 			out << YAML::Key << "x" << YAML::Value << config.window.x;
@@ -1992,6 +1996,7 @@ namespace DefectStudio
 			out << YAML::Key << "settings_preview_enabled" << YAML::Value << config.ui.settingsPreviewEnabled;
 			out << YAML::Key << "settings_auto_save_on_preview" << YAML::Value << config.ui.settingsAutoSaveOnPreview;
 			out << YAML::Key << "pseudopotential_dir" << YAML::Value << toPortablePathValue(config, config.ui.pseudopotentialDir.String());
+			out << YAML::Key << "python_read_buffer_mb" << YAML::Value << config.ui.pythonReadBufferMb;
 			out << YAML::EndMap;
 
 			emitAppearance(out, config.appearance);

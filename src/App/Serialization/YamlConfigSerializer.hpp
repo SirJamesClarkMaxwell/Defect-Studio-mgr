@@ -199,6 +199,7 @@ namespace DefectStudio
 			FontScaleStepMin,
 			FontScaleStepSliderMax,
 			PseudopotentialDir,
+			PythonReadBufferMb,
 		};
 
 		enum class WindowKey
@@ -410,6 +411,7 @@ namespace DefectStudio
 			{UiKey::FontScaleStepMin, "min"},
 			{UiKey::FontScaleStepSliderMax, "slider_max"},
 			{UiKey::PseudopotentialDir, "pseudopotential_dir"},
+			{UiKey::PythonReadBufferMb, "python_read_buffer_mb"},
 		};
 
 		inline const std::unordered_map<WindowKey, const char *> WindowKeyNames = {

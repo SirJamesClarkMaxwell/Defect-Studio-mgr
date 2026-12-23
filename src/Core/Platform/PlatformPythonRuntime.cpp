@@ -114,4 +114,14 @@ namespace DefectStudio::Platform
 		setenv("PYTHONHOME", pythonHomeUtf8.c_str(), 1);
 #endif
 	}
+
+	void SetPythonReadBufferEnvironment(const int megabytes)
+	{
+		const std::string value = std::to_string(megabytes);
+#if defined(DS_PLATFORM_WINDOWS)
+		_putenv_s("PUNTUKAS2_READ_BUFFER_MB", value.c_str());
+#else
+		setenv("PUNTUKAS2_READ_BUFFER_MB", value.c_str(), 1);
+#endif
+	}
 } // namespace DefectStudio::Platform
