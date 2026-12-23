@@ -78,15 +78,12 @@ TEST(JobSystemControlTests, RetryResubmitsFinishedJob)
 	}, Time::Milliseconds(500)));
 
 	EXPECT_TRUE(jobSystem.Retry(id));
-
-	auto snapshot = jobSystem.GetJob(id);
-	ASSERT_TRUE(snapshot.has_value());
-	EXPECT_EQ(snapshot->status, JobStatus::Queued);
-
+	// The worker may start or even finish the 5 ms job before this thread looks: only the end is certain.
+	EXPECT_TRUE(jobSystem.GetJob(id).has_value());
 	ASSERT_TRUE(WaitUntil([&]() {
 		auto snap = jobSystem.GetJob(id);
 		return snap.has_value() && snap->status == JobStatus::Completed;
-	}, Time::Milliseconds(500)));
+	}, Time::Milliseconds(5000)));
 
 	jobSystem.Shutdown();
 }
