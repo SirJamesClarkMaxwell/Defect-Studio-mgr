@@ -28,6 +28,14 @@ namespace DefectStudio
 	[[nodiscard]] std::optional<std::size_t> PickAtomAlongRay(
 		const RendererWindowState &windowState, const glm::vec3 &rayOrigin, const glm::vec3 &rayDirection);
 
+	// What a plain click along the ray selects: the pickable atom or bond nearest to the camera (the
+	// atom on a tie), or neither.
+	struct ViewportHit
+	{
+		std::optional<std::size_t> atom, bond;
+	};
+	[[nodiscard]] ViewportHit PickNearest(const RendererWindowState &windowState, const ViewportPickRay &ray);
+
 	[[nodiscard]] glm::vec3 ComputeViewportWorldPosition(const RendererWindowState &windowState, float relX, float relY);
 
 	// Ray-cast atom pick for one viewport, publishing AtomSelectionRequested (a miss publishes an

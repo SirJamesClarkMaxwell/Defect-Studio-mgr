@@ -3,12 +3,19 @@
 #include "Presentation/EditorLayer.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
+#include <set>
 #include <stdexcept>
 
 #include <nlohmann/json.hpp>
 
+#include "Core/EventSystem/BusEventSystem/EventBus.hpp"
+#include "Events/RendererEvents.hpp"
 #include "Presentation/Panels/DefectEnergeticsSession.hpp"
+#include "Presentation/Panels/ViewportPicking.hpp"
+#include "Renderer/RendererLayer.hpp"
+#include "Renderer/Scene/SelectionHitTest.hpp"
 
 namespace DefectStudio
 {
@@ -97,6 +104,79 @@ namespace DefectStudio
 					throw std::invalid_argument("no mu set named " + name);
 				energetics->SelectMuSet(static_cast<int>(found - sets.begin()));
 				return json{{"mu_set", name}}.dump();
+			}});
+
+		// A structure window by its title or id; without one, the last used.
+		const auto structureWindow = [weakLayer = m_RendererLayer](const json &input) -> RendererWindowState & {
+			const auto layer = weakLayer.lock();
+			if (!layer)
+				throw std::runtime_error("the renderer is not available");
+			const std::string wanted = input.value("window", layer->GetLastFocusedViewportWindowId());
+			for (RendererWindowState &window : layer->GetWindows())
+				if (window.windowId == wanted || window.title == wanted)
+					return window;
+			std::string names;
+			for (const RendererWindowState &window : layer->GetWindows())
+				names += (names.empty() ? "" : ", ") + window.title;
+			throw std::invalid_argument("no structure window '" + wanted + "'; open: " + names);
+		};
+		commands.push_back({"structure.atoms_in_view",
+			"Atoms of a structure window inside the shown picture: index, element, position in Angstrom, pixel of the "
+			"frame (a click there picks the atom when `front` is true), selected. `element` filters; `hidden_too` adds "
+			"atoms behind others. Toolbars over the picture are not taken into account.",
+			R"({"type":"object","properties":{"window":{"type":"string"},"element":{"type":"string"},"hidden_too":{"type":"boolean"}}})",
+			[structureWindow](const std::string &arguments) {
+				const json input = json::parse(arguments.empty() ? "{}" : arguments);
+				const RendererWindowState &window = structureWindow(input);
+				const std::string element = input.value("element", std::string());
+				const bool hiddenToo = input.value("hidden_too", false);
+				json result{{"window", window.title}, {"atoms", json::array()}};
+				if (!window.camera)
+					return result.dump();
+				const glm::mat4 viewProjection = window.camera->ProjectionMatrix() * window.camera->ViewMatrix();
+				for (std::size_t i = 0; i < window.structure.atoms.size(); ++i)
+				{
+					const RendererAtomData &atom = window.structure.atoms[i];
+					if (!atom.visible || (!element.empty() && atom.element != element))
+						continue;
+					const auto pixel = SelectionHitTest::ProjectToScreen(viewProjection, window.viewportSize, atom.cartesianPosition + window.viewOffset);
+					if (!pixel || pixel->x < 0.0f || pixel->y < 0.0f || pixel->x >= window.viewportSize.x || pixel->y >= window.viewportSize.y)
+						continue;
+					// The whole pixel a client can click, not the exact centre: in a column of atoms they differ.
+					const glm::vec2 click = glm::round(window.viewportOrigin + *pixel);
+					const auto ray = ComputeViewportPickRay(window, click - window.viewportOrigin, window.viewportSize);
+					const bool front = ray && PickNearest(window, *ray).atom == i;
+					if (!front && !hiddenToo)
+						continue;
+					const auto &selected = window.selectedAtomIndices;
+					result["atoms"].push_back({{"index", i}, {"element", atom.element}, {"front", front},
+						{"position", {atom.cartesianPosition.x, atom.cartesianPosition.y, atom.cartesianPosition.z}},
+						{"x", static_cast<int>(click.x)}, {"y", static_cast<int>(click.y)},
+						{"selected", std::find(selected.begin(), selected.end(), i) != selected.end()}});
+				}
+				return result.dump();
+			}});
+		commands.push_back({"structure.select_atoms", "Select the atoms with these indices (0-based, as in structure.atoms_in_view); an empty list clears the selection.",
+			R"({"type":"object","properties":{"window":{"type":"string"},"indices":{"type":"array","items":{"type":"integer","minimum":0}}},"required":["indices"]})",
+			[structureWindow, eventBus = m_EventBus](const std::string &arguments) {
+				const json input = json::parse(arguments);
+				const RendererWindowState &window = structureWindow(input);
+				const auto indices = input.at("indices").get<std::set<std::size_t>>();
+				if (!eventBus)
+					throw std::runtime_error("the event bus is not available");
+				if (!indices.empty() && *indices.rbegin() >= window.structure.atoms.size())
+					throw std::invalid_argument("atom index " + std::to_string(*indices.rbegin()) + ": the structure has " + std::to_string(window.structure.atoms.size()) + " atoms");
+				// The same events as clicks: the first replaces the selection, the others add to it.
+				RendererEvents::Viewport::AtomSelectionRequested event;
+				event.windowId = window.windowId;
+				eventBus->Publish(event);
+				event.additive = true;
+				for (const std::size_t index : indices)
+				{
+					event.atomIndex = index;
+					eventBus->Publish(event);
+				}
+				return json{{"window", window.title}, {"selected", window.selectedAtomIndices.size()}}.dump();
 			}});
 		return commands;
 	}

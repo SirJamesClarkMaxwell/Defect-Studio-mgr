@@ -51,6 +51,7 @@ namespace DefectStudio
 		SceneRegistry sceneRegistry;
 		Unique<RendererViewCamera> camera;
 		glm::vec2 viewportSize = glm::vec2(640.0f, 480.0f);
+		glm::vec2 viewportOrigin = glm::vec2(0.0f); // top left of the image in the frame, last drawn
 		bool showGrid = true;
 		bool showCellBox = true;
 		// task/51: the vacancy markers (RendererStructureData::vacancies). Toggled by the Scene

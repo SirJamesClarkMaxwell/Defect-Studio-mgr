@@ -153,15 +153,9 @@ namespace DefectStudio
 		}
 	}
 
-	void HandleViewportPick(
-		RendererWindowState &windowState, float relX, float relY, bool additive, RendererLayer &layer)
+	ViewportHit PickNearest(const RendererWindowState &windowState, const ViewportPickRay &ray)
 	{
-		if (!windowState.camera)
-			return;
-
-		const auto ray = ComputeViewportPickRay(windowState, glm::vec2(relX, relY), windowState.viewportSize);
-		if (!ray) return;
-		const glm::vec3 rayOrigin = ray->origin, rayDir = ray->direction;
+		const glm::vec3 rayOrigin = ray.origin, rayDir = ray.direction;
 
 		float bestAtomT = std::numeric_limits<float>::max();
 		std::size_t hitAtomIndex = std::numeric_limits<std::size_t>::max();
@@ -207,16 +201,31 @@ namespace DefectStudio
 		// atom always wins if its inflated pick sphere was touched at all", which used to make a bond
 		// unselectable whenever its own click point also fell inside a same-ray atom sphere further
 		// along, even if the bond surface was the nearer of the two along the ray.
-		const bool atomHit = hitAtomIndex != std::numeric_limits<std::size_t>::max();
-		const bool bondHit = hitBondIndex != std::numeric_limits<std::size_t>::max();
+		ViewportHit hit;
+		if (hitAtomIndex != std::numeric_limits<std::size_t>::max() && bestAtomT <= bestBondT)
+			hit.atom = hitAtomIndex;
+		else if (hitBondIndex != std::numeric_limits<std::size_t>::max())
+			hit.bond = hitBondIndex;
+		return hit;
+	}
+
+	void HandleViewportPick(
+		RendererWindowState &windowState, float relX, float relY, bool additive, RendererLayer &layer)
+	{
+		if (!windowState.camera)
+			return;
+
+		const auto ray = ComputeViewportPickRay(windowState, glm::vec2(relX, relY), windowState.viewportSize);
+		if (!ray) return;
+		const ViewportHit hit = PickNearest(windowState, *ray);
 		// Empty space is the gesture that means "deselect everything"; landing on an atom or a bond
 		// is not. Clearing on an atom hit as well made the arrow anchor/colour actions unreachable -
 		// the buttons need an arrow and its two atoms selected at once, and picking the atoms threw the arrow
 		// away. Atoms and annotations coexist in the selection; SceneTransform decides which of
 		// them the gizmo actually moves.
-		if (!additive && !atomHit && !bondHit)
+		if (!additive && !hit.atom && !hit.bond)
 			ClearAnnotationSelections(windowState);
-		if (atomHit && (!bondHit || bestAtomT <= bestBondT))
+		if (hit.atom)
 		{
 			HandleAtomPick(windowState, relX, relY, additive, layer);
 			return;
@@ -226,7 +235,7 @@ namespace DefectStudio
 		if (eventBus == nullptr)
 			return;
 
-		if (!bondHit)
+		if (!hit.bond)
 		{
 			RendererEvents::Viewport::AtomSelectionRequested event;
 			event.windowId = windowState.windowId;
@@ -237,7 +246,7 @@ namespace DefectStudio
 
 		RendererEvents::Viewport::BondSelectionRequested event;
 		event.windowId = windowState.windowId;
-		event.bondIndex = hitBondIndex;
+		event.bondIndex = *hit.bond;
 		event.additive = additive;
 		eventBus->Publish(event);
 	}

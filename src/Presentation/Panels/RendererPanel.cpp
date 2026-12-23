@@ -241,6 +241,7 @@ namespace DefectStudio
 		const ImVec2 viewportSize(windowState.viewportSize.x, windowState.viewportSize.y);
 
 		const ImVec2 imageOrigin = ImGui::GetCursorScreenPos();
+		windowState.viewportOrigin = glm::vec2(imageOrigin.x, imageOrigin.y);
 
 		const unsigned int textureId = m_Layer.RenderToFbo(
 			windowState.windowId,

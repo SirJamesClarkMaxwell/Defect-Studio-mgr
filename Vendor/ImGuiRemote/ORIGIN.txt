@@ -7,4 +7,5 @@ Defect Studio remote build (src/App/RemoteControl.*):
   -> build/bin/Release-windows-x86_64-remote/DefectStudio/DefectStudio.exe
   Run: DefectStudio.exe --remote <name> --output <folder> [--open <project>]   (cwd = exe folder, own install/ settings)
   MCP: SST gui-bridge, GUI_BRIDGE_REMOTE_DEFECT-STUDIO=<exe>, launch("defect-studio", remote=True).
-  Commands: every command-palette command by ID ("commands", "run"), no arguments yet.
+  Commands ("commands", "run"): every command-palette command by ID, and with arguments energetics.state,
+  energetics.select_mu_set, structure.atoms_in_view, structure.select_atoms (src/Presentation/EditorLayerRemote.cpp).
