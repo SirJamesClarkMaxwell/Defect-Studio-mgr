@@ -294,6 +294,7 @@ namespace DefectStudio
 	private:
 		PanelRegistry m_Panels;
 		bool m_PanelsInitialized = false;
+		bool m_ReloadProject = false; // files of the active project changed on disk (ProjectSyncPanel)
 		Ref<EventBus> m_EventBus;
 		Ref<LogRegistry> m_LogRegistry;
 		WeakRef<JobSystem> m_JobSystem;

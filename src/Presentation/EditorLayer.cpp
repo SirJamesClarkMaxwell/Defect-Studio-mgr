@@ -224,6 +224,9 @@ namespace DefectStudio
 		if (m_SceneDensityLoader != nullptr)
 			m_SceneDensityLoader->Update();
 
+		if (std::exchange(m_ReloadProject, false) && m_ActiveProject.has_value())
+			openProject(Path(m_ActiveProjectDirectory)); // a copy: openProject assigns the member
+
 		// Session commits happen on this main-thread boundary, once per frame even with closed views.
 		if (m_DefectEnergeticsSession)
 		{

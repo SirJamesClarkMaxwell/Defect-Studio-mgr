@@ -73,6 +73,7 @@
 #include "Presentation/Panels/StructureCreationTabsPanel.hpp"
 #include "Presentation/Panels/StructureHubPanel.hpp"
 #include "Presentation/Panels/ScriptsPanel.hpp"
+#include "Presentation/Panels/ProjectSyncPanel.hpp"
 #include "Presentation/Panels/ShakeNBreakPanel.hpp"
 #include "Presentation/Panels/TerminalPanel.hpp"
 #include "Presentation/Panels/TextEditorPanel.hpp"
@@ -401,6 +402,9 @@ namespace DefectStudio
 					DS_LOG_WARN("Electronic structure command registration failed: {}", result.Error().technicalDetails);
 			}
 		}
+		registerPanel<ProjectSyncPanel>(m_JobSystem,
+			[this]() { return m_ActiveProject.has_value() ? m_ActiveProjectDirectory : Path{}; },
+			[this]() { m_ReloadProject = true; });
 		m_SettingsPanelId = registerPanel<SettingsPanel>(
 			m_EventBus,
 			m_JobSystem,
