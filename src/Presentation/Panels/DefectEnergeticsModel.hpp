@@ -95,6 +95,14 @@ namespace DefectStudio
 	[[nodiscard]] std::vector<std::array<double, 2>> BindingCurve(
 		const std::map<std::string, EnergeticsDefectLines> &lines, const EnergeticsBinding &binding, double gap);
 
+	// E_b at `fermi` on the corners of BindingCurve (not empty), linear between them.
+	[[nodiscard]] double CurveAt(const std::vector<std::array<double, 2>> &curve, double fermi);
+
+	// "E_F (eV)" and one "<reaction> (eV)" column per reaction with a curve; E_F every 0.01 eV up to
+	// and including the gap.
+	[[nodiscard]] std::string BindingTsv(const std::map<std::string, EnergeticsDefectLines> &lines,
+		const std::vector<EnergeticsBinding> &bindings, double gap);
+
 	// The files the TSV export writes, as (file name, UTF-8 text). Tab separated, one header line,
 	// numbers with {:.10g}, empty cell = no value, "\n" line ends. Only included rows.
 	// - "states.tsv": one line per (mu set, row), grouped by mu set (model.muSets order); header

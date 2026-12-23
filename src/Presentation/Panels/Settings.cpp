@@ -957,6 +957,16 @@ namespace DefectStudio
 		}
 		ImGui::TextWrapped("Worker pool changes are applied live when saved.");
 
+		ImGui::SeparatorText("Pliki VASP");
+		ImGui::SetNextItemWidth(8.0f * ImGui::GetFontSize());
+		if (ImGui::InputInt("Bufor odczytu [MB]", &m_DraftConfig.ui.pythonReadBufferMb, 16, 64))
+		{
+			m_DraftConfig.ui.pythonReadBufferMb = std::clamp(m_DraftConfig.ui.pythonReadBufferMb, 0, 1024);
+			m_DraftDirty = true;
+		}
+		ImGui::SetItemTooltip("Większy bufor przyspiesza czytanie vasprun.xml i OUTCAR z dysku sieciowego (O:, K:).\n"
+			"0 = odczyt małymi kawałkami, jak domyślnie w Pythonie. Wyniki są takie same.");
+
 		ImGui::SeparatorText("Event queue");
 		int initialCapacity = static_cast<int>(m_DraftConfig.eventQueue.initialCapacity);
 		int growthStep = static_cast<int>(m_DraftConfig.eventQueue.growthStep);

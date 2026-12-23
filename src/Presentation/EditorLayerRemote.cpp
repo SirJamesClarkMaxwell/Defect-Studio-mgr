@@ -23,15 +23,6 @@ namespace DefectStudio
 				value = std::min(value, lines.intercepts[k] + lines.charges[k] * fermi);
 			return value;
 		}
-
-		// E_b at `fermi` on the corners of BindingCurve.
-		double CurveAt(const std::vector<std::array<double, 2>> &curve, const double fermi)
-		{
-			for (std::size_t i = 1; i < curve.size(); ++i)
-				if (fermi <= curve[i][0])
-					return curve[i - 1][1] + (curve[i][1] - curve[i - 1][1]) * (fermi - curve[i - 1][0]) / (curve[i][0] - curve[i - 1][0]);
-			return curve.empty() ? 0.0 : curve.back()[1];
-		}
 	} // namespace
 
 	std::vector<RemoteControl::Command> EditorLayer::RemoteCommands()

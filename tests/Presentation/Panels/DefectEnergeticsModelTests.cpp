@@ -367,5 +367,11 @@ namespace DefectStudio::Tests
 		// Twice the same reactant counts twice; an unknown defect gives no curve.
 		EXPECT_NEAR(BindingCurve(lines, {"2A", {"A", "A"}, {"AB"}}, gap).front()[1], 1.0, 1e-12);
 		EXPECT_TRUE(BindingCurve(lines, {"?", {"A", "C"}, {"AB"}}, gap).empty());
+
+		// The TSV: 0, 0.01 ... and the gap itself; a reaction without a curve has no column.
+		const std::string tsv = BindingTsv(lines, {{"A + B", {"A", "B"}, {"AB"}}, {"?", {"C"}, {"AB"}}}, 1.505);
+		EXPECT_TRUE(tsv.starts_with("E_F (eV)\tA + B (eV)\n0\t0\n0.01\t0.01\n"));
+		EXPECT_TRUE(tsv.ends_with("\n1.5\t1\n1.505\t1\n"));
+		EXPECT_EQ(std::count(tsv.begin(), tsv.end(), '\n'), 1 + 151 + 1);
 	}
 } // namespace DefectStudio::Tests

@@ -14,19 +14,6 @@ namespace DefectStudio
 {
 	namespace
 	{
-		// E_b at `fermi` on the exact corners of BindingCurve.
-		double CurveAt(const std::vector<std::array<double, 2>> &curve, const double fermi)
-		{
-			const auto next = std::lower_bound(curve.begin(), curve.end(), fermi,
-				[](const std::array<double, 2> &point, const double x) { return point[0] < x; });
-			if (next == curve.begin())
-				return curve.front()[1];
-			if (next == curve.end())
-				return curve.back()[1];
-			const auto &a = *(next - 1), &b = *next;
-			return a[1] + (b[1] - a[1]) * (fermi - a[0]) / (b[0] - a[0]);
-		}
-
 		std::string SideText(const std::vector<std::string> &defects)
 		{
 			std::string text;
@@ -160,28 +147,11 @@ namespace DefectStudio
 		ImGui::SameLine();
 		if (ImGui::SmallButton("Kopiuj TSV"))
 		{
-			// E_F every 0.01 eV up to and including the gap, one column per shown reaction.
-			std::string tsv = "E_F (eV)";
-			std::vector<std::vector<std::array<double, 2>>> curves;
+			std::vector<EnergeticsBinding> shownBindings;
 			for (const auto &binding : bindings)
 				if (!m_HiddenBindings.contains(binding.name))
-					if (auto curve = BindingCurve(lines, binding, gap); !curve.empty())
-					{
-						tsv += "\t" + binding.name + " (eV)";
-						curves.push_back(std::move(curve));
-					}
-			tsv += "\n";
-			const int steps = static_cast<int>(gap / 0.01);
-			for (int i = 0; i <= steps + 1; ++i)
-			{
-				const double fermi = std::min(gap, 0.01 * i);
-				tsv += std::format("{:.10g}", fermi);
-				for (const auto &curve : curves)
-					tsv += std::format("\t{:.10g}", CurveAt(curve, fermi));
-				tsv += "\n";
-				if (fermi >= gap)
-					break;
-			}
+					shownBindings.push_back(binding);
+			const std::string tsv = BindingTsv(lines, shownBindings, gap);
 			ImGui::SetClipboardText(tsv.c_str());
 		}
 		ImGui::SetItemTooltip("Pokazane reakcje co 0.01 eV do schowka (do Origin).");
