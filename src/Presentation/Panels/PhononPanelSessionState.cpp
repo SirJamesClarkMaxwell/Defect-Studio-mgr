@@ -22,7 +22,7 @@ namespace DefectStudio
 		clearWindow();
 		cancelJob();
 		m_ModeVectorCache.clear();
-		cancelFigureJob();
+		m_Figures.Cancel();
 		CancelDatasetScan();
 		clearExperimentalSpectra();
 		m_ServerResults.clear(); m_ServerChecked.clear(); m_ServerRuns.clear();

@@ -10,6 +10,7 @@
 
 #include "Presentation/Panels/DefectEnergeticsSession.hpp"
 #include "Presentation/Panels/IPanel.hpp"
+#include "Presentation/Panels/PlotWidgets.hpp"
 
 namespace DefectStudio
 {
@@ -53,6 +54,9 @@ namespace DefectStudio
 		[[nodiscard]] int muSetIndex() const;
 		void drawContinuations();
 		void drawFormation();
+		void drawFermiPlot(PlotData plot); // export buttons and a plot over E_F, fills the window
+		void drawPlotExports(PlotData &plot);
+		[[nodiscard]] static std::vector<glm::vec4> plotColours();
 		void drawExport();
 		void drawConcentrations();
 		void drawConcentrationInputs();
@@ -63,13 +67,14 @@ namespace DefectStudio
 		View m_View;
 		int m_ConcentrationLambda = 0, m_ConcentrationTemperature = 0, m_ConcentrationMap = 0;
 		float m_ConcentrationHeight = 300.0f;
-		std::array<double, 2> m_FormationRange{};
 		std::array<char, 64> m_NewPhaseFormula{}, m_NewSetName{};
 		// A copy (Clone) starts with its own mu set so two windows can show two conditions side by
 		// side; empty = follow the session's active set.
 		std::string m_OwnMuSet;
 		std::set<std::string> m_HiddenInView, m_HiddenBindings;
-		std::array<double, 2> m_BindingRange{};
+		std::array<double, 2> m_PlotRange{}; // the axis follows the data only when it changes, so it can be zoomed
+		std::set<std::string> m_LegendHidden;
+		PlotExportState m_PlotExport;
 		std::array<char, 64> m_NewBindingName{};
 		std::vector<std::string> m_NewReactants, m_NewProducts;
 		bool m_MapHeld = false, m_OpenNewPoint = false;

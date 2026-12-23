@@ -44,7 +44,7 @@ namespace DefectStudio
 		pollDispersionJob();
 		pollBulkModeJob();
 		pollModeVectorJob();
-		pollFigureJob();
+		m_Figures.Poll();
 		PollExperimentalSpectra();
 		submitNextBatch();
 		(void)PollDatasetScan();

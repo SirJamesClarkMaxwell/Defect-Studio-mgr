@@ -201,6 +201,7 @@ namespace DefectStudio
 				DS_LOG_WARN("EditorLayer: energetics.yaml: {}", warning);
 		}
 		session->SetPersistedState(std::move(file));
+		session->SetProjectDirectory(m_ActiveProject.has_value() ? m_ActiveProjectDirectory : Path{});
 		session->SetSaveHandler([this](const EnergeticsFile &energetics) {
 			if (!m_ActiveProject.has_value())
 				return;

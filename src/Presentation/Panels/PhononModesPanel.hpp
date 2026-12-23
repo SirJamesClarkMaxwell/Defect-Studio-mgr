@@ -84,15 +84,7 @@ namespace DefectStudio
 
 		void persist();
 		void drawDispersionPlot();
-		void drawFigure(const PlotData &plot, const std::string &label);
-		struct FigureState
-		{
-			std::array<char, 512> name{};
-			float widthCm = 8.5f, heightCm = 6.5f;
-			bool pdf = true, svg = false, png = false;
-		};
-		std::unordered_map<std::string, FigureState> m_Figures;
-		Path m_FigureProject;
+		void drawFigure(const PlotData &plot, const std::string &label) { m_Session->m_Figures.Draw(plot, label, m_Session->m_ProjectDirectory); }
 
 		Ref<PhononPanelSession> m_Session;
 		View m_View;

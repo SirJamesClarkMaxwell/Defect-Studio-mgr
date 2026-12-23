@@ -2,6 +2,7 @@
 
 #include <string>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include "Core/Utils/Path.hpp"
@@ -30,6 +31,7 @@ namespace DefectStudio
 		Path source;
 		PlotSeriesStyle style;
 		PlotMarker marker;
+		bool legend = true;
 	};
 
 	struct PlotAxisData
@@ -38,6 +40,14 @@ namespace DefectStudio
 		std::string unit;
 		double minimum = 0, maximum = 0;
 		bool log = false;
+		std::vector<std::pair<double, std::string>> ticks; // named positions instead of numbers
+	};
+
+	struct PlotAnnotation // text centred just above (or below) the point
+	{
+		double x = 0, y = 0;
+		std::string text;
+		bool below = false;
 	};
 
 	struct PlotData
@@ -47,6 +57,7 @@ namespace DefectStudio
 		PlotAxisData x, y, y2;
 		bool hasY2 = false;
 		std::vector<PlotSeriesData> series;
+		std::vector<PlotAnnotation> annotations;
 	};
 
 	[[nodiscard]] std::vector<DataTableColumn> PlotDataColumns(const PlotData &plot, const Path &project,

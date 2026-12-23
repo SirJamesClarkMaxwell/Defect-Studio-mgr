@@ -91,6 +91,14 @@ def validate(spec):
         low, high = number(axis["minimum"], True), number(axis["maximum"], True)
         if low < high and axis["log"] and low <= 0:
             raise ValueError("Log axis limits must be positive")
+        for position, label in axis.get("ticks", []):
+            number(position)
+            text(label)
+    for note in plot.get("annotations", []):
+        number(note["x"])
+        number(note["y"])
+        text(note["text"])
+        boolean(note.get("below", False))
     if not isinstance(plot["series"], list):
         raise ValueError("Series must be an array")
     for series in plot["series"]:
@@ -113,6 +121,7 @@ def validate(spec):
             if not isinstance(color, list) or len(color) != 4 or any(not 0 <= number(v) <= 1 for v in color):
                 raise ValueError("Color must have four components in [0, 1]")
         boolean(style["visible"])
+        boolean(series.get("legend", True))
         boolean(style["filled"])
         if (number(style["weight"]) <= 0 or not 0 <= number(style["fillAlpha"]) <= 1
                 or integer(style["lineStyle"]) not in range(4)):
@@ -144,6 +153,8 @@ def configure_axis(ax, axis, direction):
     # Adapters use equal limits for an axis fitted to the visible data.
     if low < high:
         getattr(ax, f"set_{direction}lim")(low, high)
+    if axis.get("ticks"):
+        getattr(ax, f"set_{direction}ticks")(*zip(*axis["ticks"]))
 
 
 def render(spec_path, out_dir=None, requested_formats=None):
@@ -209,15 +220,29 @@ def render(spec_path, out_dir=None, requested_formats=None):
                     fill_color = list(to_rgba(color))
                     fill_color[3] *= style["fillAlpha"]
                     ax.fill_between(x, y, 0, color=fill_color)
-                if series["label"] and series["label"] not in labels:
+                if series["label"] and series.get("legend", True) and series["label"] not in labels:
                     handles.append(artist)
                     labels.append(series["label"])
             configure_axis(left, plot["x"], "x")
             configure_axis(left, plot["y"], "y")
             if right is not None:
                 configure_axis(right, plot["y2"], "y")
+            notes = plot.get("annotations", [])
+            note_size = 0.83 * matplotlib.rcParams["font.size"]
+            if notes and plot["x"].get("ticks"):  # one column per tick: the text must fit its column
+                column = 0.88 * spec["widthCm"] / 2.54 * 72 / len(plot["x"]["ticks"])
+                note_size = max(4, min(note_size, column / (0.52 * max(len(note["text"]) for note in notes))))
+            for note in notes:
+                below = note.get("below", False)
+                left.annotate(note["text"], (note["x"], note["y"]), xytext=(0, -2 if below else 2), textcoords="offset points",
+                              ha="center", va="top" if below else "bottom", fontsize=note_size, annotation_clip=False)
             left.set_title(plot["title"])
-            if handles:
+            if len(handles) > 6:  # a long legend would cover the plot
+                fitting = 0.9 * spec["heightCm"] / 2.54 * 72 / (1.5 * len(handles))
+                fig.legend(handles, labels, loc="outside right upper",
+                           fontsize=max(4, min(matplotlib.rcParams["legend.fontsize"], fitting))
+                           if isinstance(matplotlib.rcParams["legend.fontsize"], (int, float)) else None)
+            elif handles:
                 left.legend(handles, labels)
             for output_format in selected:
                 output = destination / f"{spec['name']}.{output_format}"
@@ -241,11 +266,12 @@ def self_test():
     spec = {"schemaVersion": 1, "name": "self_test", "widthCm": 8.5, "heightCm": 6.5,
             "style": "thesis", "formats": ["pdf", "svg", "png"], "dpi": 100,
             "createdBy": "render_figure self-test", "plot": {
-                "id": "S", "title": "S", "x": axis, "y": {**axis, "labelTex": "S_k", "unit": ""},
+                "id": "S", "title": "S", "x": {**axis, "ticks": [[1, "VV"], [2, "4-6"]]},
+                "annotations": [{"x": 1, "y": 1, "text": "(+1/0) 1.25"}], "y": {**axis, "labelTex": "S_k", "unit": ""},
                 "y2": {**axis, "labelTex": r"S(\hbar\omega)", "unit": "meV^{-1}"}, "hasY2": True,
                 "series": [
                     {"id": "stems", "label": "modes", "kind": "Stems", "x": [1, 2], "y": [1, 2],
-                     "yAxis": 0, "source": "fixture", "style": style},
+                     "yAxis": 0, "source": "fixture", "style": style, "legend": False},
                     {"id": "line", "label": "spectrum", "kind": "Segments", "x": [0, 1, None, 2, 3],
                      "y": [0, 1, None, 2, 0], "yAxis": 1, "source": "fixture", "style": {**style, "filled": True}},
                 ]}}

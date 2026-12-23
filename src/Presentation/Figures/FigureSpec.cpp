@@ -49,8 +49,10 @@ namespace DefectStudio
 
 		Json Axis(const PlotAxisData &axis)
 		{
-			return {{"labelTex", axis.labelTex}, {"unit", axis.unit}, {"minimum", Number(axis.minimum)},
+			Json result{{"labelTex", axis.labelTex}, {"unit", axis.unit}, {"minimum", Number(axis.minimum)},
 				{"maximum", Number(axis.maximum)}, {"log", axis.log}};
+			for (const auto &[position, label] : axis.ticks) result["ticks"].push_back(Json::array({Number(position), label}));
+			return result;
 		}
 
 		PlotAxisData ReadAxis(const Json &value)
@@ -59,6 +61,8 @@ namespace DefectStudio
 				ReadNumber(value.at("minimum")), ReadNumber(value.at("maximum")), value.at("log").get<bool>()};
 			if (std::isfinite(axis.minimum) && std::isfinite(axis.maximum) && axis.minimum < axis.maximum &&
 				axis.log && axis.minimum <= 0) throw std::runtime_error("Log axis limits must be positive");
+			if (value.contains("ticks"))
+				for (const auto &tick : value.at("ticks")) axis.ticks.emplace_back(ReadNumber(tick.at(0)), tick.at(1).get<std::string>());
 			return axis;
 		}
 
@@ -95,12 +99,16 @@ namespace DefectStudio
 				{"style", {{"color", color}, {"weight", Number(item.style.lineWeight)}, {"visible", item.style.visible},
 					{"lineStyle", item.style.lineStyle}, {"filled", item.style.filled}, {"fillAlpha", Number(item.style.fillAlpha)}}},
 				{"marker", {{"shape", static_cast<int>(item.marker.shape)}, {"size", Number(item.marker.size)}, {"filled", item.marker.filled}}}});
+			if (!item.legend) series.back()["legend"] = false;
 		}
-		return Json{{"schemaVersion", spec.schemaVersion}, {"name", spec.name}, {"widthCm", Number(spec.widthCm)},
+		Json result{{"schemaVersion", spec.schemaVersion}, {"name", spec.name}, {"widthCm", Number(spec.widthCm)},
 			{"heightCm", Number(spec.heightCm)}, {"style", spec.style}, {"formats", spec.formats}, {"dpi", spec.dpi},
 			{"createdBy", spec.createdBy}, {"plot", {{"id", spec.plot.id}, {"title", spec.plot.title},
 				{"x", Axis(spec.plot.x)}, {"y", Axis(spec.plot.y)}, {"y2", Axis(spec.plot.y2)},
-				{"hasY2", spec.plot.hasY2}, {"series", series}}}}.dump(2) + "\n";
+				{"hasY2", spec.plot.hasY2}, {"series", series}}}};
+		for (const auto &note : spec.plot.annotations)
+			result["plot"]["annotations"].push_back({{"x", Number(note.x)}, {"y", Number(note.y)}, {"text", note.text}, {"below", note.below}});
+		return result.dump(2) + "\n";
 	}
 
 	bool ParseFigureSpec(const std::string &json, FigureSpec &out, std::string &outError)
@@ -174,8 +182,12 @@ namespace DefectStudio
 					series.marker.shape = static_cast<PlotMarker::Shape>(shape);
 					series.marker.filled = marker.at("filled").get<bool>();
 				}
+				series.legend = item.value("legend", true);
 				spec.plot.series.push_back(std::move(series));
 			}
+			if (plot.contains("annotations"))
+				for (const auto &note : plot.at("annotations"))
+					spec.plot.annotations.push_back({ReadNumber(note.at("x")), ReadNumber(note.at("y")), note.at("text").get<std::string>(), note.value("below", false)});
 			out = std::move(spec);
 			outError.clear();
 			return true;

@@ -16,6 +16,7 @@
 #include "Domain/Defects/DefectConcentrations.hpp"
 #include "IO/EnergeticsIO.hpp"
 #include "Presentation/Panels/DefectEnergeticsModel.hpp"
+#include "Presentation/Panels/FigureExporter.hpp"
 
 namespace DefectStudio
 {
@@ -48,6 +49,7 @@ namespace DefectStudio
 		void Update();
 		void FlushChanges();
 		void SetPersistedState(EnergeticsFile file);
+		void SetProjectDirectory(Path project) { m_ProjectDirectory = std::move(project); }
 		void SetSaveHandler(std::function<void(const EnergeticsFile &)> handler) { m_SaveHandler = std::move(handler); }
 		void SetFnvPanel(WeakRef<FnvCorrectionPanel> panel)
 		{
@@ -112,6 +114,8 @@ namespace DefectStudio
 		[[nodiscard]] std::string runLabel(std::size_t run) const;
 		[[nodiscard]] std::string concentrationsTsv() const;
 		WeakRef<JobSystem> m_JobSystem;
+		FigureExporter m_Figures{m_JobSystem};
+		Path m_ProjectDirectory; // figures and the export dialogs start there
 		WeakRef<FnvCorrectionPanel> m_FnvPanel;
 		std::function<void(const EnergeticsFile &)> m_SaveHandler;
 		Ref<EnergeticsFile> m_File = CreateRef<EnergeticsFile>(); // shared with Clone()s

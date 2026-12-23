@@ -176,6 +176,38 @@ namespace DefectStudio
 		PlotStyledLine(label, std::array{x, x}, std::array{limits.Y.Min, limits.Y.Max}, line, ImPlotItemFlags_NoFit);
 	}
 
+	void HidePlotSeries(PlotData &plot, const std::set<std::string> &hidden)
+	{
+		for (auto &series : plot.series)
+			series.style.visible = series.style.visible && !hidden.contains(series.id);
+	}
+
+	void DrawPlotData(const PlotData &plot, std::set<std::string> &hidden)
+	{
+		for (const auto &series : plot.series)
+		{
+			// The id after "###" keeps the legend entry when only the label changes; "##" = no entry.
+			const std::string label = series.legend ? series.label + "###" + series.id : "##" + series.id;
+			if (series.kind == PlotSeriesKind::VerticalLine)
+			{
+				if (!series.x.empty()) PlotStyledInfLine(label.c_str(), series.x.front(), series.style);
+			}
+			else if (series.kind == PlotSeriesKind::Stems)
+				PlotStyledStems(label.c_str(), series.x, series.y, series.style);
+			else
+				PlotStyledLine(label.c_str(), series.x, series.y, series.style, series.legend ? 0 : ImPlotItemFlags_NoFit);
+			if (const auto *item = ImPlot::GetItem(label.c_str()); item && series.legend)
+			{
+				if (item->Show) hidden.erase(series.id);
+				else hidden.insert(series.id);
+			}
+		}
+		ImPlotSpec spec;
+		spec.Flags = ImPlotItemFlags_NoFit;
+		for (const auto &note : plot.annotations)
+			ImPlot::PlotText(note.text.c_str(), note.x, note.y, ImVec2(0.0f, note.below ? 9.0f : -9.0f), spec);
+	}
+
 	void ResolvePlotItemColor(PlotSeriesData &series, const PlotSeriesStyle &style, const std::string &legendId)
 	{
 		const auto label = legendId.empty() ? series.label : series.label + "###" + legendId;

@@ -8,6 +8,7 @@
 #include <string>
 
 #include "Presentation/Panels/DefectEnergeticsModel.hpp"
+#include "Presentation/Panels/DefectEnergeticsPlots.hpp"
 
 namespace DefectStudio::Tests
 {
@@ -373,5 +374,44 @@ namespace DefectStudio::Tests
 		EXPECT_TRUE(tsv.starts_with("E_F (eV)\tA + B (eV)\n0\t0\n0.01\t0.01\n"));
 		EXPECT_TRUE(tsv.ends_with("\n1.5\t1\n1.505\t1\n"));
 		EXPECT_EQ(std::count(tsv.begin(), tsv.end(), '\n'), 1 + 151 + 1);
+	}
+
+	TEST(DefectEnergeticsModelTests, PlotsKeepTheColourOfADefectAndHoldEverythingDrawn)
+	{
+		const double gap = 3.0;
+		const auto defect = [&](std::vector<double> intercepts, std::vector<int> charges) {
+			EnergeticsDefectLines lines{std::move(intercepts), std::move(charges), {}, {}};
+			lines.envelope = LowerEnvelope(lines.intercepts, lines.charges, gap);
+			lines.transitions = EnvelopeTransitions(lines.envelope, lines.charges);
+			return lines;
+		};
+		const std::map<std::string, EnergeticsDefectLines> lines{{"A", defect({2.0}, {0})}, {"B", defect({1.0, 2.0, 4.5}, {1, 0, -1})}};
+		const std::vector<glm::vec4> colours{{1, 0, 0, 1}, {0, 1, 0, 1}};
+		const auto find = [](const PlotData &plot, const std::string &id) {
+			return std::find_if(plot.series.begin(), plot.series.end(), [&](const auto &series) { return series.id == id; });
+		};
+
+		// A hidden: B keeps the second colour; its q = +1 line runs to 4 eV, so the axis goes above it.
+		const auto formation = FormationPlotData(lines, gap, {{"A"}, {{"B", 1}}, colours});
+		EXPECT_EQ(find(formation, "A"), formation.series.end());
+		ASSERT_NE(find(formation, "B"), formation.series.end());
+		EXPECT_EQ(find(formation, "B")->style.color, colours[1]);
+		ASSERT_NE(find(formation, "B/1"), formation.series.end());
+		EXPECT_FALSE(find(formation, "B/1")->legend);
+		EXPECT_GT(formation.y.maximum, 4.0);
+		EXPECT_LT(formation.y.minimum, 1.0);
+
+		// Levels at 1 (+1/0) and 2.5 (0/-1); A has none and gets no column.
+		const auto levels = TransitionsPlotData(lines, gap, {{}, {}, colours});
+		ASSERT_EQ(levels.x.ticks.size(), 1u);
+		EXPECT_EQ(levels.x.ticks[0].second, "B");
+		ASSERT_EQ(levels.annotations.size(), 4u); // two levels, VBM, CBM
+		EXPECT_EQ(levels.annotations[0].text, "(+1/0) 1.00");
+
+		const auto binding = BindingPlotData(lines, {{"2A -> B", {"A", "A"}, {"B"}}, {"?", {"C"}, {"B"}}}, gap, {{}, {}, colours});
+		ASSERT_NE(find(binding, "2A -> B"), binding.series.end());
+		EXPECT_EQ(find(binding, "?"), binding.series.end()); // no curve, no series
+		EXPECT_NEAR(find(binding, "2A -> B")->y.front(), 3.0, 1e-12);
+		EXPECT_LT(binding.y.minimum, 0.0); // the zero line is always in view
 	}
 } // namespace DefectStudio::Tests

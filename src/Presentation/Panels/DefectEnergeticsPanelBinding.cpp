@@ -1,7 +1,7 @@
 #include "Core/dspch.hpp"
 
 #include "Presentation/Panels/DefectEnergeticsPanel.hpp"
-#include "Presentation/Panels/PlotWidgets.hpp"
+#include "Presentation/Panels/DefectEnergeticsPlots.hpp"
 
 #include <algorithm>
 #include <format>
@@ -156,52 +156,8 @@ namespace DefectStudio
 		}
 		ImGui::SetItemTooltip("Pokazane reakcje co 0.01 eV do schowka (do Origin).");
 
-		// E_b(E_F); the axis follows the data only when it changes, so it can be zoomed.
-		std::array<double, 2> range{std::numeric_limits<double>::max(), std::numeric_limits<double>::lowest()};
-		std::vector<std::pair<std::size_t, std::vector<std::array<double, 2>>>> shown;
-		for (std::size_t b = 0; b < bindings.size(); ++b)
-			if (!m_HiddenBindings.contains(bindings[b].name))
-				if (auto curve = BindingCurve(lines, bindings[b], gap); !curve.empty())
-				{
-					for (const auto &point : curve)
-						range = {std::min(range[0], point[1]), std::max(range[1], point[1])};
-					shown.emplace_back(b, std::move(curve));
-				}
-		const bool refit = range[0] <= range[1] && range != m_BindingRange;
-		if (refit)
-			m_BindingRange = range;
-		const double pad = std::max(0.2, 0.08 * (range[1] - range[0]));
-		const double margin = std::max(0.25, 0.08 * gap);
-		if (ImPlot::BeginPlot("##Binding", ImVec2(-1.0f, std::max(1.0f, ImGui::GetContentRegionAvail().y))))
-		{
-			ImPlot::SetupAxes(" ", " ");
-			ImPlot::SetupAxisLimits(ImAxis_X1, -margin, gap + margin, ImPlotCond_Always);
-			if (refit)
-				ImPlot::SetupAxisLimits(ImAxis_Y1, std::min(range[0] - pad, -pad), range[1] + pad, ImPlotCond_Always);
-			ImPlot::SetupLegend(ImPlotLocation_NorthEast, ImPlotLegendFlags_Outside);
-			DrawBandEdges(0.0, gap, true);
-			ImPlotSpec zero;
-			zero.LineColor = ImVec4(0.6f, 0.6f, 0.6f, 0.6f);
-			zero.Flags = ImPlotItemFlags_NoLegend | ImPlotItemFlags_NoFit;
-			const double zx[2]{-margin, gap + margin}, zy[2]{0.0, 0.0};
-			ImPlot::PlotLine("##zero", zx, zy, 2, zero);
-			for (const auto &[b, curve] : shown)
-			{
-				std::vector<double> xs, ys;
-				for (const auto &point : curve)
-				{
-					xs.push_back(point[0]);
-					ys.push_back(point[1]);
-				}
-				ImPlotSpec spec;
-				spec.LineColor = ImPlot::GetColormapColor(static_cast<int>(b)); // follows the reaction, not its rank
-				spec.LineWeight = 2.5f;
-				ImPlot::PlotLine(bindings[b].name.c_str(), xs.data(), ys.data(), static_cast<int>(xs.size()), spec);
-			}
-			ImRect plotRect;
-			const ImRect frame = CurrentPlotFrame(&plotRect);
-			ImPlot::EndPlot();
-			DrawTexAxisLabels(frame, plotRect, "E_F [eV]", "E_b [eV]");
-		}
+		const auto colours = plotColours();
+		ImGui::SameLine();
+		drawFermiPlot(BindingPlotData(lines, bindings, gap, {m_HiddenBindings, {}, colours}));
 	}
 } // namespace DefectStudio

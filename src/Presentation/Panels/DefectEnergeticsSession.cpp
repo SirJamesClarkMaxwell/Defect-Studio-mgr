@@ -347,6 +347,7 @@ namespace DefectStudio
 	{
 		pollScan();
 		pollFnvBatch();
+		m_Figures.Poll();
 		if (m_ModelDirty)
 			rebuild();
 		pollConcentrations();

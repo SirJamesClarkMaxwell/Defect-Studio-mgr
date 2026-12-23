@@ -81,7 +81,7 @@ namespace DefectStudio
 		}
 	}
 
-	PhononPanelSession::~PhononPanelSession() { cancelJob(); cancelFigureJob(); CancelDatasetScan(); clearExperimentalSpectra(); }
+	PhononPanelSession::~PhononPanelSession() { cancelJob(); CancelDatasetScan(); clearExperimentalSpectra(); }
 
 	void PhononPanelSession::SetDatasets(std::vector<AnalysisDatasetRef> datasets)
 	{

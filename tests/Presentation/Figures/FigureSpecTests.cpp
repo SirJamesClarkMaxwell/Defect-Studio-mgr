@@ -38,6 +38,9 @@ namespace DefectStudio::Tests
 			spectrum.y = {0.1, 0.2, std::numeric_limits<double>::quiet_NaN(), 0.3};
 			spectrum.yAxis = 1; spectrum.style.filled = true; spectrum.style.fillAlpha = 0.5f;
 			spec.plot.series = {stems, spectrum};
+			spec.plot.x.ticks = {{10, "VV"}, {20, "4-6"}};
+			spec.plot.series[1].legend = false;
+			spec.plot.annotations = {{10, 1, "(+1/0) 1.25", true}};
 			return spec;
 		}
 	}
@@ -52,6 +55,11 @@ namespace DefectStudio::Tests
 		EXPECT_TRUE(error.empty());
 		EXPECT_EQ(SerializeFigureSpec(parsed), json);
 		EXPECT_EQ(parsed.name, original.name);
+		EXPECT_EQ(parsed.plot.x.ticks, original.plot.x.ticks);
+		EXPECT_FALSE(parsed.plot.series[1].legend);
+		ASSERT_EQ(parsed.plot.annotations.size(), 1u);
+		EXPECT_EQ(parsed.plot.annotations[0].text, "(+1/0) 1.25");
+		EXPECT_TRUE(parsed.plot.annotations[0].below);
 		EXPECT_DOUBLE_EQ(parsed.widthCm, 8.5); EXPECT_DOUBLE_EQ(parsed.heightCm, 6.5);
 		EXPECT_EQ(parsed.formats, original.formats); EXPECT_EQ(parsed.dpi, 300);
 		EXPECT_EQ(parsed.createdBy, original.createdBy);

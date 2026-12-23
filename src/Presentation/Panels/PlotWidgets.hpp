@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cfloat>
+#include <set>
 #include <string>
 #include <string_view>
 #include <span>
@@ -32,6 +33,10 @@ namespace DefectStudio
 		const std::string &legendId, bool allowFill = true);
 	void ResolvePlotItemColor(PlotSeriesData &series, const PlotSeriesStyle &style, const std::string &legendId = std::string{});
 	[[nodiscard]] std::vector<glm::vec4> CurrentPlotColors();
+	// Every series and annotation of `plot`, inside BeginPlot after the axes are set up. `hidden`:
+	// ids switched off in the legend, updated here; pass them to HidePlotSeries before an export.
+	void DrawPlotData(const PlotData &plot, std::set<std::string> &hidden);
+	void HidePlotSeries(PlotData &plot, const std::set<std::string> &hidden);
 	struct PlotExportState
 	{
 		bool originHeader = false;

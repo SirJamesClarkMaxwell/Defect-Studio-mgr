@@ -18,6 +18,7 @@
 
 #include <glm/glm.hpp>
 
+#include "Presentation/Panels/FigureExporter.hpp"
 #include "Domain/Vibrations/PhononModes.hpp"
 #include "Domain/Vibrations/VibrationField.hpp"
 #include "Domain/Vibrations/CcdAnalysis.hpp"
@@ -388,11 +389,6 @@ namespace DefectStudio
 		std::uint32_t m_DispersionInputPlot = 0;
 		bool m_DispersionClickArmed = false, m_DispersionDragHeld = false;
 		std::map<std::string, std::array<int, 3>> m_BulkWindowSizes;
-		void submitFigure(const Path &specPath, bool all);
-		void pollFigureJob();
-		void cancelFigureJob();
-		JobId m_FigureJobId = 0;
-		std::string m_FigureMessage;
 		struct BatchEntry
 		{
 			std::string caseId;
@@ -446,6 +442,7 @@ namespace DefectStudio
 		void syncWindow(double deltaSeconds); // finds the bound window, applies arrows, advances the animation
 		void loadEmbeddingSummary(const Path &directory);
 		WeakRef<JobSystem> m_JobSystem;
+		FigureExporter m_Figures{m_JobSystem};
 		Ref<EventBus> m_EventBus;
 		std::function<void(const PhononPanelSettings &)> m_SaveHandler;
 		std::function<void(bool)> m_ShowViewsHandler;
