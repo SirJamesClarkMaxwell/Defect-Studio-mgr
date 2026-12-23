@@ -1,5 +1,7 @@
 #pragma once
 
+#include "App/RemoteControl.hpp"
+
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -162,6 +164,9 @@ namespace DefectStudio
 		void OnDetach() override;
 		void OnEvent(Event &event) override;
 		void OnImGuiRender() override;
+		// Semantic commands with arguments for the remote build (App/RemoteControl): energetics state
+		// as numbers, mu set choice. Next to the command palette's commands, which take none.
+		[[nodiscard]] std::vector<RemoteControl::Command> RemoteCommands();
 
 	private:
 		template <typename TPanel, typename... Args>

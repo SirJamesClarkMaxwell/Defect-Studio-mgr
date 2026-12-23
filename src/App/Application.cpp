@@ -20,6 +20,7 @@
 #include "Core/Threading/ThreadAffinity.hpp"
 #include "Core/Utils/Assert.hpp"
 #include "Core/Utils/RuntimeTuning.hpp"
+#include "Presentation/EditorLayer.hpp"
 #include "Presentation/ImGuiLayer.hpp"
 
 #include <GLFW/glfw3.h>
@@ -240,8 +241,11 @@ namespace DefectStudio
 	{
 		auto coreLayer = m_LayerStack.FindLayerAs<CoreLayer>(LayerId::Core).lock();
 		RemoteControl::Hooks hooks;
-		hooks.commands = [registry = coreLayer ? coreLayer->GetCommandRegistryHandle() : WeakRef<CommandRegistry>{}] {
+		hooks.commands = [registry = coreLayer ? coreLayer->GetCommandRegistryHandle() : WeakRef<CommandRegistry>{},
+							 editor = m_LayerStack.FindLayerAs<EditorLayer>(LayerId::Editor)] {
 			std::vector<RemoteControl::Command> commands;
+			if (const auto editorLayer = editor.lock())
+				commands = editorLayer->RemoteCommands();
 			const auto commandRegistry = registry.lock();
 			if (!commandRegistry)
 				return commands;

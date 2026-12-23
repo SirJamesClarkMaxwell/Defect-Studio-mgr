@@ -85,6 +85,10 @@ namespace DefectStudio
 		void StartConcentrations();
 		[[nodiscard]] bool ConcentrationsCurrent() const { return m_ConcentrationsCurrent; }
 		[[nodiscard]] const EnergeticsConcentrations &Concentrations() const { return m_Concentrations; }
+		// Read-only state for the remote commands (EditorLayerRemote.cpp).
+		[[nodiscard]] const EnergeticsModel &Model() const { return m_Model; }
+		[[nodiscard]] const EnergeticsFile &File() const { return *m_File; }
+		[[nodiscard]] int ActiveMuSet() const { return m_MuSet; }
 
 	private:
 		friend class DefectEnergeticsPanel;
