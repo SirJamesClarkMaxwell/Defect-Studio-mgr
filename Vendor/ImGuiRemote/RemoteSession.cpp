@@ -7,12 +7,14 @@
 #include <imgui_internal.h>
 #include <imgui_te_engine.h>
 #include <imgui_te_context.h>
+#include <imgui_te_coroutine.h>
 #include <imgui_te_internal.h>
 #include <algorithm>
 #include <cctype>
 #include <chrono>
 #include <fstream>
 #include <map>
+#include <numeric>
 #include <set>
 #include <thread>
 #include <process.h>
@@ -22,7 +24,7 @@ using json = nlohmann::json;
 using Clock = std::chrono::steady_clock;
 struct RequestError : std::runtime_error {
     RequestError(std::string code, const std::string& message) : std::runtime_error(message), code(std::move(code)) {}
-    std::string code; // "not_found", "bad_request", "failed"
+    std::string code; // "not_found", "bad_request", "failed", "timeout"
 };
 std::string Lower(std::string text) {
     for (char& c : text) c = char(std::tolower(static_cast<unsigned char>(c)));
@@ -46,6 +48,20 @@ std::string IdText(ImGuiID id) {
     std::snprintf(text, sizeof text, "#%08X", id);
     return text;
 }
+std::string Title(const ImGuiWindow& window) { // for a message: what a person sees, and the id to use
+    const std::string shown = Visible(window.Name);
+    return (shown.empty() ? window.Name : shown) + " (" + IdText(window.ID) + ")";
+}
+std::string Saved(const std::string& title) { return title.substr(0, title.find_last_not_of("* ") + 1); } // programs mark unsaved changes with " *"
+std::size_t Edits(const std::string& a, const std::string& b) { // Levenshtein distance
+    std::vector<std::size_t> row(b.size() + 1);
+    std::iota(row.begin(), row.end(), std::size_t(0));
+    for (const char c : a) {
+        std::size_t diagonal = row[0]++;
+        for (std::size_t j = 0; j < b.size(); ++j) diagonal = std::exchange(row[j + 1], std::min({diagonal + (c != b[j]), row[j] + 1, row[j + 1] + 1}));
+    }
+    return row.back();
+}
 std::string Escaped(std::string_view name) { // a '/' inside a name is not a path separator
     std::string text;
     for (const char c : name) {
@@ -53,6 +69,23 @@ std::string Escaped(std::string_view name) { // a '/' inside a name is not a pat
         text += c;
     }
     return text;
+}
+std::vector<std::string> Names(std::string_view path) { // "a/b\\/c" gives "a" and "b/c"
+    std::vector<std::string> names(1);
+    for (std::size_t i = 0; i < path.size(); ++i) {
+        if (path[i] == '/') names.emplace_back();
+        else names.back() += path[path[i] == '\\' && i + 1 < path.size() ? ++i : i];
+    }
+    return names;
+}
+// The watchdog of the Test Engine only marks a test as failed, and a loop inside the engine may go on for ever. Every loop has to yield, so a request
+// that takes too long is left from there; the session goes on.
+void (*yieldFrame)() = nullptr;             // the function of the engine
+const ImGuiTestContext* inRequest = nullptr; // nullptr between requests
+void YieldOrTimeout() {
+    yieldFrame();
+    if (!inRequest || !inRequest->IsError() || inRequest->RunningTime < inRequest->EngineIO->ConfigWatchdogKillTest) return;
+    throw RequestError("timeout", "Stopped after " + std::to_string(int(inRequest->RunningTime)) + " s. Whether the request was done is unknown: look at the state before you repeat it");
 }
 ImGuiKeyChord ParseChord(const std::string& text) {
     ImGuiKeyChord chord = 0;
@@ -79,6 +112,7 @@ struct Snapshot { std::map<ImGuiID, WindowState> windows; std::string focus; };
 
 class Session {
 public:
+    ImGuiTestCoroutineInterface coroutines{}; // the engine keeps a pointer to it
     explicit Session(Options value) : options(std::move(value)), pipe(options.name), log(options.output / "requests.jsonl", std::ios::app) {}
     void BeforeFrame() { // main thread, outside the frame: the place of a keyboard shortcut, safe also for a font reload or a new layout
         if (auto task = std::exchange(mainTask, nullptr)) task();
@@ -117,15 +151,19 @@ private:
         std::optional<Snapshot> before;
         const auto guarded = [&](const std::function<void()>& work) {
             const auto failed = [&](const char* code, const char* message) { if (error.is_null()) error = {{"code", code}, {"message", message}}; };
+            inRequest = ctx;
             try { work(); }
             catch (const RequestError& e) { failed(e.code.c_str(), e.what()); }
             catch (const json::exception& e) { failed("bad_request", e.what()); }
             catch (const std::exception& e) { failed("failed", e.what()); }
+            inRequest = nullptr;
             if (const std::string errors = Log(ImGuiTestVerboseLevel_Error); ctx->IsError() && error.is_null())
                 error = {{"code", errors.find("Unable to locate item") != std::string::npos ? "not_found" : "failed"}, {"message", errors}};
             if (std::string warnings = Log(ImGuiTestVerboseLevel_Warning); !warnings.empty()) answer["warnings"].push_back(std::move(warnings));
             Release();
         };
+        if (const std::string errors = Log(ImGuiTestVerboseLevel_Error); !errors.empty()) answer["warnings"].push_back("Before this request: " + errors);
+        Release();
         guarded([&] {
             request = json::parse(line);
             const auto handler = Handlers().find(request.at("op").get<std::string>());
@@ -260,11 +298,14 @@ private:
             for (ImGuiWindow* window : windows)
                 if (IdText(window->ID) == name) return *window;
         for (ImGuiWindow* window : windows)
-            if (name == window->Name) return *window;
+            if (window->ID == ImHashStr(name.c_str())) return *window; // the full name, or only its "###id"
+        const std::string wanted = Lower(Visible(name));
         for (ImGuiWindow* window : windows)
-            if (Lower(Visible(window->Name)) == Lower(Visible(name))) return *window;
+            if (!wanted.empty() && Lower(Visible(window->Name)) == wanted) return *window;
+        for (ImGuiWindow* window : windows)
+            if (!Saved(wanted).empty() && Saved(Lower(Visible(window->Name))) == Saved(wanted)) return *window;
         std::string known;
-        for (const ImGuiWindow* window : windows) known += std::string(known.empty() ? "" : ", ") + window->Name;
+        for (const ImGuiWindow* window : windows) known += (known.empty() ? "" : ", ") + Title(*window);
         throw RequestError("not_found", "No window '" + name + "'. Open: " + known);
     }
     // "//Window/item" with the window's real name, so that the visible title is enough. Other references stay as they are.
@@ -299,6 +340,7 @@ private:
     // Finds an item; a closed tree row or menu named in the path is opened on the way.
     ImGuiTestItemInfo Require(const Ref& ref) {
         if (ref.id) return Info(ref.id);
+        if (const std::size_t any = ref.path.find("**/"); any != std::string::npos) return Search(ref.path, any);
         const auto look = [&](const std::string& path) { return ctx->ItemInfo(path.c_str(), ImGuiTestOpFlags_NoError); };
         ImGuiTestItemInfo info = look(ref.path);
         for (std::size_t i = 2; !info.ID && i < ref.path.size(); ++i) {
@@ -311,6 +353,82 @@ private:
         }
         if (!info.ID) throw RequestError("not_found", "No item " + ref.path);
         return info;
+    }
+    // "//Window/a/**/b/c": the b below a at any depth, then the c below b. Not the "**/" of the Test Engine: that one compares ID names, so it does not
+    // know what a row "Sample 1###row" shows, it takes the first of several, and it may pan the window for ever when there is none.
+    ImGuiTestItemInfo Search(const std::string& path, std::size_t any) {
+        if (path[any - 1] != '/') throw RequestError("bad_request", "** stands alone between two slashes; an item with ** in its name has an id: " + path);
+        const auto before = Names(path.substr(2, any - 3));
+        ImGuiWindow& window = FindWindow(before[0]);
+        NeedShown(window);
+        ImGuiTestItemInfo found;
+        if (before.size() > 1) found = Require({path.substr(0, any - 1)});
+        for (const std::string& name : Names(path.substr(any + 3))) {
+            if (name == "**") continue;
+            if ((found.StatusFlags & ImGuiItemStatusFlags_Openable) && !(found.StatusFlags & ImGuiItemStatusFlags_Opened)) SetOpen(found.ID, true);
+            found = Info(FindBelow(window, found.ID ? found.ID : window.ID, name));
+        }
+        return found;
+    }
+    ImGuiID FindBelow(ImGuiWindow& window, ImGuiID parent, const std::string& name) {
+        if (name.empty()) throw RequestError("bad_request", "A name is missing in the path");
+        std::map<ImGuiID, std::pair<std::size_t, std::string>> seen; // how far from the name, what it is called
+        std::vector<const Item*> hits;
+        std::vector<Item> items;
+        const auto look = [&] {
+            items = Gather(window, parent, 99);
+            for (const Item& item : items) {
+                const bool whole = !Cut(item) || item.text.size() > item.label.size();
+                const std::string shown = Cut(item) && whole ? item.text : Visible(item.label);
+                if (shown.empty()) continue;
+                const std::string wanted = Lower(whole ? name : name.substr(0, shown.size())), known = Lower(shown);
+                seen[item.info.ID] = {known.find(wanted) != std::string::npos ? 0 : Edits(known, wanted), shown + (whole ? "" : "...")};
+            }
+            for (const bool anyCase : {false, true})
+                if (hits.empty())
+                    for (const Item& item : items)
+                        if (Named(item, name, anyCase)) hits.push_back(&item);
+            return !hits.empty();
+        };
+        constexpr int most = 200;
+        int pages = most;
+        if (!look()) EveryPage(window, look, pages);
+        if (hits.size() == 1) return hits[0]->info.ID;
+        std::string known;
+        if (!hits.empty()) {
+            for (const Item* item : hits) known += (known.empty() ? "" : ", ") + IdText(item->info.ID) + " at " + Rect(item->info.RectFull).dump();
+            throw RequestError("failed", std::to_string(hits.size()) + " items are named '" + name + "', use an id: " + known);
+        }
+        std::vector<std::pair<std::size_t, std::string>> closest;
+        for (const auto& [id, item] : seen) closest.push_back({item.first, "'" + item.second + "' " + IdText(id)});
+        std::ranges::sort(closest);
+        for (std::size_t i = 0; i < std::min<std::size_t>(5, closest.size()); ++i) known += (i ? ", " : "") + closest[i].second;
+        throw RequestError("not_found", "No item '" + name + "' in " + Title(window) + (pages > 0 ? "" : ", looked at the first " + std::to_string(most) + " pages only") + ". Closed tree rows are not searched. Closest: " + (known.empty() ? "none" : known));
+    }
+    // The Test Engine keeps 31 bytes of a label. The rest of a longer one is known only while the screen shows it.
+    static bool Cut(const Item& item) { return item.label.size() + 1 >= sizeof item.info.DebugLabel && item.label.find("##") == std::string::npos; }
+    static bool Named(const Item& item, std::string name, bool anyCase) {
+        std::string label = item.label, text = "  " + item.text + "  "; // two spaces separate the texts of one row
+        if (anyCase) label = Lower(label), text = Lower(text), name = Lower(name);
+        return Cut(item) ? text.find("  " + name + "  ") != std::string::npos : label == name || Visible(label) == name;
+    }
+    // Looks page by page until it is found: a long list submits only the rows in view, a panel out of view submits nothing. Vertical only.
+    bool EveryPage(ImGuiWindow& part, const std::function<bool()>& look, int& pages) {
+        const float start = part.Scroll.y, page = std::max(part.InnerRect.GetHeight() * 0.8f, 1.0f);
+        for (float y = 0; pages > 0; y += page) {
+            --pages;
+            ctx->RunningTime = 0; // a bounded number of steps, not a hang
+            ImGui::SetScrollY(&part, y);
+            ctx->Yield(2);
+            if (look()) return true;
+            const std::vector<ImGuiWindow*> children(part.DC.ChildWindows.begin(), part.DC.ChildWindows.end());
+            for (ImGuiWindow* child : children)
+                if (child->Active && !child->Hidden && OwnerWindow(child) == OwnerWindow(&part) && EveryPage(*child, look, pages)) return true;
+            if (y >= part.ScrollMax.y) break;
+        }
+        ImGui::SetScrollY(&part, start);
+        ctx->Yield(2);
+        return false;
     }
     // ---- the simulated mouse
     // Goes to an item as a person would: scrolls to it and brings its window to the front. The functions of the Test Engine may also move or resize
@@ -333,7 +451,7 @@ private:
             info = Info(id);
         }
         if (!visible()) throw RequestError("failed", "The item cannot be scrolled into view");
-        if (const ImGuiWindow* modal = ImGui::FindBlockingModal(info.Window)) throw RequestError("failed", std::string("Blocked by the open dialog ") + modal->Name);
+        if (const ImGuiWindow* modal = ImGui::FindBlockingModal(info.Window)) throw RequestError("failed", "Blocked by the open dialog " + Title(*modal));
         // Another window lies over it, or a menu is open: a click beside a menu closes the menu.
         if (ctx->FindHoveredWindowAtPos(info.RectClipped.GetCenter()) != info.Window || !ImGui::IsWindowContentHoverable(info.Window)) {
             ctx->WindowBringToFront(info.Window->ID);
@@ -343,7 +461,7 @@ private:
         const ImGuiContext& g = *ctx->UiContext;
         for (int i = 0; i < 3 && g.HoveredIdPreviousFrame != id; ++i) ctx->Yield();
         if (g.HoveredIdPreviousFrame != id)
-            throw RequestError("failed", std::string("The item is covered by ") + (g.HoveredIdPreviousFrame ? "item " + IdText(g.HoveredIdPreviousFrame) + " in " : "") + (g.HoveredWindow ? g.HoveredWindow->Name : "nothing that takes the mouse"));
+            throw RequestError("failed", std::string("The item is covered by ") + (g.HoveredIdPreviousFrame ? "item " + IdText(g.HoveredIdPreviousFrame) + " in " : "") + (g.HoveredWindow ? Title(*g.HoveredWindow) : "nothing that takes the mouse"));
         if (g.HoveredIdPreviousFrameItemCount > 1) throw RequestError("failed", "Several widgets share the ID " + IdText(id) + ": an error of the program, the click could reach any of them");
     }
     void ClickItem(ImGuiID id, int button = 0) {
@@ -470,7 +588,7 @@ private:
         return out;
     }
     static void NeedShown(const ImGuiWindow& window) {
-        if (window.Hidden) throw RequestError("failed", std::string("The window is hidden (a tab in the background?), use focus first: ") + window.Name);
+        if (window.Hidden) throw RequestError("failed", "The window is hidden (a tab in the background?), use focus first: " + Title(window));
     }
     json Items(const json& request) {
         const std::string ref = request.at("ref");
@@ -722,6 +840,10 @@ ImGuiTest* Register(ImGuiTestEngine* engine, Options options) {
     hook.UserData = session.get();
     hook.Callback = [](ImGuiContext*, ImGuiContextHook* self) { static_cast<Session*>(self->UserData)->BeforeFrame(); };
     ImGui::AddContextHook(ImGui::GetCurrentContext(), &hook); // the test keeps the session alive as long as the engine lives
+    ImGuiTestEngineIO& io = ImGuiTestEngine_GetIO(engine);
+    session->coroutines = *io.CoroutineFuncs;
+    yieldFrame = std::exchange(session->coroutines.YieldFunc, YieldOrTimeout);
+    io.CoroutineFuncs = &session->coroutines;
     test->TestFunc = [session](ImGuiTestContext* ctx) { session->Loop(ctx); };
     return test;
 }

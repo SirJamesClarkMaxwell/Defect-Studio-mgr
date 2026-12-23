@@ -22,7 +22,8 @@ Written for ImGui 1.92.7 WIP docking and Test Engine v1.92.7. Keep both at the s
    ImGuiTestEngine* engine = ImGuiTestEngine_CreateContext();
    ImGuiTestEngineIO& test = ImGuiTestEngine_GetIO(engine);
    test.ConfigRunSpeed = ImGuiTestRunSpeed_Fast;
-   test.ConfigWatchdogKillTest = 10;                         // per request, not per session
+   test.ConfigWatchdogKillTest = 120;                        // per request, but one long frame (network drive) counts too
+   test.ConfigWatchdogKillApp = FLT_MAX;                     // the session leaves such a request itself: error timeout
    test.ScreenCaptureFunc = Capture;                         // read the pixels of your frame, see Capture() in GuiTestHarness.cpp
    ImGuiTestEngine_Start(engine, ImGui::GetCurrentContext());
    ImGuiRemote::Options options;
@@ -47,10 +48,13 @@ Written for ImGui 1.92.7 WIP docking and Test Engine v1.92.7. Keep both at the s
 A test then clicks at `x`,`y`, asks for the selection, and compares it with what `select_atom` does. The command alone would not notice a broken hit test.
 
 ## Protocol
-Pipe `\\.\pipe\imgui-remote-<name>`, one JSON object per line, UTF-8. One client at a time; a client may open the pipe for one request only.
-Request `{"op": ..., "id": any}`; answer `{"id", "ok", "result", "changed", "warnings"}` or `{"ok": false, "error": {"code", "message"}, "changed"}` with code `not_found`, `bad_request`, `failed` or `timeout`. An error never ends the session.
+Pipe `\\.\pipe\imgui-remote-<name>`, one JSON object per line, UTF-8. One client at a time; a client may open the pipe for one request only. Opening it again at once can answer `ERROR_PIPE_BUSY` for a moment: wait (`WaitNamedPipe`) and retry.
+Request `{"op": ..., "id": any}`; answer `{"id", "ok", "result", "changed", "warnings"}` or `{"ok": false, "error": {"code", "message"}, "changed"}` with code `not_found`, `bad_request`, `failed` or `timeout`. An error never ends the session. `timeout` comes from `wait`, or from a request that ran longer than `ConfigWatchdogKillTest`.
 `changed` = `opened`, `closed`, `moved` (windows), `focus`, and `text`: per window the lines that disappeared (`- x,y text`) and appeared; lines that only moved are counted (`~ 7 lines moved`).
-`ref` = `//Window/item` (the visible title is enough; `/` inside a name is written `\/`), `//Window/**/item`, or the id `#1A2B3C4D` from `items`. Coordinates are pixels of the frame.
+`ref` = `//Window/item`, `//Window/**/item`, or the id `#1A2B3C4D` from `items`. Coordinates are pixels of the frame. `/` inside a name is written `\/`.
+- Window: the visible title is enough, and a trailing ` *` (unsaved changes) does not matter. `###id` of its name or its `#1A2B3C4D` do too.
+- `//Window/item` is the path of ImGui IDs: a row `Sample 1###row` is `//Window/###row` there.
+- `//Window/**/item` is the name a person sees, at any depth: `//Project/**/Sample 1`. When it is not among the items, the window and its panels are scrolled through, up to 200 pages, so rows of an `ImGuiListClipper` list are found too. Several items with that name are an error `failed` with their ids, none is `not_found` with the closest names. Closed tree rows are searched only when the path names them: `//Project/**/Models/One diode`. The Test Engine keeps 31 bytes of a label; a longer name is compared with the text on the screen, so it has to fit into its panel; when it does not, take the id from the closest names in the error.
 
 | op | arguments |
 |---|---|
@@ -73,7 +77,7 @@ Request `{"op": ..., "id": any}`; answer `{"id", "ok", "result", "changed", "war
 
 Every request that acts (`click`, `menu`, `key`, `run`, ...) may carry `file_dialog`: a list of paths. A native file dialog opened by this request returns them at once; they do not wait for a later dialog.
 A click goes to the item as a person would: it opens the tree rows named in the path, scrolls, brings the window to the front. It never moves or resizes windows and never closes a dialog; an item that is disabled, covered, blocked by a modal dialog or shares its ID with another widget is an error that says so.
-Rows of an `ImGuiListClipper` list exist only while they are in view: use `scroll` there.
+Rows of an `ImGuiListClipper` list exist only while they are in view: `items` does not list the others, use `//Window/**/row` or `scroll`.
 Every request is logged to `<output>/requests.jsonl` with its time and error. The program ends by itself after 30 minutes without a client.
 
 Application code (commands, shortcuts, file dialog answers, `runningJobs`) runs on the main thread before `NewFrame`, like the handler of a keyboard shortcut. A command that calls ImGui (`OpenPopup`, `SetWindowFocus`) must keep that for its next frame, exactly as for a shortcut.

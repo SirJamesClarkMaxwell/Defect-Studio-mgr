@@ -2,6 +2,7 @@
 
 #include "App/RemoteControl.hpp"
 
+#include <cfloat>
 #include <string_view>
 #include <utility>
 
@@ -75,6 +76,7 @@ namespace DefectStudio::RemoteControl
 		// Per request. Long: a single frame that opens structures over SSHFS can take more than 10 s.
 		test.ConfigWatchdogKillTest = 120.0f;
 		test.ConfigWatchdogWarning = 30.0f;
+		test.ConfigWatchdogKillApp = FLT_MAX; // one very long frame must not end the program
 		test.ScreenCaptureFunc = Capture;
 		ImGuiTestEngine_Start(s_Engine, ImGui::GetCurrentContext());
 

@@ -1,4 +1,4 @@
-Copied 2026-12-23 from SST-Prototypes commit c03f5d3e (branch cuir): Core/Testing/Remote; Vendor/ImGuiTestEngine from the same worktree.
+Copied 2026-12-23 from SST-Prototypes commit b1933c14 (branch cuir): Core/Testing/Remote; Vendor/ImGuiTestEngine from the same worktree.
 Protocol 1. Do not edit here; ask the SST session for changes and copy again.
 
 Defect Studio remote build (src/App/RemoteControl.*):
