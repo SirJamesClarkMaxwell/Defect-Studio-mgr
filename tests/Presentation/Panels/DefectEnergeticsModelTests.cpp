@@ -344,4 +344,28 @@ namespace DefectStudio::Tests
 		EXPECT_EQ(checked, expected.size());
 		EXPECT_EQ(charged, 21u);
 	}
+
+	TEST(DefectEnergeticsModelTests, BindingCurveFollowsTheLowestChargeOfEachDefect)
+	{
+		const double gap = 3.0;
+		const auto defect = [&](std::vector<double> intercepts, std::vector<int> charges) {
+			EnergeticsDefectLines lines{std::move(intercepts), std::move(charges), {}, {}};
+			lines.envelope = LowerEnvelope(lines.intercepts, lines.charges, gap);
+			return lines;
+		};
+		const std::map<std::string, EnergeticsDefectLines> lines{
+			{"A", defect({2.0}, {0})}, {"B", defect({1.0, 2.0}, {1, 0})}, {"AB", defect({3.0}, {0})}};
+		// E_b = E_f(A) + E_f(B) - E_f(AB); B changes from q = +1 to q = 0 at E_F = 1.
+		const auto curve = BindingCurve(lines, {"A + B", {"A", "B"}, {"AB"}}, gap);
+		ASSERT_EQ(curve.size(), 3u);
+		const std::array<std::array<double, 2>, 3> expected{{{0.0, 0.0}, {1.0, 1.0}, {3.0, 1.0}}};
+		for (std::size_t i = 0; i < expected.size(); ++i)
+		{
+			EXPECT_NEAR(curve[i][0], expected[i][0], 1e-12);
+			EXPECT_NEAR(curve[i][1], expected[i][1], 1e-12);
+		}
+		// Twice the same reactant counts twice; an unknown defect gives no curve.
+		EXPECT_NEAR(BindingCurve(lines, {"2A", {"A", "A"}, {"AB"}}, gap).front()[1], 1.0, 1e-12);
+		EXPECT_TRUE(BindingCurve(lines, {"?", {"A", "C"}, {"AB"}}, gap).empty());
+	}
 } // namespace DefectStudio::Tests

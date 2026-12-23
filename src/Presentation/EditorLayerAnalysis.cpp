@@ -101,6 +101,8 @@ namespace DefectStudio
 			registerPanel<DefectEnergeticsPanel>(m_DefectEnergeticsSession, View::Formation, "Energie tworzenia", false),
 			registerPanel<DefectEnergeticsPanel>(m_DefectEnergeticsSession, View::Transitions, "Poziomy przejść", false),
 			registerPanel<DefectEnergeticsPanel>(m_DefectEnergeticsSession, View::Concentrations, "Koncentracje", false),
+			registerPanel<DefectEnergeticsPanel>(m_DefectEnergeticsSession, View::Binding, "Energie wiązania", false),
+			registerPanel<DefectEnergeticsPanel>(m_DefectEnergeticsSession, View::StabilityMap, "Mapa stabilności", false),
 			m_FnvCorrectionPanelId};
 		m_DefectEnergeticsSession->SetShowViewsHandler([this, views](const bool visible) {
 			for (const auto id : views)

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <numeric>
 #include <utility>
 
@@ -338,5 +339,59 @@ namespace DefectStudio
 				mu.emplace(species, reference->second + ValueOrZero(deltaMu, species));
 		}
 		return mu;
+	}
+
+	std::optional<HostLineSegment> AllowedHostSegment(const ChemicalPotentialSystem &system,
+		const SpeciesEnergies &base, const std::string &x, const std::string &y)
+	{
+		const auto count = [](const SpeciesCounts &formula, const std::string &species) {
+			const auto found = formula.find(species);
+			return found == formula.end() ? 0 : found->second;
+		};
+		const int cx = count(system.host.formula, x), cy = count(system.host.formula, y);
+		const auto hostEnthalpy = FormationEnthalpy(system.host, system.references);
+		if (x == y || cx <= 0 || cy <= 0 || !hostEnthalpy)
+			return std::nullopt;
+		// Along the line Delta mu_x = t and Delta mu_y = (rest - cx t) / cy.
+		double rest = *hostEnthalpy;
+		for (const auto &[species, c] : system.host.formula)
+			if (species != x && species != y)
+				rest -= c * ValueOrZero(base, species);
+		const auto at = [&](const double t) {
+			SpeciesEnergies deltaMu;
+			for (const auto &species : system.species)
+				deltaMu[species] = ValueOrZero(base, species);
+			deltaMu[x] = t;
+			deltaMu[y] = (rest - cx * t) / cy;
+			return deltaMu;
+		};
+		const auto sum = [](const SpeciesCounts &formula, const SpeciesEnergies &deltaMu) {
+			double total = 0.0;
+			for (const auto &[species, c] : formula)
+				total += c * ValueOrZero(deltaMu, species);
+			return total;
+		};
+		double low = -std::numeric_limits<double>::infinity(), high = std::numeric_limits<double>::infinity();
+		bool empty = false;
+		// sum_k a_k Delta mu_k <= bound is linear in t: value(0) + slope t <= bound.
+		const auto restrict = [&](const SpeciesCounts &formula, const double bound) {
+			const double value = sum(formula, at(0.0)), slope = sum(formula, at(1.0)) - value;
+			if (std::abs(slope) < 1e-12)
+				empty = empty || value > bound + 1e-9;
+			else if (slope > 0.0)
+				high = std::min(high, (bound - value) / slope);
+			else
+				low = std::max(low, (bound - value) / slope);
+		};
+		restrict({{x, 1}}, 0.0);
+		restrict({{y, 1}}, 0.0);
+		for (const auto &phase : system.competing)
+			if (const auto enthalpy = FormationEnthalpy(phase, system.references))
+				restrict(phase.formula, *enthalpy);
+			else
+				return std::nullopt;
+		if (empty || !std::isfinite(low) || !std::isfinite(high) || low > high + 1e-9)
+			return std::nullopt;
+		return HostLineSegment{at(low), at(std::max(low, high))};
 	}
 } // namespace DefectStudio

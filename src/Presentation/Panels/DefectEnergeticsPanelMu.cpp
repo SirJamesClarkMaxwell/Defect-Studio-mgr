@@ -50,7 +50,7 @@ namespace DefectStudio
 		ZoneScopedN("Panel.DefectEnergeticsPanel.drawChemicalPotentials");
 		if (ImGui::SmallButton("Pokaż wszystkie okna energetyki"))
 			m_Session->ShowViews();
-		ImGui::SetItemTooltip("Energie tworzenia, Poziomy przejść, Koncentracje i FNV Correction.\nZamknięcie tego okna zamyka pozostałe okna energetyki.");
+		ImGui::SetItemTooltip("Energie tworzenia, Poziomy przejść, Koncentracje, Energie wiązania, Mapa stabilności i FNV Correction.\nZamknięcie tego okna zamyka pozostałe okna energetyki.");
 		if (!m_Session->m_Model.chemicalPotentialError.empty())
 			ImGui::TextColored(kWarningColor, "%s", m_Session->m_Model.chemicalPotentialError.c_str());
 		if (!ImGui::BeginTabBar("##Conditions"))

@@ -184,4 +184,31 @@ namespace DefectStudio::Tests
 		unstable.host.energyPerFormulaUnit = -14.0;
 		EXPECT_FALSE(ChemicalPotentialVertices(unstable).error.empty());
 	}
+
+	TEST(DefectEnergeticsTests, AllowedHostSegmentIsCutByTheElementsAndCompetingPhases)
+	{
+		ChemicalPotentialSystem system;
+		system.references = {{"B", 0.0}, {"N", 0.0}, {"C", 0.0}};
+		system.species = {"B", "N", "C"};
+		system.host = {"BN", {{"B", 1}, {"N", 1}}, -2.0};
+		const SpeciesEnergies base{{"C", -1.0}};
+		auto segment = AllowedHostSegment(system, base, "B", "N");
+		ASSERT_TRUE(segment.has_value());
+		EXPECT_NEAR(segment->from.at("B"), -2.0, 1e-12);
+		EXPECT_NEAR(segment->from.at("N"), 0.0, 1e-12);
+		EXPECT_NEAR(segment->to.at("B"), 0.0, 1e-12);
+		EXPECT_NEAR(segment->to.at("N"), -2.0, 1e-12);
+		EXPECT_NEAR(segment->to.at("C"), -1.0, 1e-12); // other species keep the base value
+		// BN2: dmu_B + 2 dmu_N <= -3.5 cuts the B-poor end at dmu_B = -0.5.
+		system.competing = {{"BN2", {{"B", 1}, {"N", 2}}, -3.5}};
+		segment = AllowedHostSegment(system, base, "B", "N");
+		ASSERT_TRUE(segment.has_value());
+		EXPECT_NEAR(segment->from.at("B"), -0.5, 1e-12);
+		EXPECT_NEAR(segment->from.at("N"), -1.5, 1e-12);
+		EXPECT_TRUE(ViolatedChemicalPotentialBounds(system, segment->from).empty());
+		EXPECT_TRUE(ViolatedChemicalPotentialBounds(system, segment->to).empty());
+		EXPECT_FALSE(AllowedHostSegment(system, base, "B", "C").has_value()); // C is not in the host
+		system.competing = {{"BN2", {{"B", 1}, {"N", 2}}, -10.0}};
+		EXPECT_FALSE(AllowedHostSegment(system, base, "B", "N").has_value()); // nothing allowed
+	}
 } // namespace DefectStudio::Tests

@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstddef>
+#include <map>
 #include <optional>
 #include <string>
 #include <utility>
@@ -75,6 +76,24 @@ namespace DefectStudio
 	// row has no energy run or its run has no TOTEN, or a charged row has no correction.
 	[[nodiscard]] std::optional<DefectChargeState> EnergeticsRowState(
 		const EnergeticsFile &file, const EnergeticsRow &row);
+
+	// One defect under one mu set: E_f(E_F) = intercepts[k] + charges[k] * E_F for each included row
+	// with a state (EnergeticsRowState), its lower envelope over [0, gap] and its transition levels.
+	struct EnergeticsDefectLines
+	{
+		std::vector<double> intercepts;
+		std::vector<int> charges;
+		std::vector<EnvelopeSegment> envelope;
+		std::vector<ChargeTransition> transitions;
+	};
+	[[nodiscard]] std::map<std::string, EnergeticsDefectLines> FormationLines(
+		const EnergeticsModel &model, const EnergeticsFile &file, const SpeciesEnergies &deltaMu);
+
+	// E_b(E_F) of `binding` (EnergeticsBinding) as exact corners (E_F, E_b) of the piecewise-linear
+	// curve over [0, gap]: 0, gap and every envelope corner of the defects in it. Empty when a defect
+	// of the reaction has no lines or gap <= 0.
+	[[nodiscard]] std::vector<std::array<double, 2>> BindingCurve(
+		const std::map<std::string, EnergeticsDefectLines> &lines, const EnergeticsBinding &binding, double gap);
 
 	// The files the TSV export writes, as (file name, UTF-8 text). Tab separated, one header line,
 	// numbers with {:.10g}, empty cell = no value, "\n" line ends. Only included rows.

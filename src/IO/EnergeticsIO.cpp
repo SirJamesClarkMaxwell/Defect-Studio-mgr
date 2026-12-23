@@ -302,6 +302,15 @@ namespace DefectStudio
 				set.deltaMu = ReadSpeciesMap<double>(node["deltaMu"]);
 				file.muSets.push_back(std::move(set));
 			});
+			entries("bindings", [&](const auto &node) {
+				RequireMap(node);
+				EnergeticsBinding binding;
+				binding.name = node["name"].template as<std::string>();
+				binding.reactants = node["reactants"].template as<std::vector<std::string>>();
+				binding.products = node["products"].template as<std::vector<std::string>>();
+				if (binding.reactants.empty() || binding.products.empty()) throw std::invalid_argument("binding needs reactants and products");
+				file.bindings.push_back(std::move(binding));
+			});
 			attempt("concentrations", [&] {
 				const YAML::Node node = root["concentrations"];
 				if (!node) return;
@@ -377,6 +386,15 @@ namespace DefectStudio
 			emit << YAML::BeginMap;
 			EmitValue(emit, "name", set.name);
 			EmitMap(emit, "deltaMu", set.deltaMu);
+			emit << YAML::EndMap;
+		}
+		emit << YAML::EndSeq << YAML::Key << "bindings" << YAML::Value << YAML::BeginSeq;
+		for (const auto &binding : file.bindings)
+		{
+			emit << YAML::BeginMap;
+			EmitValue(emit, "name", binding.name);
+			EmitSequence(emit, "reactants", binding.reactants);
+			EmitSequence(emit, "products", binding.products);
 			emit << YAML::EndMap;
 		}
 		const ConcentrationSettings &c = file.concentrations;

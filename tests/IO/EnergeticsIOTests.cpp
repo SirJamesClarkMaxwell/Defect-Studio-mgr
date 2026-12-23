@@ -64,6 +64,7 @@ namespace DefectStudio::Tests
 			file.competing = {{"SiC", {{"Si", 1}, {"C", 1}}, Path::FromUtf8("E:/fazy/SiC")}};
 			file.muSets = {{"N-poor", {{"N", -1.25}}}};
 			file.activeMuSet = "N-poor";
+			file.bindings = {{"C + VV", {"VV", "VV"}, {"VVC"}}};
 			file.concentrations.temperatureMax = 1500.0;
 			file.concentrations.sites = {{"GeV", 4.4e22}};
 			file.concentrations.degeneracy = {{"GeV", 4.0}};
@@ -144,6 +145,10 @@ namespace DefectStudio::Tests
 		EXPECT_EQ(parsed.gap, std::optional<double>(5.47));
 		EXPECT_EQ(parsed.gapSource, "eksperyment");
 		EXPECT_EQ(parsed.activeMuSet, "N-poor");
+		ASSERT_EQ(parsed.bindings.size(), 1u);
+		EXPECT_EQ(parsed.bindings[0].name, "C + VV");
+		EXPECT_EQ(parsed.bindings[0].reactants, (std::vector<std::string>{"VV", "VV"}));
+		EXPECT_EQ(parsed.bindings[0].products, (std::vector<std::string>{"VVC"}));
 	}
 
 	TEST(EnergeticsIOTests, ABadEntryIsDroppedWithAWarningAndANewerFileIsRefused)

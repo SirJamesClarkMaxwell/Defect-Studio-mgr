@@ -127,4 +127,16 @@ namespace DefectStudio
 	// mu_i = mu_i^ref + Delta mu_i for every species in the system (missing Delta mu = 0).
 	[[nodiscard]] SpeciesEnergies AbsoluteChemicalPotentials(
 		const ChemicalPotentialSystem &system, const SpeciesEnergies &deltaMu);
+
+	// The allowed part of the host equality in the (Delta mu_x, Delta mu_y) plane, every other species
+	// at its value in `base` (missing = 0): Delta mu_x <= 0, Delta mu_y <= 0 and every competing phase
+	// bound hold along it (the other species' own elemental bounds are not checked). `from` has the
+	// smaller Delta mu_x. nullopt when the host lacks x or y, a needed reference is missing, or no
+	// point is allowed (1e-9 eV tolerance). Task 133: the draggable point of the stability map.
+	struct HostLineSegment
+	{
+		SpeciesEnergies from, to;
+	};
+	[[nodiscard]] std::optional<HostLineSegment> AllowedHostSegment(const ChemicalPotentialSystem &system,
+		const SpeciesEnergies &base, const std::string &x, const std::string &y);
 } // namespace DefectStudio

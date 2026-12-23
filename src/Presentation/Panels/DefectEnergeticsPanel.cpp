@@ -26,7 +26,21 @@ namespace DefectStudio
 
 	Ref<IPanel> DefectEnergeticsPanel::Clone() const
 	{
-		return CreateRef<DefectEnergeticsPanel>(*this);
+		auto copy = CreateRef<DefectEnergeticsPanel>(*this);
+		const auto &sets = m_Session->m_Model.muSets;
+		if (const int index = muSetIndex(); index < static_cast<int>(sets.size()))
+			copy->m_OwnMuSet = sets[static_cast<std::size_t>(index)].name;
+		return copy;
+	}
+
+	int DefectEnergeticsPanel::muSetIndex() const
+	{
+		// Only the plot views can show their own set; the tables and concentrations follow the session.
+		if (m_View != View::Formation && m_View != View::Binding && m_View != View::StabilityMap)
+			return m_Session->m_MuSet;
+		const auto &sets = m_Session->m_Model.muSets;
+		const auto own = std::find_if(sets.begin(), sets.end(), [&](const auto &set) { return set.name == m_OwnMuSet; });
+		return !m_OwnMuSet.empty() && own != sets.end() ? static_cast<int>(own - sets.begin()) : m_Session->m_MuSet;
 	}
 
 	void DefectEnergeticsPanel::pickReference(const std::string &species)
@@ -244,6 +258,8 @@ namespace DefectStudio
 			case View::Formation:
 			case View::Transitions: drawFormation(); break;
 			case View::Concentrations: drawConcentrations(); break;
+			case View::Binding: drawBinding(); break;
+			case View::StabilityMap: drawStabilityMap(); break;
 			}
 		}
 		ImGui::End();

@@ -45,6 +45,15 @@ namespace DefectStudio
 		SpeciesEnergies deltaMu; // eV/atom, species absent = 0
 	};
 
+	// A binding reaction (task 133): E_b(E_F) = sum E_f(reactants) - sum E_f(products), each defect at
+	// its lowest charge state at E_F, all under one mu set. Atoms that do not balance (C from the
+	// reservoir) are taken from or given to the mu reservoirs through E_f. A name may repeat.
+	struct EnergeticsBinding
+	{
+		std::string name;
+		std::vector<std::string> reactants, products;
+	};
+
 	// Equilibrium concentrations (task 100): carriers, the temperature window, fixed doping and the
 	// per-defect site density and degeneracy. Plan: docs/work/project/plans/2026-10-11-defect-concentrations.md.
 	struct ConcentrationSettings
@@ -76,6 +85,7 @@ namespace DefectStudio
 		std::map<std::string, Path> references; // element -> elemental run, mu_ref = TOTEN / atoms
 		std::vector<EnergeticsPhase> competing;
 		std::vector<EnergeticsMuSet> muSets;     // typed by the user; the vertices are recomputed
+		std::vector<EnergeticsBinding> bindings;
 		std::string activeMuSet;                 // name of the set on the plot and in the table; empty = first
 		double dielectric = 5.7;
 		glm::dvec3 dielectricDiagonal = glm::dvec3(0.0); // all > 0 = tensor for new FNV corrections

@@ -41,30 +41,22 @@ namespace DefectStudio
 		{
 			drawMuCombo();
 			drawContinuations();
+			ImGui::SameLine();
+			drawDefectFilter();
 		}
-		const auto &set = m_Session->m_Model.muSets[static_cast<std::size_t>(m_Session->m_MuSet)];
-		const SpeciesEnergies mu = AbsoluteChemicalPotentials(m_Session->m_Model.chemicalPotentials, set.deltaMu);
+		const auto &set = m_Session->m_Model.muSets[static_cast<std::size_t>(muSetIndex())];
 		const double gap = m_Session->m_Model.reference.gap;
 		const double margin = std::max(0.25, 0.08 * gap);
 
+		// Colour follows the defect (its place among all defects), not what this window shows.
 		std::map<std::string, DefectLines> defects;
-		for (const auto &row : m_Session->m_Model.rows)
-		{
-			if (!row.included)
-				continue;
-			const auto state = EnergeticsRowState(*m_Session->m_File, row);
-			const auto intercept = state ? FormationEnergy(*state, m_Session->m_Model.reference, mu, 0.0) : std::nullopt;
-			if (!intercept)
-				continue;
-			defects[row.defect].intercepts.push_back(*intercept);
-			defects[row.defect].charges.push_back(row.charge);
-		}
 		int colour = 0;
-		for (auto &[defect, lines] : defects)
+		for (auto &[defect, lines] : FormationLines(m_Session->m_Model, *m_Session->m_File, set.deltaMu))
 		{
-			lines.envelope = LowerEnvelope(lines.intercepts, lines.charges, gap);
-			lines.transitions = EnvelopeTransitions(lines.envelope, lines.charges);
-			lines.colour = ImPlot::GetColormapColor(colour++);
+			const ImVec4 defectColour = ImPlot::GetColormapColor(colour++);
+			if (!m_HiddenInView.contains(defect))
+				defects[defect] = {std::move(lines.intercepts), std::move(lines.charges), std::move(lines.envelope),
+					std::move(lines.transitions), defectColour};
 		}
 
 		if (m_View == View::Formation)
@@ -134,6 +126,7 @@ namespace DefectStudio
 
 			return;
 		}
+		drawDefectFilter();
 		ImPlotSpec textSpec;
 		textSpec.Flags = ImPlotItemFlags_NoFit;
 		// Charge transition levels in the gap, one column per defect.

@@ -57,7 +57,7 @@ namespace DefectStudio
 			return;
 		}
 		const SpeciesEnergies mu = m_Session->m_Model.muSets.empty() ? SpeciesEnergies{}
-			: AbsoluteChemicalPotentials(m_Session->m_Model.chemicalPotentials, m_Session->m_Model.muSets[static_cast<std::size_t>(m_Session->m_MuSet)].deltaMu);
+			: AbsoluteChemicalPotentials(m_Session->m_Model.chemicalPotentials, m_Session->m_Model.muSets[static_cast<std::size_t>(muSetIndex())].deltaMu);
 		constexpr ImGuiTableFlags flags = ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV |
 			ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_Resizable;
 		if (!ImGui::BeginTable("##EnergeticsRows", 7, flags))

@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cctype>
 #include <format>
+#include <limits>
 #include <map>
 #include <numeric>
 #include <set>
@@ -448,5 +449,65 @@ namespace DefectStudio
 			files.emplace_back(std::format("formation_{}_{}.tsv", s + 1, SafeName(set.name)), std::move(text));
 		}
 		return files;
+	}
+	std::map<std::string, EnergeticsDefectLines> FormationLines(
+		const EnergeticsModel &model, const EnergeticsFile &file, const SpeciesEnergies &deltaMu)
+	{
+		const SpeciesEnergies mu = AbsoluteChemicalPotentials(model.chemicalPotentials, deltaMu);
+		std::map<std::string, EnergeticsDefectLines> defects;
+		for (const auto &row : model.rows)
+		{
+			if (!row.included)
+				continue;
+			const auto state = EnergeticsRowState(file, row);
+			const auto intercept = state ? FormationEnergy(*state, model.reference, mu, 0.0) : std::nullopt;
+			if (!intercept)
+				continue;
+			defects[row.defect].intercepts.push_back(*intercept);
+			defects[row.defect].charges.push_back(row.charge);
+		}
+		for (auto &[defect, lines] : defects)
+		{
+			lines.envelope = LowerEnvelope(lines.intercepts, lines.charges, model.reference.gap);
+			lines.transitions = EnvelopeTransitions(lines.envelope, lines.charges);
+		}
+		return defects;
+	}
+
+	std::vector<std::array<double, 2>> BindingCurve(
+		const std::map<std::string, EnergeticsDefectLines> &lines, const EnergeticsBinding &binding, const double gap)
+	{
+		if (gap <= 0.0)
+			return {};
+		std::vector<double> corners{0.0, gap};
+		for (const auto *side : {&binding.reactants, &binding.products})
+			for (const auto &defect : *side)
+			{
+				const auto found = lines.find(defect);
+				if (found == lines.end() || found->second.intercepts.empty())
+					return {};
+				for (const auto &segment : found->second.envelope)
+					corners.insert(corners.end(), {segment.from, segment.to});
+			}
+		std::sort(corners.begin(), corners.end());
+		corners.erase(std::unique(corners.begin(), corners.end(), [](double a, double b) { return b - a < 1e-12; }), corners.end());
+		const auto lowest = [&](const std::string &defect, const double fermi) {
+			const auto &defectLines = lines.at(defect);
+			double value = std::numeric_limits<double>::max();
+			for (std::size_t k = 0; k < defectLines.intercepts.size(); ++k)
+				value = std::min(value, defectLines.intercepts[k] + defectLines.charges[k] * fermi);
+			return value;
+		};
+		std::vector<std::array<double, 2>> curve;
+		for (const double fermi : corners)
+		{
+			double energy = 0.0;
+			for (const auto &defect : binding.reactants)
+				energy += lowest(defect, fermi);
+			for (const auto &defect : binding.products)
+				energy -= lowest(defect, fermi);
+			curve.push_back({fermi, energy});
+		}
+		return curve;
 	}
 } // namespace DefectStudio

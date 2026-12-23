@@ -14,17 +14,55 @@ namespace DefectStudio
 		const auto &sets = m_Session->m_Model.muSets;
 		if (sets.empty())
 			return;
+		const int active = muSetIndex();
+		if (m_View == View::Formation || m_View == View::Binding || m_View == View::StabilityMap)
+		{
+			bool own = !m_OwnMuSet.empty();
+			if (ImGui::Checkbox("własny μ", &own))
+				m_OwnMuSet = own ? sets[static_cast<std::size_t>(active)].name : std::string();
+			ImGui::SetItemTooltip("Włączone: to okno ma własny zestaw μ (np. kopia obok z innymi warunkami).\n"
+				"Wyłączone: okno pokazuje wspólny zestaw, ten sam co tabela i mapa stabilności.");
+			ImGui::SameLine();
+		}
 		ImGui::SetNextItemWidth(-1.0f);
-		if (ImGui::BeginCombo("##ActiveMu", sets[static_cast<std::size_t>(m_Session->m_MuSet)].name.c_str()))
+		if (ImGui::BeginCombo("##ActiveMu", sets[static_cast<std::size_t>(active)].name.c_str()))
 		{
 			for (std::size_t i = 0; i < sets.size(); ++i)
-				if (ImGui::Selectable(sets[i].name.c_str(), m_Session->m_MuSet == static_cast<int>(i)))
+				if (ImGui::Selectable(sets[i].name.c_str(), active == static_cast<int>(i)))
 				{
-					m_Session->SelectMuSet(static_cast<int>(i));
+					if (m_OwnMuSet.empty())
+						m_Session->SelectMuSet(static_cast<int>(i));
+					else
+						m_OwnMuSet = sets[i].name;
 				}
 			ImGui::EndCombo();
 		}
-		ImGui::SetItemTooltip("Aktywny zestaw μ: tabela energii, wykres i koncentracje bez linii μ.");
+		ImGui::SetItemTooltip("Zestaw μ tego okna; wspólny zestaw działa też w tabeli energii i koncentracjach bez linii μ.");
+	}
+
+	void DefectEnergeticsPanel::drawDefectFilter()
+	{
+		if (ImGui::Button("Defekty"))
+			ImGui::OpenPopup("##DefectFilter");
+		ImGui::SetItemTooltip("Które defekty rysuje to okno (każde okno osobno).");
+		if (!ImGui::BeginPopup("##DefectFilter"))
+			return;
+		std::string previous;
+		for (const auto &row : m_Session->m_Model.rows)
+		{
+			if (!row.included || row.defect == previous)
+				continue;
+			previous = row.defect;
+			bool shown = !m_HiddenInView.contains(row.defect);
+			if (ImGui::Checkbox(row.defect.c_str(), &shown))
+			{
+				if (shown)
+					m_HiddenInView.erase(row.defect);
+				else
+					m_HiddenInView.insert(row.defect);
+			}
+		}
+		ImGui::EndPopup();
 	}
 
 	void DefectEnergeticsPanel::drawContinuations()
@@ -37,7 +75,7 @@ namespace DefectStudio
 		const auto &model = m_Session->m_Model;
 		const auto &file = *m_Session->m_File;
 		auto &selected = m_Session->m_Continuations;
-		const auto &set = model.muSets[static_cast<std::size_t>(m_Session->m_MuSet)];
+		const auto &set = model.muSets[static_cast<std::size_t>(muSetIndex())];
 		const auto mu = AbsoluteChemicalPotentials(model.chemicalPotentials, set.deltaMu);
 		const auto eligible = [&](const EnergeticsRow &row) {
 			const auto state = EnergeticsRowState(file, row);

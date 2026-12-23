@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -14,7 +15,7 @@ namespace DefectStudio
 	class DefectEnergeticsPanel final : public IPanel
 	{
 	public:
-		enum class View { Conditions, Calculations, Formation, Transitions, Concentrations };
+		enum class View { Conditions, Calculations, Formation, Transitions, Concentrations, Binding, StabilityMap };
 		DefectEnergeticsPanel(Ref<DefectEnergeticsSession> session, View view, std::string title, bool visibleByDefault = false);
 		void Render() override;
 		[[nodiscard]] PanelCategory GetCategory() const override { return PanelCategory::Analysis; }
@@ -36,6 +37,11 @@ namespace DefectStudio
 		void drawMuPhases();
 		void drawMuSets();
 		void drawMuCombo();
+		void drawDefectFilter(); // which defects this view plots (per window)
+		void drawBinding();
+		void drawStabilityMap();
+		// The mu set this window shows: its own (after "własny μ" or in a copy) or the session's.
+		[[nodiscard]] int muSetIndex() const;
 		void drawContinuations();
 		void drawFormation();
 		void drawExport();
@@ -50,6 +56,14 @@ namespace DefectStudio
 		float m_ConcentrationHeight = 300.0f;
 		std::array<double, 2> m_FormationRange{};
 		std::array<char, 64> m_NewPhaseFormula{}, m_NewSetName{};
+		// A copy (Clone) starts with its own mu set so two windows can show two conditions side by
+		// side; empty = follow the session's active set.
+		std::string m_OwnMuSet;
+		std::set<std::string> m_HiddenInView, m_HiddenBindings;
+		std::array<double, 2> m_BindingRange{};
+		std::array<char, 64> m_NewBindingName{};
+		std::vector<std::string> m_NewReactants, m_NewProducts;
+		bool m_MapHeld = false;
 		ImGuiSelectionBasicStorage m_DefectSelection; // Ctrl/Shift+click in the rows table, by defect name hash
 	};
 } // namespace DefectStudio
